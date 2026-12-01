@@ -1,0 +1,38 @@
+{
+  "name": "@corporate-web/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist coverage"
+  },
+  "devDependencies": {
+    "@corporate-web/eslint-config": "workspace:*",
+    "@corporate-web/typescript-config": "workspace:*",
+    "@types/node": "catalog:backend",
+    "eslint": "catalog:backend",
+    "typescript": "catalog:backend",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "zod": "catalog:backend"
+  }
+}

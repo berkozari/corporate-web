@@ -1,0 +1,41 @@
+cat > .prettierignore <<'EOF'
+# Dependencies
+**/node_modules/
+**/.pnpm-store/
+
+# Build outputs
+**/dist/
+**/build/
+**/.next/
+**/out/
+
+# Test artifacts
+**/coverage/
+**/test-results/
+**/playwright-report/
+
+# Generated files
+**/generated/
+**/next-env.d.ts
+**/*.tsbuildinfo
+
+# Git
+.git/
+.husky/_/
+
+# Lockfiles
+pnpm-lock.yaml
+
+# Environment
+**/.env
+**/.env.*
+
+# Local artifacts
+**/*.log
+**/.DS_Store
+.ci-logs/
+.data/
+backups/
+tmp/
+temp/
+EOF

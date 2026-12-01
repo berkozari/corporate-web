@@ -1,0 +1,41 @@
+import { z } from "zod";
+
+const httpOriginSchema = z.string().refine((value) => {
+  if (!URL.canParse(value)) {
+    return false;
+  }
+
+  const url = new URL(value);
+
+  return ["http:", "https:"].includes(url.protocol) && url.origin === value;
+}, "Expected a valid HTTP origin");
+
+export const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+  HOST: z.string().min(1).default("127.0.0.1"),
+
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+
+  CORS_ORIGINS: z
+    .string()
+    .default("http://localhost:3000,http://localhost:5173")
+    .transform((value) =>
+      value
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(httpOriginSchema).min(1)),
+
+  BODY_LIMIT: z
+    .string()
+    .regex(/^[1-9]\d*(b|kb|mb)$/i)
+    .default("1mb"),
+
+  SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().max(60_000).default(10_000),
+});
+
+export type Env = z.infer<typeof envSchema>;

@@ -1,0 +1,318 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+  HUSKY: "0"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  static-validation:
+    name: Static Validation
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: TypeScript validation
+        run: pnpm typecheck
+
+      - name: ESLint validation
+        run: pnpm lint
+
+      - name: Git whitespace validation
+        run: git diff --check
+
+  application-tests:
+    name: Application Tests
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Run workspace tests
+        run: pnpm test
+
+  production-build:
+    name: Production Build
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Clean previous outputs
+        run: pnpm clean
+
+      - name: Build workspace
+        run: pnpm build
+
+      - name: Verify build entry points
+        shell: bash
+        run: |
+          test -f apps/api/dist/index.js
+          test -f apps/worker/dist/index.js
+          test -f apps/admin/dist/index.html
+          test -f apps/web/.next/BUILD_ID
+          test -f packages/contracts/dist/index.js
+          test -f packages/contracts/dist/index.d.ts
+
+          echo "[BUILD_ARTIFACTS] PASS"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: workspace-build-${{ github.sha }}
+          path: |
+            apps/api/dist/
+            apps/worker/dist/
+            apps/admin/dist/
+            apps/web/.next/standalone/
+            apps/web/.next/static/
+            packages/contracts/dist/
+            !**/.env
+            !**/.env.*
+            !**/*.pem
+            !**/*.key
+            !**/.npmrc
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+
+  runtime-smoke:
+    name: Runtime Smoke
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Prepare development environment
+        shell: bash
+        run: |
+          cp .env.example .env
+          cp apps/api/.env.example apps/api/.env
+          cp apps/worker/.env.example apps/worker/.env
+
+          mkdir -p .ci-logs
+
+      - name: Validate Docker Compose
+        run: pnpm infra:config
+
+      - name: Start infrastructure
+        run: pnpm infra:up
+
+      - name: Verify infrastructure
+        run: pnpm infra:verify
+
+      - name: Build runtime applications
+        run: |
+          pnpm build:contracts
+          pnpm --filter @corporate-web/api build
+          pnpm --filter @corporate-web/worker build
+
+      - name: Run API and worker smoke tests
+        shell: bash
+        env:
+          NODE_ENV: production
+        run: |
+          set -euo pipefail
+
+          api_pid=""
+          worker_pid=""
+
+          cleanup() {
+            for pid in "$worker_pid" "$api_pid"; do
+              if [[ -n "$pid" ]]; then
+                kill -TERM "$pid" 2>/dev/null || true
+              fi
+            done
+
+            for pid in "$worker_pid" "$api_pid"; do
+              if [[ -n "$pid" ]]; then
+                wait "$pid" 2>/dev/null || true
+              fi
+            done
+          }
+
+          trap cleanup EXIT
+
+          (
+            cd apps/api
+            exec node dist/index.js
+          ) > .ci-logs/api.log 2>&1 &
+
+          api_pid=$!
+
+          (
+            cd apps/worker
+            exec node dist/index.js
+          ) > .ci-logs/worker.log 2>&1 &
+
+          worker_pid=$!
+
+          api_ready=false
+
+          for attempt in $(seq 1 30); do
+            if curl -fsS \
+              http://127.0.0.1:4000/api/v1/health/live \
+              > /dev/null 2>&1; then
+              api_ready=true
+              break
+            fi
+
+            if ! kill -0 "$api_pid" 2>/dev/null; then
+              cat .ci-logs/api.log
+              exit 1
+            fi
+
+            sleep 1
+          done
+
+          if [[ "$api_ready" != "true" ]]; then
+            echo "API startup timeout"
+            cat .ci-logs/api.log
+            exit 1
+          fi
+
+          pnpm smoke:http
+
+          pnpm smoke:worker
+
+          kill -TERM "$worker_pid"
+          wait "$worker_pid"
+          worker_pid=""
+
+          kill -TERM "$api_pid"
+          wait "$api_pid"
+          api_pid=""
+
+          grep -q \
+            "Worker stopped successfully" \
+            .ci-logs/worker.log
+
+          grep -q \
+            "API server stopped successfully" \
+            .ci-logs/api.log
+
+          echo "[RUNTIME_SMOKE] PASS"
+
+      - name: Collect infrastructure logs
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p .ci-logs
+
+          docker compose ps -a \
+            > .ci-logs/compose-status.log 2>&1 || true
+
+          docker compose logs --no-color \
+            > .ci-logs/compose.log 2>&1 || true
+
+      - name: Upload runtime diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: runtime-diagnostics-${{ github.sha }}
+          path: .ci-logs/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Stop infrastructure
+        if: always()
+        run: docker compose down
+
+  quality-gate:
+    name: CI Quality Gate
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 5
+
+    if: always()
+
+    needs:
+      - static-validation
+      - application-tests
+      - production-build
+      - runtime-smoke
+
+    steps:
+      - name: Evaluate CI results
+        shell: bash
+        env:
+          STATIC_RESULT: ${{ needs.static-validation.result }}
+          TEST_RESULT: ${{ needs.application-tests.result }}
+          BUILD_RESULT: ${{ needs.production-build.result }}
+          RUNTIME_RESULT: ${{ needs.runtime-smoke.result }}
+        run: |
+          echo "Static validation: $STATIC_RESULT"
+          echo "Application tests: $TEST_RESULT"
+          echo "Production build: $BUILD_RESULT"
+          echo "Runtime smoke: $RUNTIME_RESULT"
+
+          if [[ "$STATIC_RESULT" != "success" ||
+                "$TEST_RESULT" != "success" ||
+                "$BUILD_RESULT" != "success" ||
+                "$RUNTIME_RESULT" != "success" ]]; then
+            echo "[CI_QUALITY_GATE] FAIL"
+            exit 1
+          fi
+
+          echo "[CI_QUALITY_GATE] PASS"

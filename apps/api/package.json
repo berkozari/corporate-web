@@ -1,0 +1,48 @@
+{
+  "name": "@corporate-web/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:coverage": "vitest run --coverage",
+    "clean": "rm -rf dist coverage"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "devDependencies": {
+    "@corporate-web/eslint-config": "workspace:*",
+    "@corporate-web/typescript-config": "workspace:*",
+    "@types/cors": "2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "catalog:backend",
+    "@types/supertest": "7.2.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "catalog:backend",
+    "supertest": "7.3.2",
+    "tsx": "4.23.15",
+    "typescript": "catalog:backend",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@corporate-web/contracts": "workspace:*",
+    "cors": "2.8.6",
+    "dotenv": "18.0.10",
+    "express": "^5.3.0",
+    "helmet": "8.3.0",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "zod": "catalog:backend"
+  }
+}

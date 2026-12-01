@@ -1,0 +1,11 @@
+{
+  "name": "@corporate-web/typescript-config",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./base.json": "./base.json",
+    "./nextjs.json": "./nextjs.json",
+    "./react.json": "./react.json",
+    "./node.json": "./node.json"
+  }
+}

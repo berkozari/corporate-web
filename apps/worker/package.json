@@ -1,0 +1,40 @@
+{
+  "name": "@corporate-web/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist coverage",
+    "smoke:enqueue": "tsx src/queues/smoke.ts"
+  },
+  "dependencies": {
+    "@corporate-web/contracts": "workspace:*",
+    "bullmq": "6.7.10",
+    "dotenv": "18.0.10",
+    "ioredis": "^5.11.1",
+    "pino": "10.4.0",
+    "zod": "catalog:backend"
+  },
+  "devDependencies": {
+    "@corporate-web/eslint-config": "workspace:*",
+    "@corporate-web/typescript-config": "workspace:*",
+    "@types/node": "catalog:backend",
+    "eslint": "catalog:backend",
+    "tsx": "4.23.15",
+    "typescript": "catalog:backend",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

@@ -1,0 +1,191 @@
+# ==================================================
+# Dependencies
+# ==================================================
+
+node_modules/
+.pnpm-store/
+.npm/
+.pnp
+.pnp.*
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+
+# ==================================================
+# Build Outputs
+# ==================================================
+
+dist/
+build/
+out/
+.next/
+.vercel/
+.turbo/
+.cache/
+.vite/
+.swc/
+
+# ==================================================
+# TypeScript
+# ==================================================
+
+*.tsbuildinfo
+next-env.d.ts
+
+# ==================================================
+# Environment Variables
+# ==================================================
+
+.env
+.env.*
+
+# Keep environment templates
+!.env.example
+!.env.*.example
+
+# ==================================================
+# Secrets & Certificates
+# ==================================================
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+secrets/
+credentials.json
+service-account.json
+
+# ==================================================
+# Testing & Coverage
+# ==================================================
+
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+playwright/.cache/
+playwright/.auth/
+.vitest/
+
+# ==================================================
+# Logs & Diagnostics
+# ==================================================
+
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.ci-logs/
+reports/
+
+# ==================================================
+# Runtime Files
+# ==================================================
+
+*.pid
+*.pid.lock
+*.seed
+*.sock
+pids/
+
+# ==================================================
+# Docker & Local Infrastructure
+# ==================================================
+
+.data/
+.docker-data/
+docker-data/
+volumes/
+postgres-data/
+redis-data/
+storage-data/
+mailpit-data/
+uploads/
+
+# Local Docker overrides
+compose.override.yml
+compose.override.yaml
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# ==================================================
+# Database & Backups
+# ==================================================
+
+backups/
+*.dump
+*.backup
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# ==================================================
+# Prisma Generated Client
+# ==================================================
+
+apps/api/src/generated/prisma/
+apps/worker/src/generated/prisma/
+
+# ==================================================
+# Husky
+# ==================================================
+
+.husky/_/
+
+# ==================================================
+# Temporary Files
+# ==================================================
+
+tmp/
+temp/
+.tmp/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# ==================================================
+# IDE & Editors
+# ==================================================
+
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+*.iml
+.history/
+*.sublime-project
+*.sublime-workspace
+
+# ==================================================
+# Operating Systems
+# ==================================================
+
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100/
+.Trashes/
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ==================================================
+# Local Development Archives
+# ==================================================
+
+/*.zip
+/*.tar
+/*.tar.gz
+/*.tgz
