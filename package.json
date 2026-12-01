@@ -1,21 +1,52 @@
 {
   "name": "corporate-web",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Full-stack corporate website and headless CMS.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "pnpm build:contracts && pnpm -r --parallel --stream --if-present run dev",
+    "dev:web": "pnpm --filter @corporate-web/web dev",
+    "dev:admin": "pnpm --filter @corporate-web/admin dev",
+    "dev:api": "pnpm build:contracts && pnpm --filter @corporate-web/api dev",
+    "dev:worker": "pnpm build:contracts && pnpm --filter @corporate-web/worker dev",
+    "build:contracts": "pnpm --filter @corporate-web/contracts build",
+    "build": "pnpm -r --if-present run build",
+    "typecheck": "pnpm build:contracts && pnpm -r --if-present run typecheck",
+    "lint:root": "eslint .",
+    "lint": "pnpm lint:root && pnpm -r --if-present run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm build:contracts && pnpm -r --if-present run test",
+    "test:unit": "pnpm build:contracts && pnpm -r --if-present run test:unit",
+    "test:integration": "pnpm build:contracts && pnpm -r --if-present run test:integration",
+    "clean": "pnpm -r --if-present run clean",
+    "verify": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "infra:config": "docker compose config --quiet",
+    "infra:pull": "docker compose pull",
+    "infra:up": "docker compose up -d --wait --wait-timeout 120",
+    "infra:down": "docker compose down",
+    "infra:start": "docker compose start",
+    "infra:stop": "docker compose stop",
+    "infra:restart": "docker compose restart",
+    "infra:ps": "docker compose ps",
+    "infra:logs": "docker compose logs -f --tail=100",
+    "infra:verify": "node scripts/verify-infrastructure.mjs",
+    "smoke:http": "node scripts/verify-http.mjs",
+    "smoke:worker": "pnpm build:contracts && pnpm --filter @corporate-web/worker smoke:enqueue",
+    "ci:local": "pnpm install --frozen-lockfile && pnpm clean && pnpm verify && pnpm infra:verify && git diff --check",
+    "prepare": "husky"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.25.1",
-      "onFail": "download"
-    }
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": ">=10 <11"
   },
-  "packageManager": "pnpm@12.25.1",
-  "type": "module"
+  "packageManager": "pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32",
+  "devDependencies": {
+    "@corporate-web/eslint-config": "workspace:*",
+    "eslint": "catalog:backend",
+    "husky": "^9.1.7",
+    "lint-staged": "17.6.3",
+    "prettier": "3",
+    "prettier-plugin-tailwindcss": "0.8.1"
+  }
 }

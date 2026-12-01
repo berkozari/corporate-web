@@ -1,0 +1,28 @@
+{
+  "name": "@corporate-web/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./base.js",
+    "./base": "./base.js",
+    "./node": "./node.js"
+  },
+  "files": [
+    "base.js",
+    "node.js"
+  ],
+  "peerDependencies": {
+    "eslint": "^9.0.0"
+  },
+  "devDependencies": {
+    "eslint": "catalog:backend"
+  },
+  "dependencies": {
+    "@eslint/js": "catalog:backend",
+    "eslint-config-prettier": "10.1.9",
+    "globals": "^17.14.0",
+    "typescript": "catalog:backend",
+    "typescript-eslint": "catalog:backend"
+  }
+}

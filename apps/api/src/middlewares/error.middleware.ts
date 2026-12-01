@@ -1,0 +1,84 @@
+import type { ErrorRequestHandler } from "express";
+
+import { ZodError } from "zod";
+
+import { logger } from "../lib/logger.js";
+import { AppError } from "../utils/app-error.js";
+
+export const errorMiddleware: ErrorRequestHandler = (error: unknown, _request, response, next) => {
+  if (response.headersSent) {
+    next(error);
+    return;
+  }
+
+  const requestId = response.getHeader("X-Request-Id");
+
+  if (error instanceof AppError) {
+    response.status(error.statusCode).json({
+      success: false,
+      error: {
+        code: error.code,
+        message: error.message,
+        requestId,
+      },
+    });
+
+    return;
+  }
+
+  if (error instanceof ZodError) {
+    response.status(400).json({
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Request validation failed",
+        requestId,
+      },
+    });
+
+    return;
+  }
+
+  if (error instanceof Error && "type" in error && error.type === "entity.parse.failed") {
+    response.status(400).json({
+      success: false,
+      error: {
+        code: "INVALID_JSON",
+        message: "Invalid JSON request body",
+        requestId,
+      },
+    });
+
+    return;
+  }
+
+  if (error instanceof Error && "type" in error && error.type === "entity.too.large") {
+    response.status(413).json({
+      success: false,
+      error: {
+        code: "PAYLOAD_TOO_LARGE",
+        message: "Request body exceeds the allowed size",
+        requestId,
+      },
+    });
+
+    return;
+  }
+
+  logger.error(
+    {
+      requestId,
+      errorName: error instanceof Error ? error.name : "UnknownError",
+    },
+    "Unhandled application error",
+  );
+
+  response.status(500).json({
+    success: false,
+    error: {
+      code: "INTERNAL_SERVER_ERROR",
+      message: "An unexpected error occurred",
+      requestId,
+    },
+  });
+};
