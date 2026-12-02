@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { envSchema } from "../../src/config/env.schema.js";
 
+const validEnv = {
+  REDIS_URL: "redis://127.0.0.1:6382",
+  DATABASE_URL: "postgresql://test_user:test_password@127.0.0.1:5435/corporate_web_test",
+};
+
 describe("Environment configuration", () => {
   it("provides valid default configuration", () => {
-    const result = envSchema.parse({});
+    const result = envSchema.parse(validEnv);
 
     expect(result.NODE_ENV).toBe("development");
     expect(result.PORT).toBe(4000);
@@ -29,6 +34,7 @@ describe("Environment configuration", () => {
 
   it("parses multiple CORS origins", () => {
     const result = envSchema.parse({
+      ...validEnv,
       CORS_ORIGINS: "http://localhost:3000, http://localhost:5173",
     });
 
@@ -49,10 +55,15 @@ describe("Environment configuration", () => {
     "",
   ])("rejects invalid CORS origin: %s", (origin) => {
     const result = envSchema.safeParse({
+      ...validEnv,
       CORS_ORIGINS: origin,
     });
 
     expect(result.success).toBe(false);
+
+    if (!result.success) {
+      expect(result.error.issues.some((issue) => issue.path[0] === "CORS_ORIGINS")).toBe(true);
+    }
   });
 
   it.each([
@@ -63,8 +74,13 @@ describe("Environment configuration", () => {
     "https://example.com:8443",
   ])("accepts valid CORS origin: %s", (origin) => {
     const result = envSchema.safeParse({
+      ...validEnv,
       CORS_ORIGINS: origin,
     });
+
+    if (!result.success) {
+      throw result.error;
+    }
 
     expect(result.success).toBe(true);
   });

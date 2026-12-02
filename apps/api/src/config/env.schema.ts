@@ -1,4 +1,6 @@
+import { redisEnvSchema } from "./redis.schema.js";
 import { z } from "zod";
+import { databaseEnvSchema } from "./database.schema.js";
 
 const httpOriginSchema = z.string().refine((value) => {
   if (!URL.canParse(value)) {
@@ -36,6 +38,9 @@ export const envSchema = z.object({
     .default("1mb"),
 
   SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().max(60_000).default(10_000),
+
+  ...databaseEnvSchema.shape,
+  ...redisEnvSchema.shape,
 });
 
 export type Env = z.infer<typeof envSchema>;
