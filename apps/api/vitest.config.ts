@@ -11,6 +11,7 @@ export default defineConfig({
     restoreMocks: true,
 
     env: {
+      REDIS_URL: "redis://127.0.0.1:6382",
       NODE_ENV: "test",
       LOG_LEVEL: "silent",
     },

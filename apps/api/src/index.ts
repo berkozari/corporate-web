@@ -2,7 +2,25 @@ import { createApp } from "./app.js";
 import { env } from "./config/env.js";
 import { logger } from "./lib/logger.js";
 
+import { connectDatabase, disconnectDatabase } from "./lib/prisma.js";
+
 const app = createApp();
+
+try {
+  await connectDatabase();
+
+  logger.info("Database connection established");
+} catch {
+  logger.fatal("Database connection failed");
+
+  try {
+    await disconnectDatabase();
+  } catch {
+    logger.error("Database cleanup failed");
+  }
+
+  process.exit(1);
+}
 
 const server = app.listen(env.PORT, env.HOST, () => {
   logger.info(
@@ -48,23 +66,26 @@ function shutdown(signal: string) {
 
   timeout.unref();
 
-  server.close((error) => {
-    clearTimeout(timeout);
-
+  server.close(async (error) => {
     if (error) {
-      logger.error(
-        {
-          errorMessage: error.message,
-        },
-        "API shutdown failed",
-      );
+      logger.error({ errorName: error.name }, "HTTP server shutdown failed");
 
       process.exit(1);
     }
 
-    logger.info("API server stopped successfully");
+    try {
+      await disconnectDatabase();
 
-    process.exitCode = 0;
+      logger.info("Database connection closed");
+
+      logger.info("API server stopped successfully");
+
+      process.exit(0);
+    } catch {
+      logger.error("Database shutdown failed");
+
+      process.exit(1);
+    }
   });
 }
 

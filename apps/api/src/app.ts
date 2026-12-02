@@ -1,3 +1,5 @@
+import { mountReadiness } from "./health/readiness.router.js";
+import { mountOpenApi } from "./docs/openapi.router.js";
 import express, { type Express } from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -38,6 +40,9 @@ export function createApp(): Express {
   );
 
   app.use(apiRouter);
+
+  mountReadiness(app);
+  mountOpenApi(app);
 
   app.use(notFoundMiddleware);
 

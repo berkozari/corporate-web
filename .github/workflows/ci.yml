@@ -53,6 +53,9 @@ jobs:
       - name: Git whitespace validation
         run: git diff --check
 
+      - name: Validate OpenAPI documentation
+        run: pnpm docs:check
+
   application-tests:
     name: Application Tests
 
@@ -71,6 +74,9 @@ jobs:
 
       - name: Run workspace tests
         run: pnpm test
+
+    env:
+      DATABASE_URL: postgresql://test_user:test_password@127.0.0.1:5435/corporate_web_test
 
   production-build:
     name: Production Build
@@ -166,6 +172,44 @@ jobs:
           pnpm --filter @corporate-web/api build
           pnpm --filter @corporate-web/worker build
 
+      - name: Verify Prisma schema
+        run: pnpm db:validate
+
+      - name: Apply database migrations
+        run: pnpm db:migrate:deploy
+
+      - name: Verify database migration status
+        run: pnpm db:migrate:status
+
+      - name: Verify database schema consistency
+        run: pnpm db:migrate:diff
+
+      - name: Seed initial database records
+        run: pnpm db:seed
+
+      - name: Verify seed idempotency
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          pnpm db:seed | tee .ci-logs/seed-repeat.log
+
+          grep -Fq \
+            "[SEED] System settings inserted: 0" \
+            .ci-logs/seed-repeat.log
+
+      - name: Verify Prisma database connection
+        run: pnpm db:smoke
+
+      - name: Verify system settings persistence
+        run: pnpm db:smoke:settings
+
+      - name: Verify repository and service architecture
+        run: pnpm db:smoke:service
+
+      - name: Verify pagination and filtering
+        run: pnpm db:smoke:pagination
+
       - name: Run API and worker smoke tests
         shell: bash
         env:
@@ -231,6 +275,7 @@ jobs:
           fi
 
           pnpm smoke:http
+          pnpm smoke:readiness
 
           pnpm smoke:worker
 

@@ -2,8 +2,11 @@ import type { ErrorRequestHandler } from "express";
 
 import { ZodError } from "zod";
 
+import { RequestValidationError } from "../errors/request-validation.error.js";
 import { logger } from "../lib/logger.js";
 import { AppError } from "../utils/app-error.js";
+import { normalizeError } from "../utils/normalize-error.js";
+import { getSafeErrorMessage } from "../utils/safe-error-message.js";
 
 export const errorMiddleware: ErrorRequestHandler = (error: unknown, _request, response, next) => {
   if (response.headersSent) {
@@ -13,12 +16,39 @@ export const errorMiddleware: ErrorRequestHandler = (error: unknown, _request, r
 
   const requestId = response.getHeader("X-Request-Id");
 
-  if (error instanceof AppError) {
+  if (error instanceof RequestValidationError) {
     response.status(error.statusCode).json({
       success: false,
       error: {
         code: error.code,
         message: error.message,
+        details: error.details,
+        requestId,
+      },
+    });
+
+    return;
+  }
+
+  error = normalizeError(error);
+
+  if (error instanceof AppError) {
+    if (error.statusCode >= 500) {
+      logger.error(
+        {
+          requestId,
+          statusCode: error.statusCode,
+          errorCode: error.code,
+        },
+        "Application server error",
+      );
+    }
+
+    response.status(error.statusCode).json({
+      success: false,
+      error: {
+        code: error.code,
+        message: getSafeErrorMessage(error.statusCode, error.message),
         requestId,
       },
     });
