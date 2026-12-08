@@ -79,3 +79,17 @@ export function consumeSessionMutation(ip: string): Promise<number> {
 export function consumeSettingsMutation(ip: string): Promise<number> {
   return consume([key("settings-mutation-ip", normalizeRateLimitIp(ip))], [60]);
 }
+
+export function consumeMediaUpload(ip: string, userId: string): Promise<number> {
+  return consume(
+    [key("media-upload-ip", normalizeRateLimitIp(ip)), key("media-upload-user", userId)],
+    [60, 30],
+  );
+}
+
+export function consumeMediaLibrary(ip: string, userId: string): Promise<number> {
+  return consume(
+    [key("media-library-ip", normalizeRateLimitIp(ip)), key("media-library-user", userId)],
+    [600, 300],
+  );
+}

@@ -40,7 +40,20 @@
     "db:smoke:rbac": "pnpm db:generate && tsx scripts/verify-rbac.ts",
     "smoke:auth-hardening": "pnpm db:generate && tsx scripts/verify-auth-hardening.ts",
     "db:smoke:auth-lifecycle": "pnpm db:generate && tsx scripts/verify-auth-lifecycle.ts",
-    "db:smoke:bootstrap-race": "pnpm db:generate && tsx scripts/verify-bootstrap-race.ts"
+    "db:smoke:bootstrap-race": "pnpm db:generate && tsx scripts/verify-bootstrap-race.ts",
+    "db:smoke:media-models": "tsx scripts/verify-media-models.ts",
+    "storage:init": "tsx scripts/initialize-storage.ts",
+    "storage:smoke": "tsx scripts/verify-storage.ts",
+    "storage:smoke:upload": "tsx scripts/verify-presigned-upload.ts",
+    "media:smoke:upload": "tsx scripts/verify-media-upload-api.ts",
+    "media:cleanup": "tsx scripts/cleanup-media.ts",
+    "media:smoke:lifecycle": "tsx scripts/verify-media-lifecycle.ts",
+    "media:smoke:processing": "tsx scripts/verify-image-processing.ts",
+    "media:smoke:queue": "tsx scripts/verify-media-queue.ts",
+    "media:worker": "tsx src/workers/media.worker.ts",
+    "media:smoke:library": "tsx scripts/verify-media-library.ts",
+    "storage:cors:admin": "tsx scripts/configure-admin-storage-cors.ts",
+    "media:smoke:deletion": "tsx scripts/verify-media-deletion.ts"
   },
   "engines": {
     "node": ">=24 <25"
@@ -64,10 +77,13 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3",
+    "@aws-sdk/s3-request-presigner": "^3.1186.0",
     "@corporate-web/contracts": "workspace:*",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "argon2": "0.45.2",
+    "bullmq": "6.7.10",
     "cookie-parser": "1.4.7",
     "cors": "2.8.6",
     "dotenv": "18.0.10",
@@ -78,6 +94,7 @@
     "pg": "^8.23.1",
     "pino": "10.4.0",
     "pino-http": "11.0.0",
+    "sharp": "0.35.6",
     "swagger-ui-express": "^5.0.1",
     "zod": "catalog:backend"
   }

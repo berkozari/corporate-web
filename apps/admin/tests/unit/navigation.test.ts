@@ -4,7 +4,11 @@ import { getVisibleNavigation, getNavigationLabel } from "@/config/navigation";
 
 describe("Admin navigation", () => {
   it("shows all available routes for ADMIN", () => {
-    expect(getVisibleNavigation("ADMIN").map((item) => item.href)).toEqual(["/", "/settings"]);
+    expect(getVisibleNavigation("ADMIN").map((item) => item.href)).toEqual([
+      "/",
+      "/settings",
+      "/media",
+    ]);
   });
 
   it.each(["EDITOR", "AUTHOR"])("restricts navigation for %s", (role) => {
