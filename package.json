@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "pnpm build:contracts && pnpm -r --parallel --stream --if-present run dev",
     "dev:web": "pnpm --filter @corporate-web/web dev",
-    "dev:admin": "pnpm --filter @corporate-web/admin dev",
+    "dev:admin": "pnpm build:contracts && pnpm --filter @corporate-web/admin dev",
     "dev:api": "pnpm build:contracts && pnpm --filter @corporate-web/api dev",
     "dev:worker": "pnpm build:contracts && pnpm --filter @corporate-web/worker dev",
     "build:contracts": "pnpm --filter @corporate-web/contracts build",
@@ -65,7 +65,9 @@
     "smoke:auth-hardening": "pnpm build:contracts && pnpm --filter @corporate-web/api run smoke:auth-hardening",
     "db:smoke:auth-lifecycle": "pnpm build:contracts && pnpm --filter @corporate-web/api run db:smoke:auth-lifecycle",
     "db:smoke:bootstrap-race": "pnpm build:contracts && pnpm --filter @corporate-web/api run db:smoke:bootstrap-race",
-    "verify:corp-003": "node scripts/verify-corp-003.mjs"
+    "verify:corp-003": "node scripts/verify-corp-003.mjs",
+    "verify:admin-architecture": "node scripts/verify-admin-architecture.mjs",
+    "verify:corp-004": "pnpm verify:admin-architecture && pnpm --filter @corporate-web/admin verify:lint-coverage"
   },
   "engines": {
     "node": ">=24 <25",

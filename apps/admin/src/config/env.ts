@@ -1,9 +1,16 @@
 import { z } from "zod";
 
-const envSchema = z.object({
-  VITE_API_BASE_URL: z.string().url().default("http://localhost:4000/api/v1"),
+const environmentSchema = z.object({
+  VITE_API_BASE_URL: z.literal("/api/v1").default("/api/v1"),
 });
 
-export const env = envSchema.parse({
-  VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
-});
+export function parseAdminEnvironment(input: unknown) {
+  const result = environmentSchema.safeParse(input);
+  if (!result.success) throw new Error("Invalid admin environment configuration");
+  return Object.freeze({
+    apiBaseUrl: result.data.VITE_API_BASE_URL,
+    VITE_API_BASE_URL: result.data.VITE_API_BASE_URL,
+  });
+}
+
+export const env = parseAdminEnvironment(import.meta.env);

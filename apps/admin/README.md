@@ -1,73 +1,77 @@
-# React + TypeScript + Vite
+# Corporate Web Admin
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React and TypeScript administration application for the Corporate Web CMS.
 
-Currently, two official plugins are available:
+## Technology Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React and TypeScript
+- Vite
+- Tailwind CSS and shadcn/ui
+- React Router
+- TanStack Query
+- Axios
+- React Hook Form and Zod
 
-## React Compiler
+## Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Run commands from the repository root.
 
-## Expanding the ESLint configuration
+- pnpm --filter @corporate-web/admin dev
+- pnpm --filter @corporate-web/admin typecheck
+- pnpm --filter @corporate-web/admin lint
+- pnpm --filter @corporate-web/admin build
+- pnpm verify:admin-architecture
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The development server uses port 5173.
+The production preview uses port 4173.
 
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
+## Architecture
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+The admin application follows a feature-based architecture.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
+| Directory         | Responsibility                         |
+| ----------------- | -------------------------------------- |
+| app/providers     | Application provider composition       |
+| app/router        | Route definitions and error boundaries |
+| pages             | Route-level screens                    |
+| features          | Domain-specific frontend logic         |
+| components/ui     | UI primitives                          |
+| components/layout | Layout components                      |
+| components/shared | Reusable domain-independent components |
+| layout            | Page layouts                           |
+| services/api      | HTTP transport infrastructure          |
+| lib               | Shared infrastructure and utilities    |
+| stores            | Global client state                    |
+| config            | Public environment configuration       |
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Directories are introduced when required by an implemented feature.
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
+## State Management
 
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
+TanStack Query owns server state.
+
+Authentication and necessary shared client state will be introduced
+through Zustand during CORP-004.
+
+Component-local state remains in React components.
+
+## Security Boundaries
+
+- Never import server implementation modules into the admin application.
+- Never expose database credentials or signing secrets to Vite.
+- Access tokens must remain in memory.
+- Refresh credentials must remain in backend-managed HttpOnly cookies.
+- Frontend authorization is a user experience concern.
+- The API remains the authoritative security boundary.
+
+Authentication integration and protected routes are introduced in
+subsequent CORP-004 tasks.
+
+## Error Handling
+
+The router provides separate pages for unknown routes and unexpected
+route errors. Raw exception details are not rendered to users.
+
+## Architecture Decisions
+
+See ../../docs/adr/0025-admin-application-architecture.md.

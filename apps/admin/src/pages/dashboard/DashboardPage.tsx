@@ -1,5 +1,5 @@
-import { DashboardOverview } from "@/features/dashboard/components/DashboardOverview";
+import { LiveDashboard } from "@/features/dashboard/components/LiveDashboard";
 
 export function DashboardPage() {
-  return <DashboardOverview />;
+  return <LiveDashboard />;
 }

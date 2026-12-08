@@ -1,3 +1,4 @@
+import { AuthProvider } from "@/app/providers/AuthProvider";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -15,7 +16,9 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <AppProviders>
-      <AppRouter />
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
     </AppProviders>
   </StrictMode>,
 );
