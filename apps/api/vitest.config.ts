@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -11,6 +12,8 @@ export default defineConfig({
     restoreMocks: true,
 
     env: {
+      AUTH_JWT_SECRET: randomBytes(32).toString("hex"),
+      AUTH_CSRF_SECRET: randomBytes(32).toString("hex"),
       REDIS_URL: "redis://127.0.0.1:6382",
       NODE_ENV: "test",
       LOG_LEVEL: "silent",

@@ -15,4 +15,8 @@ if (!result.success) {
   throw new Error("Application environment validation failed");
 }
 
+if (result.data.AUTH_JWT_SECRET.toLowerCase() === result.data.AUTH_CSRF_SECRET.toLowerCase()) {
+  throw new Error("JWT and CSRF signing keys must differ");
+}
+
 export const env = result.data;

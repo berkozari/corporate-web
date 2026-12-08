@@ -1,0 +1,20 @@
+export const PERMISSIONS = [
+  "settings:read",
+  "settings:create",
+  "settings:update",
+  "settings:delete",
+] as const;
+
+export type Permission = (typeof PERMISSIONS)[number];
+export type AuthorizationRole = "ADMIN" | "EDITOR" | "AUTHOR";
+
+const grants: Readonly<Record<AuthorizationRole, readonly Permission[]>> = {
+  ADMIN: ["settings:read", "settings:create", "settings:update", "settings:delete"],
+  EDITOR: [],
+  AUTHOR: [],
+};
+
+export function hasPermission(role: unknown, permission: unknown): boolean {
+  if (typeof role !== "string" || !Object.hasOwn(grants, role)) return false;
+  return grants[role as AuthorizationRole].some((allowed) => allowed === permission);
+}

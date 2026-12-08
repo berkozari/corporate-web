@@ -30,7 +30,17 @@
     "db:seed": "pnpm db:generate && prisma db seed --config prisma7.config.ts",
     "db:smoke:settings": "pnpm db:generate && tsx scripts/verify-system-settings.ts",
     "db:smoke:service": "pnpm db:generate && tsx scripts/verify-system-setting-service.ts",
-    "db:smoke:pagination": "pnpm db:generate && tsx scripts/verify-pagination.ts"
+    "db:smoke:pagination": "pnpm db:generate && tsx scripts/verify-pagination.ts",
+    "db:smoke:auth-models": "pnpm db:generate && tsx scripts/verify-auth-models.ts",
+    "auth:bootstrap": "pnpm db:generate && tsx scripts/bootstrap-admin.ts",
+    "db:smoke:admin-bootstrap": "pnpm db:generate && tsx scripts/verify-admin-bootstrap.ts",
+    "db:smoke:login": "pnpm db:generate && tsx scripts/verify-login.ts",
+    "db:smoke:refresh": "pnpm db:generate && tsx scripts/verify-refresh.ts",
+    "db:smoke:sessions": "pnpm db:generate && tsx scripts/verify-session-management.ts",
+    "db:smoke:rbac": "pnpm db:generate && tsx scripts/verify-rbac.ts",
+    "smoke:auth-hardening": "pnpm db:generate && tsx scripts/verify-auth-hardening.ts",
+    "db:smoke:auth-lifecycle": "pnpm db:generate && tsx scripts/verify-auth-lifecycle.ts",
+    "db:smoke:bootstrap-race": "pnpm db:generate && tsx scripts/verify-bootstrap-race.ts"
   },
   "engines": {
     "node": ">=24 <25"
@@ -38,6 +48,7 @@
   "devDependencies": {
     "@corporate-web/eslint-config": "workspace:*",
     "@corporate-web/typescript-config": "workspace:*",
+    "@types/cookie-parser": "1.4.10",
     "@types/cors": "2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "catalog:backend",
@@ -56,11 +67,14 @@
     "@corporate-web/contracts": "workspace:*",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "argon2": "0.45.2",
+    "cookie-parser": "1.4.7",
     "cors": "2.8.6",
     "dotenv": "18.0.10",
     "express": "^5.3.0",
     "helmet": "8.3.0",
     "ioredis": "5.11.1",
+    "jose": "6.3.0",
     "pg": "^8.23.1",
     "pino": "10.4.0",
     "pino-http": "11.0.0",

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { envSchema } from "../../src/config/env.schema.js";
 
 const validEnv = {
+  AUTH_JWT_SECRET: "ab".repeat(32),
+  AUTH_CSRF_SECRET: "cd".repeat(32),
   REDIS_URL: "redis://127.0.0.1:6382",
   DATABASE_URL: "postgresql://test_user:test_password@127.0.0.1:5435/corporate_web_test",
 };
