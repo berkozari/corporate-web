@@ -1,40 +1,52 @@
 import { useState } from "react";
-import { Menu, UserCircle } from "lucide-react";
+import { Menu } from "lucide-react";
 
+import { AdminBreadcrumb } from "@/components/layout/AdminBreadcrumb";
 import { AdminSidebar } from "@/components/layout/AdminSidebar";
+import { AdminUserMenu } from "@/components/layout/AdminUserMenu";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 export function AdminHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="flex h-16 items-center justify-between border-b bg-background px-4 sm:px-6">
-      <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-background px-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-3">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open navigation">
-              <Menu className="size-5" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="shrink-0 md:hidden"
+              aria-label="Open navigation"
+            >
+              <Menu className="size-5" aria-hidden="true" />
             </Button>
           </SheetTrigger>
 
           <SheetContent side="left" className="w-64 p-0">
             <SheetHeader className="sr-only">
               <SheetTitle>Navigation</SheetTitle>
+              <SheetDescription>Administration workspace navigation.</SheetDescription>
             </SheetHeader>
 
             <AdminSidebar onNavigate={() => setOpen(false)} />
           </SheetContent>
         </Sheet>
 
-        <span className="text-sm font-medium">Admin Panel</span>
+        <AdminBreadcrumb />
       </div>
 
-      <div className="flex items-center gap-2 text-sm">
-        <UserCircle className="size-5 text-muted-foreground" aria-hidden="true" />
-
-        <span>Guest</span>
-      </div>
+      <AdminUserMenu />
     </header>
   );
 }
