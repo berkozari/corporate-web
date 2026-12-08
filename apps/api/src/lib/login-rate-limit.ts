@@ -1,0 +1,81 @@
+import { normalizeRateLimitIp } from "./rate-limit-identity.js";
+import { createHmac } from "node:crypto";
+import { Redis } from "ioredis";
+import { env } from "../config/env.js";
+import { AppError } from "../utils/app-error.js";
+
+const windowSeconds = 900;
+const script = `
+local wait = 0
+for i = 1, #KEYS do
+  local n = redis.call('INCR', KEYS[i])
+  if n == 1 or redis.call('TTL', KEYS[i]) < 0 then
+    redis.call('EXPIRE', KEYS[i], ARGV[1])
+  end
+  if n > tonumber(ARGV[i+1]) then
+    wait = math.max(wait, redis.call('TTL', KEYS[i]), 1)
+  end
+end
+return wait
+`;
+function key(kind: string, value: string): string {
+  const digest = createHmac("sha256", Buffer.from(env.AUTH_CSRF_SECRET, "hex"))
+    .update(JSON.stringify([kind, value]))
+    .digest("hex");
+  return `corporate-web:auth:limit:v1:${kind}:${digest}`;
+}
+async function consume(
+  keys: string[],
+  limits: number[],
+  redisUrl = env.REDIS_URL,
+): Promise<number> {
+  const redis = new Redis(redisUrl, {
+    lazyConnect: true,
+    enableOfflineQueue: false,
+    enableReadyCheck: false,
+    connectTimeout: 750,
+    commandTimeout: 750,
+    maxRetriesPerRequest: 0,
+    retryStrategy: () => null,
+  });
+  redis.on("error", () => {
+    /* handled by command/connect failure below */
+  });
+  try {
+    await redis.connect();
+    const result = await redis.eval(script, keys.length, ...keys, windowSeconds, ...limits);
+    if (typeof result !== "number" || !Number.isInteger(result) || result < 0)
+      throw new Error("Invalid rate limiter result");
+    return result;
+  } catch {
+    throw new AppError("Service temporarily unavailable", 503, "SERVICE_UNAVAILABLE");
+  } finally {
+    redis.disconnect();
+  }
+}
+export function createLoginAttemptLimiter(redisUrl: string) {
+  return (ip: string, email: string): Promise<number> =>
+    consume(
+      [key("login-ip", normalizeRateLimitIp(ip)), key("login-email", email.trim().toLowerCase())],
+      [30, 10],
+      redisUrl,
+    );
+}
+export function consumeLoginAttempt(ip: string, email: string): Promise<number> {
+  return createLoginAttemptLimiter(env.REDIS_URL)(ip, email);
+}
+export function consumeCsrfRequest(ip: string): Promise<number> {
+  return consume([key("csrf-ip", normalizeRateLimitIp(ip))], [60]);
+}
+
+export function consumeRefreshAttempt(ip: string): Promise<number> {
+  return consume([key("refresh-ip", normalizeRateLimitIp(ip))], [120]);
+}
+
+export function consumeSessionMutation(ip: string): Promise<number> {
+  return consume([key("session-mutation-ip", normalizeRateLimitIp(ip))], [60]);
+}
+
+export function consumeSettingsMutation(ip: string): Promise<number> {
+  return consume([key("settings-mutation-ip", normalizeRateLimitIp(ip))], [60]);
+}

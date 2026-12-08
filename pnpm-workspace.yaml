@@ -3,6 +3,8 @@ packages:
   - "packages/*"
 allowBuilds:
   "@prisma/engines": true
+  "@scarf/scarf": false
+  argon2: false
   prisma: true
 
 catalogs:
@@ -16,3 +18,8 @@ catalogs:
 
   nextjs:
     typescript: "5.9.3"
+
+onlyBuiltDependencies:
+  - "@prisma/engines"
+  - argon2
+  - prisma

@@ -3,6 +3,7 @@ import { mountOpenApi } from "./docs/openapi.router.js";
 import express, { type Express } from "express";
 import cors from "cors";
 import helmet from "helmet";
+import cookieParser from "cookie-parser";
 
 import { env } from "./config/env.js";
 import { corsOptions } from "./config/cors.js";
@@ -14,6 +15,9 @@ import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 
 import { apiRouter } from "./routes/index.js";
+import { createAuthRouter } from "./routes/auth.routes.js";
+import { createSessionManagementRouter } from "./routes/session-management.routes.js";
+import { createSystemSettingRouter } from "./routes/system-setting.routes.js";
 
 export function createApp(): Express {
   const app = express();
@@ -25,6 +29,10 @@ export function createApp(): Express {
   app.use(helmet());
 
   app.use(cors(corsOptions));
+  app.use("/api/v1/auth", (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
 
   app.use(
     express.json({
@@ -38,6 +46,12 @@ export function createApp(): Express {
       limit: env.BODY_LIMIT,
     }),
   );
+
+  app.use(cookieParser());
+  app.set("trust proxy", false);
+  app.use("/api/v1/auth", createAuthRouter());
+  app.use("/api/v1", createSessionManagementRouter());
+  app.use("/api/v1/admin/settings", createSystemSettingRouter());
 
   app.use(apiRouter);
 

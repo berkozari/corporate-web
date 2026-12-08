@@ -54,7 +54,18 @@
     "docs:check": "pnpm build:contracts && pnpm --filter @corporate-web/api exec tsx scripts/export-openapi.ts --check && pnpm docs:lint",
     "smoke:readiness": "node scripts/verify-readiness.mjs",
     "db:smoke:pagination": "pnpm --filter @corporate-web/api db:smoke:pagination",
-    "verify:corp-002": "node scripts/verify-corp-002.mjs"
+    "verify:corp-002": "node scripts/verify-corp-002.mjs",
+    "db:smoke:auth-models": "pnpm --filter @corporate-web/api db:smoke:auth-models",
+    "auth:bootstrap": "pnpm --filter @corporate-web/api run auth:bootstrap",
+    "db:smoke:admin-bootstrap": "pnpm --filter @corporate-web/api run db:smoke:admin-bootstrap",
+    "db:smoke:login": "pnpm build:contracts && pnpm --filter @corporate-web/api run db:smoke:login",
+    "db:smoke:refresh": "pnpm build:contracts && pnpm --filter @corporate-web/api run db:smoke:refresh",
+    "db:smoke:sessions": "pnpm build:contracts && pnpm --filter @corporate-web/api run db:smoke:sessions",
+    "db:smoke:rbac": "pnpm build:contracts && pnpm --filter @corporate-web/api run db:smoke:rbac",
+    "smoke:auth-hardening": "pnpm build:contracts && pnpm --filter @corporate-web/api run smoke:auth-hardening",
+    "db:smoke:auth-lifecycle": "pnpm build:contracts && pnpm --filter @corporate-web/api run db:smoke:auth-lifecycle",
+    "db:smoke:bootstrap-race": "pnpm build:contracts && pnpm --filter @corporate-web/api run db:smoke:bootstrap-race",
+    "verify:corp-003": "node scripts/verify-corp-003.mjs"
   },
   "engines": {
     "node": ">=24 <25",

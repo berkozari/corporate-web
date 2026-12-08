@@ -1,4 +1,6 @@
 import { openApiSchemas } from "./openapi.schemas.js";
+import { authPaths } from "./auth.openapi.js";
+import { systemSettingPaths } from "./system-setting.openapi.js";
 
 const requestIdHeader = {
   $ref: "#/components/headers/RequestId",
@@ -42,6 +44,8 @@ export const openApiDocument = {
   ],
 
   tags: [
+    { name: "System Settings", description: "Administrator-only system settings" },
+    { name: "Authentication", description: "CMS authentication endpoints" },
     {
       name: "Health",
       description: "API process health endpoints",
@@ -49,6 +53,8 @@ export const openApiDocument = {
   ],
 
   paths: {
+    ...authPaths,
+    ...systemSettingPaths,
     "/api/v1/health": {
       get: {
         tags: ["Health"],
@@ -110,6 +116,10 @@ export const openApiDocument = {
   },
 
   components: {
+    securitySchemes: {
+      BearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+      RefreshCookie: { type: "apiKey", in: "cookie", name: "corporate_web_refresh" },
+    },
     schemas: openApiSchemas,
 
     headers: {

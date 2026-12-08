@@ -1,5 +1,6 @@
 import { redisEnvSchema } from "./redis.schema.js";
 import { z } from "zod";
+import { authEnvSchema } from "./auth.schema.js";
 import { databaseEnvSchema } from "./database.schema.js";
 
 const httpOriginSchema = z.string().refine((value) => {
@@ -41,6 +42,7 @@ export const envSchema = z.object({
 
   ...databaseEnvSchema.shape,
   ...redisEnvSchema.shape,
+  ...authEnvSchema.shape,
 });
 
 export type Env = z.infer<typeof envSchema>;

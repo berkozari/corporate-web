@@ -70,7 +70,9 @@ describe("OpenAPI documentation", () => {
   });
 
   it("defines unique operation identifiers", () => {
-    const operationIds = Object.values(openApiDocument.paths).map((entry) => entry.get.operationId);
+    const operationIds = Object.values(openApiDocument.paths).flatMap((entry) =>
+      Object.values(entry).map((operation: { operationId: string }) => operation.operationId),
+    );
 
     expect(new Set(operationIds).size).toBe(operationIds.length);
   });

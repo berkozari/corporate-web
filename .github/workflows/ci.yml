@@ -153,6 +153,7 @@ jobs:
         run: |
           cp .env.example .env
           cp apps/api/.env.example apps/api/.env
+          node scripts/prepare-auth-env.mjs
           cp apps/worker/.env.example apps/worker/.env
 
           mkdir -p .ci-logs
@@ -208,7 +209,18 @@ jobs:
         run: pnpm db:smoke:service
 
       - name: Verify pagination and filtering
-        run: pnpm db:smoke:pagination
+        run: |
+          pnpm db:smoke:pagination
+          pnpm db:smoke:auth-models
+          pnpm db:smoke:admin-bootstrap
+          pnpm db:smoke:login
+          pnpm db:smoke:refresh
+          pnpm db:smoke:sessions
+          pnpm db:smoke:rbac
+          pnpm smoke:auth-hardening
+          pnpm db:smoke:auth-lifecycle
+          pnpm db:smoke:bootstrap-race
+          pnpm verify:corp-003
 
       - name: Run API and worker smoke tests
         shell: bash
