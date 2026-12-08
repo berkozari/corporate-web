@@ -1,3 +1,4 @@
+import { Images as MediaLibraryIcon } from "lucide-react";
 import { LayoutDashboard, Settings, type LucideIcon } from "lucide-react";
 
 import { hasPermissions, permissions, type Permission } from "@/features/auth/utils/permissions";
@@ -19,6 +20,12 @@ export const adminNavigation: readonly NavigationItem[] = [
     label: "Settings",
     href: "/settings",
     icon: Settings,
+    requiredPermissions: [permissions.settings.read],
+  },
+  {
+    label: "Media Library",
+    href: "/media",
+    icon: MediaLibraryIcon,
     requiredPermissions: [permissions.settings.read],
   },
 ];

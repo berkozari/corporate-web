@@ -1,4 +1,8 @@
 export const PERMISSIONS = [
+  "media:upload",
+  "media:read",
+  "media:update",
+  "media:delete",
   "settings:read",
   "settings:create",
   "settings:update",
@@ -9,7 +13,16 @@ export type Permission = (typeof PERMISSIONS)[number];
 export type AuthorizationRole = "ADMIN" | "EDITOR" | "AUTHOR";
 
 const grants: Readonly<Record<AuthorizationRole, readonly Permission[]>> = {
-  ADMIN: ["settings:read", "settings:create", "settings:update", "settings:delete"],
+  ADMIN: [
+    "media:upload",
+    "media:read",
+    "media:update",
+    "media:delete",
+    "settings:read",
+    "settings:create",
+    "settings:update",
+    "settings:delete",
+  ],
   EDITOR: [],
   AUTHOR: [],
 };

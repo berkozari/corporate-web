@@ -1,3 +1,5 @@
+import { createMediaLibraryRouter } from "./routes/media-library.routes.js";
+import { createMediaUploadRouter } from "./routes/media-upload.routes.js";
 import { mountReadiness } from "./health/readiness.router.js";
 import { mountOpenApi } from "./docs/openapi.router.js";
 import express, { type Express } from "express";
@@ -58,6 +60,8 @@ export function createApp(): Express {
   mountReadiness(app);
   mountOpenApi(app);
 
+  app.use("/api/v1", createMediaUploadRouter());
+  app.use("/api/v1", createMediaLibraryRouter());
   app.use(notFoundMiddleware);
 
   app.use(errorMiddleware);

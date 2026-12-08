@@ -65,6 +65,8 @@ model User {
 
   sessions AuthSession[]
 
+  uploadedMedia MediaAsset[]
+
   @@map("users")
 }
 
@@ -97,4 +99,102 @@ model ConsumedRefreshToken {
 
   @@index([sessionId])
   @@map("consumed_refresh_tokens")
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+
+  @@map("media_kind")
+}
+
+enum MediaStatus {
+  PENDING_UPLOAD
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+  DELETING
+  DELETED
+
+  @@map("media_status")
+}
+
+model MediaAsset {
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  uploadedById      String?     @map("uploaded_by_id") @db.Uuid
+  originalFilename  String      @map("original_filename") @db.VarChar(255)
+  uploadKey         String      @unique(map: "uq_media_assets_upload_key") @map("upload_key") @db.VarChar(512)
+  storageKey        String      @unique(map: "uq_media_assets_storage_key") @map("storage_key") @db.VarChar(512)
+  kind              MediaKind
+  status            MediaStatus @default(PENDING_UPLOAD)
+  expectedMimeType  String      @map("expected_mime_type") @db.VarChar(127)
+  expectedSizeBytes BigInt      @map("expected_size_bytes")
+  mimeType          String?     @map("mime_type") @db.VarChar(127)
+  sizeBytes         BigInt?     @map("size_bytes")
+  checksumSha256    String?     @map("checksum_sha256") @db.VarChar(64)
+  width             Int?
+  height            Int?
+  altText           String?     @map("alt_text") @db.VarChar(500)
+  title             String?     @db.VarChar(255)
+  uploadExpiresAt   DateTime    @map("upload_expires_at") @db.Timestamptz(3)
+  stagingCleanedAt  DateTime?   @map("staging_cleaned_at") @db.Timestamptz(3)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt         DateTime?   @map("deleted_at") @db.Timestamptz(3)
+
+  uploadedBy            User?            @relation(fields: [uploadedById], references: [id], onDelete: SetNull, map: "fk_media_assets_uploaded_by")
+  variants              MediaVariant[]
+  processingAttempts    Int              @default(0) @map("processing_attempts")
+  processingToken       String?          @map("processing_token") @db.Uuid
+  processingLeaseUntil  DateTime?        @map("processing_lease_until") @db.Timestamptz(3)
+  processingAvailableAt DateTime         @default(now()) @map("processing_available_at") @db.Timestamptz(3)
+  references            MediaReference[]
+
+  @@index([status, createdAt, id], map: "idx_media_assets_status_created")
+  @@index([kind, createdAt, id], map: "idx_media_assets_kind_created")
+  @@index([uploadedById], map: "idx_media_assets_uploaded_by")
+  @@index([status, uploadExpiresAt], map: "idx_media_assets_upload_expiry")
+  @@index([stagingCleanedAt, uploadExpiresAt], map: "idx_media_assets_staging_cleanup")
+  @@index([status, processingAvailableAt, id], map: "idx_media_processing_available")
+  @@index([status, processingLeaseUntil, id], map: "idx_media_processing_lease")
+  @@map("media_assets")
+}
+
+enum MediaVariantKind {
+  THUMBNAIL
+  MEDIUM
+  LARGE
+
+  @@map("media_variant_kind")
+}
+
+model MediaVariant {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mediaAssetId   String           @map("media_asset_id") @db.Uuid
+  kind           MediaVariantKind
+  storageKey     String           @unique(map: "uq_media_variants_storage_key") @map("storage_key") @db.VarChar(512)
+  mimeType       String           @map("mime_type") @db.VarChar(127)
+  sizeBytes      BigInt           @map("size_bytes")
+  width          Int
+  height         Int
+  checksumSha256 String           @map("checksum_sha256") @db.VarChar(64)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  mediaAsset     MediaAsset       @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict, map: "fk_media_variants_asset")
+
+  @@unique([mediaAssetId, kind], map: "uq_media_variants_asset_kind")
+  @@map("media_variants")
+}
+
+model MediaReference {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mediaAssetId String     @map("media_asset_id") @db.Uuid
+  ownerKey     String     @map("owner_key") @db.VarChar(255)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  mediaAsset   MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict, map: "fk_media_references_asset")
+
+  @@unique([mediaAssetId, ownerKey], map: "uq_media_references_asset_owner")
+  @@map("media_references")
 }

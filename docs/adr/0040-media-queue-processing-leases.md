@@ -1,0 +1,10 @@
+# ADR-0040: Media queue and processing leases
+
+## Decision
+
+- PostgreSQL is the durable source of work. The existing upload completion transaction commits UPLOADED; a polling dispatcher submits due work to BullMQ in batches of 50. No DB/Redis dual-write is required from HTTP handlers.
+- The consumer is a separate process in the API workspace so it can reuse the existing private Prisma, storage and image modules without cross-app imports. The existing system-health worker remains unchanged. Extracting shared media domain/infrastructure into a dedicated package is a later architectural decision.
+- The job contract contains only asset UUID and generation. BullMQ retries transport errors with exponential backoff and uses generation-specific job IDs. Terminal queue entries are removed; PostgreSQL CAS is the authoritative deduplication barrier.
+- A claim increments the persistent attempt counter and assigns a unique token with a fixed five-minute lease. Only the current token can publish or release. Expired claims can be recovered; exhausted claims become FAILED. A retryable failure moves PROCESSING back to UPLOADED with a persisted delay (5 or 10 seconds). This is an internal recovery transition, not a public lifecycle operation. Invalid decoded images and validation mismatches are terminal; ambiguous infrastructure failures are retried up to three processing attempts.
+- No lease renewal yet. The fixed lease exceeds expected bounded storage and image operations; it is not a hard process timeout. Clock synchronization is required. Stale workers may consume resources or write unreferenced unique variant objects but cannot publish or overwrite another attempt's variant keys. Ambiguous commits preserve possibly referenced objects. Bucket-level orphan inventory remains deferred.
+- One processing job per worker process. Graceful shutdown stops dispatch then waits for active processing. Database reconciliation runs only while the media process is deployed. The smoke test uses an isolated queue name and fixture-scoped dispatch; do not run a normal media worker concurrently with integration tests sharing the same database.
