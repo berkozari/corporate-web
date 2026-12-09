@@ -1,3 +1,9 @@
+import { getPublicationReadiness } from "../controllers/publication-readiness.controller.js";
+import { pageTranslationParamsSchema, pageTranslationInputSchema } from "@corporate-web/contracts";
+import { createTranslationController } from "../controllers/translation.controller.js";
+import { TranslationRepository } from "../modules/localization/translation.repository.js";
+import { TranslationService } from "../modules/localization/translation.service.js";
+
 import { createPageMediaController } from "../controllers/page-media.controller.js";
 import { PageMediaService } from "../modules/pages/page-media.service.js";
 import { PageSeoService, PrismaPageSeoRepository } from "../modules/pages/page-seo.service.js";
@@ -146,5 +152,73 @@ export function createPageRouter(): Router {
     validateRequest({ params: pageIdParamsSchema, body: updatePageMediaSchema }),
     media.update,
   );
+
+  const translations = createTranslationController(
+    new TranslationService(new TranslationRepository(prisma)),
+  );
+
+  const translationBase = "/admin/pages/:id/translations";
+  const translationDetail = `${translationBase}/:locale`;
+
+  router.get(
+    translationBase,
+    authenticate,
+    requirePermissions("pages:read"),
+    limit,
+    validateRequest({ params: pageIdParamsSchema }),
+    translations.list,
+  );
+
+  router.get(
+    translationDetail,
+    authenticate,
+    requirePermissions("pages:read"),
+    limit,
+    validateRequest({ params: pageTranslationParamsSchema }),
+    translations.detail,
+  );
+
+  router.post(
+    translationDetail,
+    authenticate,
+    requirePermissions("pages:create"),
+    limit,
+    validateRequest({
+      params: pageTranslationParamsSchema,
+      body: pageTranslationInputSchema,
+    }),
+    translations.create,
+  );
+
+  router.put(
+    translationDetail,
+    authenticate,
+    requirePermissions("pages:update"),
+    limit,
+    validateRequest({
+      params: pageTranslationParamsSchema,
+      body: pageTranslationInputSchema,
+    }),
+    translations.replace,
+  );
+
+  router.delete(
+    translationDetail,
+    authenticate,
+    requirePermissions("pages:delete"),
+    limit,
+    validateRequest({ params: pageTranslationParamsSchema }),
+    translations.remove,
+  );
+
+  router.get(
+    "/admin/pages/:id/publication-readiness",
+    authenticate,
+    requirePermissions("pages:read"),
+    limit,
+    validateRequest({ params: pageIdParamsSchema }),
+    getPublicationReadiness,
+  );
+
   return router;
 }

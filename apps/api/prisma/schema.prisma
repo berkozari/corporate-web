@@ -228,6 +228,8 @@ model Page {
 
   blocks PageBlock[]
 
+  translations PageTranslation[]
+
   @@index([status, updatedAt, id], map: "idx_pages_status_updated")
   @@index([createdAt, id], map: "idx_pages_created")
   @@index([createdById], map: "idx_pages_created_by")
@@ -261,6 +263,40 @@ model PageBlock {
   updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   page          Page          @relation(fields: [pageId], references: [id], onDelete: Cascade, map: "fk_page_blocks_page")
 
+  translations PageBlockTranslation[]
+
   @@unique([pageId, position], map: "uq_page_blocks_page_position")
   @@map("page_blocks")
+}
+
+model PageTranslation {
+  pageId         String   @map("page_id") @db.Uuid
+  locale         String   @db.VarChar(2)
+  title          String   @db.VarChar(255)
+  slug           String   @db.VarChar(150)
+  body           String   @default("") @db.Text
+  seoTitle       String?  @map("seo_title") @db.VarChar(255)
+  seoDescription String?  @map("seo_description") @db.VarChar(500)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade, map: "fk_page_translations_page")
+
+  @@id([pageId, locale], map: "page_translations_pkey")
+  @@unique([locale, slug], map: "uq_page_translations_locale_slug")
+  @@map("page_translations")
+}
+
+model PageBlockTranslation {
+  blockId       String   @map("block_id") @db.Uuid
+  locale        String   @db.VarChar(2)
+  schemaVersion Int      @default(1) @map("schema_version") @db.SmallInt
+  data          Json     @db.JsonB
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  block PageBlock @relation(fields: [blockId], references: [id], onDelete: Cascade, map: "fk_block_translations_block")
+
+  @@id([blockId, locale], map: "page_block_translations_pkey")
+  @@map("page_block_translations")
 }

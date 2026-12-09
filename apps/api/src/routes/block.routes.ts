@@ -1,3 +1,9 @@
+import {
+  blockTranslationParamsSchema,
+  blockTranslationInputSchema,
+} from "@corporate-web/contracts";
+import { BlockTranslationRepository } from "../modules/localization/block-translation.repository.js";
+import { createBlockTranslationController } from "../controllers/block-translation.controller.js";
 import { Router, type RequestHandler } from "express";
 import {
   blockPageParamsSchema,
@@ -88,5 +94,63 @@ export function createBlockRouter(): Router {
     validateRequest({ params: blockIdParamsSchema }),
     controller.remove,
   );
+
+  const translations = createBlockTranslationController(new BlockTranslationRepository(prisma));
+
+  const translationList = "/admin/pages/:pageId/block-translations";
+
+  const translationDetail = "/admin/pages/:pageId/blocks/:blockId/translations/:locale";
+
+  router.get(
+    translationList,
+    authenticate,
+    requirePermissions("pages:read"),
+    limit,
+    validateRequest({ params: blockPageParamsSchema }),
+    translations.list,
+  );
+
+  router.get(
+    translationDetail,
+    authenticate,
+    requirePermissions("pages:read"),
+    limit,
+    validateRequest({ params: blockTranslationParamsSchema }),
+    translations.detail,
+  );
+
+  router.post(
+    translationDetail,
+    authenticate,
+    requirePermissions("pages:create"),
+    limit,
+    validateRequest({
+      params: blockTranslationParamsSchema,
+      body: blockTranslationInputSchema,
+    }),
+    translations.create,
+  );
+
+  router.put(
+    translationDetail,
+    authenticate,
+    requirePermissions("pages:update"),
+    limit,
+    validateRequest({
+      params: blockTranslationParamsSchema,
+      body: blockTranslationInputSchema,
+    }),
+    translations.replace,
+  );
+
+  router.delete(
+    translationDetail,
+    authenticate,
+    requirePermissions("pages:delete"),
+    limit,
+    validateRequest({ params: blockTranslationParamsSchema }),
+    translations.remove,
+  );
+
   return router;
 }

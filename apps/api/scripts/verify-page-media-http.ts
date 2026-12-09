@@ -103,6 +103,17 @@ async function main(): Promise<void> {
     assert.equal(created.status, 201);
     const page = pageDetailResponseSchema.parse(created.body).data;
     pages.push(page.id);
+
+    await prisma.pageTranslation.create({
+      data: {
+        pageId: page.id,
+        locale: "tr",
+        title: "Türkçe test sayfası",
+        slug: page.slug,
+        body: "Türkçe test içeriği.",
+      },
+    });
+
     const path = `${endpoint}/${page.id}/media`;
     const get = (header = admin, url = path) => request(app).get(url).set("Authorization", header);
     const patch = (body: object, header = admin) =>

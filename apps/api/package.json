@@ -65,7 +65,13 @@
     "db:smoke:page-block-models": "tsx scripts/verify-page-block-models.ts",
     "db:smoke:page-block-repository": "tsx scripts/verify-page-block-repository.ts",
     "pages:smoke:blocks": "node scripts/run-page-http-smoke.mjs blocks",
-    "pages:smoke:block-media": "node scripts/run-page-http-smoke.mjs block-media"
+    "pages:smoke:block-media": "node scripts/run-page-http-smoke.mjs block-media",
+    "db:smoke:translation-models": "tsx scripts/verify-translation-models.ts",
+    "pages:smoke:translations": "node scripts/run-page-http-smoke.mjs translations",
+    "pages:smoke:block-translations": "node scripts/run-page-http-smoke.mjs block-translations",
+    "pages:smoke:public": "node scripts/run-page-http-smoke.mjs public",
+    "pages:smoke:localization-readiness": "node scripts/run-page-http-smoke.mjs localization-readiness",
+    "pages:smoke:localization-e2e": "node scripts/run-page-http-smoke.mjs localization-e2e"
   },
   "engines": {
     "node": ">=24 <25"

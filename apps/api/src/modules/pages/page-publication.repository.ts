@@ -1,4 +1,4 @@
-import { assertPageBlocksReady } from "../page-builder/block-publication.js";
+import { assertLocalizedPublicationReady } from "../page-builder/block-publication.js";
 import { RESERVED_PAGE_SLUGS } from "@corporate-web/contracts";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { PageRecord } from "./page-repository.js";
@@ -29,7 +29,7 @@ export class PrismaPagePublicationRepository implements PagePublicationRepositor
         if (!page) return { kind: "missing" };
         if (page.status !== "DRAFT" || RESERVED_PAGE_SLUGS.some((slug) => slug === page.slug))
           return { kind: "conflict" };
-        await assertPageBlocksReady(tx, id);
+        await assertLocalizedPublicationReady(tx, id);
         const value = await tx.page.update({
           where: { id },
           data: { status: "PUBLISHED", publishedAt: new Date(), updatedById: actorId },

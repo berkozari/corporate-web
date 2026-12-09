@@ -6,6 +6,11 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const names = new Set([
+  "translations",
+  "block-translations",
+  "public",
+  "localization-e2e",
+  "localization-readiness",
   "crud",
   "slug",
   "publication",
@@ -44,11 +49,23 @@ function main() {
   if (existsSync(envFile)) loadEnvFile(envFile);
   const env = createSmokeEnv(process.env);
   console.log(`[PAGE_HTTP_SMOKE] ${name}: independent rate limit budget`);
-  const result = spawnSync("pnpm", ["exec", "tsx", `scripts/verify-page-${name}.ts`], {
-    cwd: api,
-    env,
-    stdio: "inherit",
-  });
+  const result = spawnSync(
+    "pnpm",
+    [
+      "exec",
+      "tsx",
+      name === "block-translations"
+        ? "scripts/verify-block-translations.ts"
+        : name === "public"
+          ? "scripts/verify-public-pages.ts"
+          : `scripts/verify-page-${name}.ts`,
+    ],
+    {
+      cwd: api,
+      env,
+      stdio: "inherit",
+    },
+  );
   if (result.error || result.status !== 0) process.exitCode = result.status || 1;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

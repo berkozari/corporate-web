@@ -9,13 +9,16 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "clean": "rm -rf .next out tsconfig.tsbuildinfo"
+    "clean": "rm -rf .next out tsconfig.tsbuildinfo",
+    "test:i18n": "node --test tests/i18n/messages.test.mjs"
   },
   "dependencies": {
+    "@corporate-web/contracts": "workspace:*",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "lucide-react": "1.85.0",
     "next": "16.4.6",
+    "next-intl": "4.17.1",
     "radix-ui": "1.8.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",

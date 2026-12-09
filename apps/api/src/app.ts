@@ -1,3 +1,4 @@
+import { createPublicPageRouter } from "./routes/public-page.routes.js";
 import { createBlockRouter } from "./routes/block.routes.js";
 import { createPageRouter } from "./routes/page.routes.js";
 import { createMediaLibraryRouter } from "./routes/media-library.routes.js";
@@ -66,6 +67,7 @@ export function createApp(): Express {
   app.use("/api/v1", createMediaLibraryRouter());
   app.use("/api/v1", createPageRouter());
   app.use("/api/v1", createBlockRouter());
+  app.use("/api/v1", createPublicPageRouter());
   app.use(notFoundMiddleware);
 
   app.use(errorMiddleware);

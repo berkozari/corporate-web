@@ -150,3 +150,48 @@ describe("Block configuration forms", () => {
     expect(save).not.toHaveBeenCalled();
   });
 });
+
+describe("Localized block configuration", () => {
+  it("allows unchanged content when creating a translation", () => {
+    const initial = createDefaultPageBlock("SPACER");
+    const save = vi.fn();
+
+    render(
+      <BlockConfigurationForm
+        initial={initial}
+        allowUnchanged
+        disabled={false}
+        busy={false}
+        stale={false}
+        onSave={save}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Save content" }));
+
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(initial);
+  });
+
+  it("keeps unchanged original content read-only for saving", () => {
+    const save = vi.fn();
+
+    render(
+      <BlockConfigurationForm
+        initial={createDefaultPageBlock("SPACER")}
+        disabled={false}
+        busy={false}
+        stale={false}
+        onSave={save}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "Save content" }) as HTMLButtonElement;
+
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(save).not.toHaveBeenCalled();
+  });
+});

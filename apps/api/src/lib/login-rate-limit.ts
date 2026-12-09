@@ -101,3 +101,7 @@ export function consumePageRequests(ip: string, userId: string, write: boolean):
     write ? [60, 30] : [600, 300],
   );
 }
+
+export function consumePublicPageRequests(ip: string): Promise<number> {
+  return consume([key("public-pages-ip", normalizeRateLimitIp(ip))], [600]);
+}

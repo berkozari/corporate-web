@@ -29,3 +29,12 @@ Install workspace dependencies:
 
 Application-specific development instructions
 will be added as the infrastructure is completed.
+
+## Localization
+
+The public website supports English and Turkish content,
+localized URLs, SEO metadata and multilingual publication
+validation.
+
+See [CORP-008 — Localization & Internationalization](docs/milestones/CORP-008.md)
+for architecture decisions and verification commands.

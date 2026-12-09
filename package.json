@@ -99,7 +99,16 @@
     "db:smoke:page-block-models": "pnpm --filter @corporate-web/api db:smoke:page-block-models",
     "db:smoke:page-block-repository": "pnpm --filter @corporate-web/api db:smoke:page-block-repository",
     "pages:smoke:blocks": "pnpm --filter @corporate-web/api pages:smoke:blocks",
-    "pages:smoke:block-media": "pnpm --filter @corporate-web/api pages:smoke:block-media"
+    "pages:smoke:block-media": "pnpm --filter @corporate-web/api pages:smoke:block-media",
+    "db:smoke:translation-models": "pnpm --filter @corporate-web/api db:smoke:translation-models",
+    "pages:smoke:translations": "pnpm --filter @corporate-web/api pages:smoke:translations",
+    "pages:smoke:block-translations": "pnpm --filter @corporate-web/api pages:smoke:block-translations",
+    "pages:smoke:public": "pnpm --filter @corporate-web/api pages:smoke:public",
+    "pages:smoke:localization-readiness": "pnpm --filter @corporate-web/api pages:smoke:localization-readiness",
+    "localization:test:metadata": "node --test apps/web/tests/i18n/page-metadata.test.mjs",
+    "localization:e2e": "pnpm --filter @corporate-web/web build && pnpm --filter @corporate-web/api pages:smoke:localization-e2e",
+    "localization:verify": "node scripts/localization-regression.mjs",
+    "verify:corp-008": "node scripts/verify-corp-008.mjs"
   },
   "engines": {
     "node": ">=24 <25",

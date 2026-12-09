@@ -71,6 +71,17 @@ async function main() {
         user.id,
       );
       pages.push(p.id);
+
+      await prisma.pageTranslation.create({
+        data: {
+          pageId: p.id,
+          locale: "tr",
+          title: "Türkçe test sayfası",
+          slug: p.slug,
+          body: "Türkçe test içeriği.",
+        },
+      });
+
       return p.id;
     }
     async function asset(ready: boolean, kind: "IMAGE" | "DOCUMENT" = "IMAGE") {
@@ -147,6 +158,17 @@ async function main() {
     await assert.rejects(requestMediaDeletion(b), { code: "MEDIA_IN_USE" });
     check("Gallery rollback, replacement and disabled reference retention");
     const blank = await service.create(id, createDefaultPageBlock("HERO"), user.id);
+
+    assert.equal(
+      (
+        await request(app)
+          .post(`${base}/blocks/${gb.id}/translations/tr`)
+          .set("Authorization", header)
+          .send(gallery(a, b))
+      ).status,
+      201,
+    );
+
     const publish = () =>
       request(app).post(`${base}/publish`).set("Authorization", header).send({});
     const rejected = await publish();
@@ -217,6 +239,17 @@ async function main() {
     check("Concurrent publication and incomplete block creation preserve readiness");
     const broken = await page();
     const imageBlock = await service.create(broken, image(a), user.id);
+
+    assert.equal(
+      (
+        await request(app)
+          .post(`/api/v1/admin/pages/${broken}/blocks/${imageBlock.id}/translations/tr`)
+          .set("Authorization", header)
+          .send(image(a))
+      ).status,
+      201,
+    );
+
     // Deliberately simulate inconsistent legacy data in this isolated fixture only.
     await prisma.mediaReference.deleteMany({
       where: { ownerKey: blockMediaOwnerKey(broken, imageBlock.id) },

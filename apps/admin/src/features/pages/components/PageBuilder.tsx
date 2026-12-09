@@ -1,3 +1,4 @@
+import { BlockTranslationManager } from "./BlockTranslationManager";
 import { useRef, useState, type DragEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -64,6 +65,7 @@ function Builder({ scope, pageId, onBack, onBusyChange, onEditingChange }: Props
   const client = useQueryClient();
   const [type, setType] = useState<PageBlockKind>("HERO");
   const [preview, setPreview] = useState(false);
+  const [localized, setLocalized] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; initial: PageBlockContent } | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -250,6 +252,21 @@ function Builder({ scope, pageId, onBack, onBusyChange, onEditingChange }: Props
     const order = planBlockMove(snapshot.order, snapshot.id, targetId);
     if (order) void run({ kind: "reorder", order });
   }
+  if (localized) {
+    return (
+      <BlockTranslationManager
+        scope={scope}
+        pageId={pageId}
+        onBack={() => {
+          setLocalized(false);
+          void query.refetch();
+        }}
+        onBusyChange={onBusyChange}
+        onEditingChange={(value) => onEditingChange?.(value)}
+      />
+    );
+  }
+
   if (preview) {
     return (
       <div className="space-y-5">
@@ -303,6 +320,19 @@ function Builder({ scope, pageId, onBack, onBusyChange, onEditingChange }: Props
           >
             Preview page
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!query.isSuccess || query.isFetching || busy || !!editing || !!deleteId}
+            onClick={() => {
+              if (!lock.current && !editing && !deleteId && active(scope)) {
+                setLocalized(true);
+              }
+            }}
+          >
+            Turkish blocks (TR)
+          </Button>
+
           <Button type="button" variant="outline" disabled={busy || !!editing} onClick={onBack}>
             Back to pages
           </Button>

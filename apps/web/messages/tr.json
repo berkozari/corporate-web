@@ -1,0 +1,28 @@
+{
+  "Common": {
+    "siteName": "Corporate Web",
+    "loading": "Yükleniyor...",
+    "error": "Bir hata oluştu.",
+    "retry": "Tekrar dene",
+    "cancel": "İptal",
+    "save": "Kaydet"
+  },
+  "Navigation": {
+    "home": "Ana sayfa",
+    "about": "Hakkımızda",
+    "services": "Hizmetler",
+    "contact": "İletişim"
+  },
+  "HomePage": {
+    "title": "Web sitemize hoş geldiniz",
+    "description": "Şirketimizi ve hizmetlerimizi keşfedin."
+  },
+  "LanguageSwitcher": {
+    "label": "Dil seçin"
+  },
+  "NotFound": {
+    "title": "Sayfa bulunamadı",
+    "description": "İstenen sayfa bulunamadı.",
+    "backHome": "Ana sayfaya dön"
+  }
+}

@@ -1,3 +1,4 @@
+import { publicPagePaths } from "./public-page.openapi.js";
 import { blockPaths } from "./block.openapi.js";
 import { openApiSchemas } from "./openapi.schemas.js";
 import { authPaths } from "./auth.openapi.js";
@@ -63,6 +64,7 @@ export const openApiDocument = {
     ...mediaPaths,
     ...pagePaths,
     ...blockPaths,
+    ...publicPagePaths,
     "/api/v1/health": {
       get: {
         tags: ["Health"],
