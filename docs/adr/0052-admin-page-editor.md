@@ -1,0 +1,7 @@
+# ADR-0052 — Admin page create and edit forms
+
+Use the existing protected Pages route and show a dedicated inline editor from the list. React Hook Form manages text fields; existing shared Zod request schemas validate every changed section before any write. MediaPicker remains a controlled selector. Generate slugs from new titles until manually edited; existing titles never implicitly rename a slug. Availability is advisory and database uniqueness remains authoritative.
+
+The existing API exposes independent content, SEO and image operations. Save in that order, keep each confirmed response as a baseline, skip unchanged fields and retain a newly created ID if a later step is rejected. No automatic mutation retry. If a create outcome is ambiguous, prohibit another create until the operator returns to the list and reconciles by slug. Other ambiguous write outcomes require reopening the page. Publication is a separate explicit action permitted only when the editor has no unsaved changes. Published content is read-only until unpublished. This is not a cross-request database transaction or optimistic concurrency scheme.
+
+Session scope changes must not launch further writes or expose cached data. Block client navigation with the existing data router while edits or writes are pending; warn on document unload. Discarding changes does not undo confirmed saves. Use plain text and escaped React rendering. SEO preview is approximate, not a search engine guarantee. Rich content and revision-based editing are deferred to their respective milestones.

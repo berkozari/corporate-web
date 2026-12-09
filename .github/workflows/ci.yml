@@ -62,6 +62,12 @@ jobs:
       - name: Verify media foundation
         run: pnpm verify:corp-005
 
+      - name: Verify CMS foundation
+        run: pnpm verify:corp-006
+
+      - name: Test CMS smoke isolation
+        run: pnpm pages:test:smoke-env
+
   application-tests:
     name: Application Tests
 
@@ -228,6 +234,7 @@ jobs:
           pnpm db:smoke:bootstrap-race
           pnpm verify:corp-003
           pnpm media:verify
+          pnpm pages:verify
 
       - name: Run API and worker smoke tests
         shell: bash

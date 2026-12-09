@@ -2,6 +2,7 @@ import { openApiSchemas } from "./openapi.schemas.js";
 import { authPaths } from "./auth.openapi.js";
 import { systemSettingPaths } from "./system-setting.openapi.js";
 import { mediaPaths } from "./media.openapi.js";
+import { pagePaths } from "./page.openapi.js";
 
 const requestIdHeader = {
   $ref: "#/components/headers/RequestId",
@@ -45,6 +46,7 @@ export const openApiDocument = {
   ],
 
   tags: [
+    { name: "Pages", description: "Administrator-only CMS page operations" },
     { name: "Media", description: "Administrator-only media operations" },
     { name: "System Settings", description: "Administrator-only system settings" },
     { name: "Authentication", description: "CMS authentication endpoints" },
@@ -58,6 +60,7 @@ export const openApiDocument = {
     ...authPaths,
     ...systemSettingPaths,
     ...mediaPaths,
+    ...pagePaths,
     "/api/v1/health": {
       get: {
         tags: ["Health"],

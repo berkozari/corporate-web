@@ -1,3 +1,4 @@
+import { Files as PagesNavigationIcon } from "lucide-react";
 import { Images as MediaLibraryIcon } from "lucide-react";
 import { LayoutDashboard, Settings, type LucideIcon } from "lucide-react";
 
@@ -26,6 +27,12 @@ export const adminNavigation: readonly NavigationItem[] = [
     label: "Media Library",
     href: "/media",
     icon: MediaLibraryIcon,
+    requiredPermissions: [permissions.settings.read],
+  },
+  {
+    label: "Pages",
+    href: "/pages",
+    icon: PagesNavigationIcon,
     requiredPermissions: [permissions.settings.read],
   },
 ];

@@ -1,3 +1,4 @@
+import { PagesPage } from "@/pages/pages/PagesPage";
 import { MediaPage } from "@/pages/media/MediaPage";
 import { GuestOnly, RequireAuth, RequirePermission } from "./guards";
 import { permissions } from "@/features/auth/utils/permissions";
@@ -52,6 +53,14 @@ export const router = createBrowserRouter([
       {
         path: "*",
         element: <NotFoundPage />,
+      },
+      {
+        path: "pages",
+        element: (
+          <RequirePermission permissions={[permissions.settings.read]}>
+            <PagesPage />
+          </RequirePermission>
+        ),
       },
     ],
   },
