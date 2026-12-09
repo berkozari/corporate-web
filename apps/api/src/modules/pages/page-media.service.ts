@@ -1,3 +1,4 @@
+import { lockBlockMedia } from "../page-builder/block-media.js";
 import { pageIdSchema, updatePageMediaSchema, type PageMediaData } from "@corporate-web/contracts";
 import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
 import { AppError } from "../../utils/app-error.js";
@@ -66,8 +67,16 @@ async function replaceSlots(
   }
 }
 export async function detachPageMedia(tx: Prisma.TransactionClient, id: string): Promise<void> {
+  // Hold the parent page lock. Acquire the combined set in one order before any detach.
   const current = await readSlots(tx, id);
+  const where = { ownerKey: { startsWith: `page:${id.toLowerCase()}:block:` } };
+  const blocks = await tx.mediaReference.findMany({ where, select: { mediaAssetId: true } });
+  await lockBlockMedia(tx, [
+    ...Object.values(current).filter((value): value is string => value !== null),
+    ...blocks.map((row) => row.mediaAssetId),
+  ]);
   await replaceSlots(tx, id, current, { coverMediaId: null, ogMediaId: null });
+  await tx.mediaReference.deleteMany({ where });
 }
 export class PageMediaService {
   constructor(private readonly db: PrismaClient) {}

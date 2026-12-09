@@ -1,3 +1,4 @@
+import { PageBuilder } from "./PageBuilder";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { useForm, useWatch } from "react-hook-form";
@@ -66,6 +67,8 @@ function EditorForm({
 }) {
   const client = useQueryClient();
   const [saved, setSaved] = useState(initial);
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [builderEditing, setBuilderEditing] = useState(false);
   const [media, setMedia] = useState<PageMediaData>(initial?.media ?? { ...emptyMedia });
   const [autoSlug, setAutoSlug] = useState(!initial);
   const [busy, setBusy] = useState(false);
@@ -93,16 +96,18 @@ function EditorForm({
   const dirty = isEditorDirty(saved, values, media);
   const published = saved?.page.status === "PUBLISHED";
   const disabled = busy || published || uncertainCreate || needsReview;
-  const blocker = useBlocker(() => active(scope) && (dirty || busy || uncertainCreate));
+  const blocker = useBlocker(
+    () => active(scope) && (dirty || busy || uncertainCreate || builderEditing),
+  );
   useEffect(() => {
-    if (!dirty && !busy && !uncertainCreate) return;
+    if (!dirty && !busy && !uncertainCreate && !builderEditing) return;
     const beforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", beforeUnload);
     return () => window.removeEventListener("beforeunload", beforeUnload);
-  }, [dirty, busy, uncertainCreate]);
+  }, [dirty, busy, uncertainCreate, builderEditing]);
   const id = saved?.page.id;
   const slugQuery = useQuery({
     queryKey: [...pageKeys.root(scope), "slug-availability", slug, id ?? null],
@@ -255,197 +260,241 @@ function EditorForm({
     ) : null;
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">{saved ? "Edit page" : "Create page"}</h1>
-          <p className="text-sm text-muted-foreground">
-            {saved?.page.status ?? "New draft"}
-            {dirty ? " · Unsaved changes" : ""}
-          </p>
-        </div>
-        <Button variant="outline" disabled={busy} onClick={leave}>
-          Back to pages
-        </Button>
-      </header>
-      {published && (
-        <p className="rounded-md border p-3 text-sm">
-          This page is published. Unpublish before editing.
-        </p>
-      )}
-      {message && (
-        <p role="status" className="rounded-md border p-3 text-sm">
-          {message}
-        </p>
-      )}
-      {needsReview && (
-        <p className="text-sm">Return to the list and reopen this page before continuing.</p>
-      )}
-      {error && (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive p-3 text-sm text-destructive"
-        >
-          {error}
-        </p>
-      )}
-      <form className="space-y-5" onSubmit={submit} noValidate>
-        <fieldset disabled={disabled} className="space-y-3 rounded-lg border p-4">
-          <legend className="px-1 font-semibold">General</legend>
-          <label className="block text-sm">
-            Title
-            <input
-              className={inputClass}
-              maxLength={255}
-              {...register("title", {
-                onChange: (event: { target: { value: string } }) => {
-                  if (autoSlug)
-                    setValue("slug", slugifyPageTitle(event.target.value), { shouldDirty: true });
-                },
-              })}
-            />
-          </label>
-          {fieldError("title")}
-          <label className="block text-sm">
-            Slug
-            <input
-              className={inputClass}
-              maxLength={150}
-              {...register("slug", { onChange: () => setAutoSlug(false) })}
-            />
-          </label>
-          {fieldError("slug")}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!title.trim()}
-              onClick={() => {
-                setValue("slug", slugifyPageTitle(title), { shouldDirty: true });
-                setAutoSlug(!saved);
-              }}
-            >
-              Generate from title
+      {builderOpen && saved ? (
+        <PageBuilder
+          scope={scope}
+          pageId={saved.page.id}
+          onBack={close}
+          onBusyChange={setBusy}
+          onEditingChange={setBuilderEditing}
+        />
+      ) : (
+        <>
+          <header className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-2xl font-semibold">{saved ? "Edit page" : "Create page"}</h1>
+              <p className="text-sm text-muted-foreground">
+                {saved?.page.status ?? "New draft"}
+                {dirty ? " · Unsaved changes" : ""}
+              </p>
+            </div>
+            <Button variant="outline" disabled={busy} onClick={leave}>
+              Back to pages
             </Button>
             <Button
               type="button"
               variant="outline"
-              disabled={!pageSlugSchema.safeParse(slug).success || slugQuery.isFetching}
+              disabled={!saved || busy || dirty || uncertainCreate || needsReview}
               onClick={() => {
-                void slugQuery.refetch();
+                if (
+                  saved &&
+                  !lock.current &&
+                  !dirty &&
+                  !needsReview &&
+                  !uncertainCreate &&
+                  active(scope)
+                )
+                  setBuilderOpen(true);
               }}
             >
-              Check availability
+              Open page builder
             </Button>
-          </div>
-          {slugQuery.isFetching ? (
-            <p role="status" className="text-sm">
-              Checking slug...
+          </header>
+          {published && (
+            <p className="rounded-md border p-3 text-sm">
+              This page is published. Unpublish before editing.
             </p>
-          ) : slugQuery.isError ? (
-            <p role="alert" className="text-sm">
-              Slug availability could not be checked.
+          )}
+          {message && (
+            <p role="status" className="rounded-md border p-3 text-sm">
+              {message}
             </p>
-          ) : (
-            availability && (
-              <div className="space-y-2 text-sm">
-                <p role="status">
-                  {availability.available
-                    ? "Slug available (not reserved)."
-                    : `Slug unavailable: ${availability.reason}`}
-                </p>
-                {!availability.available && availability.suggestion && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      if (availability.suggestion)
-                        setValue("slug", availability.suggestion, { shouldDirty: true });
-                      setAutoSlug(false);
-                    }}
-                  >
-                    Use {availability.suggestion}
-                  </Button>
-                )}
+          )}
+          {needsReview && (
+            <p className="text-sm">Return to the list and reopen this page before continuing.</p>
+          )}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-md border border-destructive p-3 text-sm text-destructive"
+            >
+              {error}
+            </p>
+          )}
+          <form className="space-y-5" onSubmit={submit} noValidate>
+            <fieldset disabled={disabled} className="space-y-3 rounded-lg border p-4">
+              <legend className="px-1 font-semibold">General</legend>
+              <label className="block text-sm">
+                Title
+                <input
+                  className={inputClass}
+                  maxLength={255}
+                  {...register("title", {
+                    onChange: (event: { target: { value: string } }) => {
+                      if (autoSlug)
+                        setValue("slug", slugifyPageTitle(event.target.value), {
+                          shouldDirty: true,
+                        });
+                    },
+                  })}
+                />
+              </label>
+              {fieldError("title")}
+              <label className="block text-sm">
+                Slug
+                <input
+                  className={inputClass}
+                  maxLength={150}
+                  {...register("slug", { onChange: () => setAutoSlug(false) })}
+                />
+              </label>
+              {fieldError("slug")}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!title.trim()}
+                  onClick={() => {
+                    setValue("slug", slugifyPageTitle(title), { shouldDirty: true });
+                    setAutoSlug(!saved);
+                  }}
+                >
+                  Generate from title
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!pageSlugSchema.safeParse(slug).success || slugQuery.isFetching}
+                  onClick={() => {
+                    void slugQuery.refetch();
+                  }}
+                >
+                  Check availability
+                </Button>
               </div>
-            )
-          )}
-          <p className="text-xs text-muted-foreground">
-            Changing an existing title never automatically changes its slug.
-          </p>
-        </fieldset>
-        <fieldset disabled={disabled} className="space-y-2 rounded-lg border p-4">
-          <legend className="px-1 font-semibold">Content</legend>
-          <label className="block text-sm">
-            Body
-            <textarea className={inputClass} rows={12} maxLength={100000} {...register("body")} />
-          </label>
-          {fieldError("body")}
-          <p className="text-xs text-muted-foreground">
-            {body.length}/100000 characters · Plain text
-          </p>
-        </fieldset>
-        <fieldset disabled={disabled} className="space-y-3 rounded-lg border p-4">
-          <legend className="px-1 font-semibold">SEO metadata</legend>
-          <label className="block text-sm">
-            SEO title
-            <textarea className={inputClass} rows={2} maxLength={255} {...register("seoTitle")} />
-          </label>
-          {fieldError("seoTitle")}
-          <p className="text-xs text-muted-foreground">
-            {seoTitle.length}/255 · Leave blank for automatic title.
-          </p>
-          <label className="block text-sm">
-            Meta description
-            <textarea
-              className={inputClass}
-              rows={3}
-              maxLength={500}
-              {...register("seoDescription")}
-            />
-          </label>
-          {fieldError("seoDescription")}
-          <p className="text-xs text-muted-foreground">
-            {seoDescription.length}/500 · Leave blank for automatic description.
-          </p>
-          <section className="space-y-1 rounded-md border p-3 break-words">
-            <h2 className="text-xs text-muted-foreground">Search preview (approximate)</h2>
-            <p className="text-xs">/{slug || "page"}</p>
-            <p className="text-lg font-medium">{seoTitle.trim() || title.trim() || "Page title"}</p>
-            <p className="text-sm">
-              {seoDescription.trim() ||
-                Array.from(body.replace(/\s+/g, " ").trim()).slice(0, 160).join("") ||
-                "No description"}
+              {slugQuery.isFetching ? (
+                <p role="status" className="text-sm">
+                  Checking slug...
+                </p>
+              ) : slugQuery.isError ? (
+                <p role="alert" className="text-sm">
+                  Slug availability could not be checked.
+                </p>
+              ) : (
+                availability && (
+                  <div className="space-y-2 text-sm">
+                    <p role="status">
+                      {availability.available
+                        ? "Slug available (not reserved)."
+                        : `Slug unavailable: ${availability.reason}`}
+                    </p>
+                    {!availability.available && availability.suggestion && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          if (availability.suggestion)
+                            setValue("slug", availability.suggestion, { shouldDirty: true });
+                          setAutoSlug(false);
+                        }}
+                      >
+                        Use {availability.suggestion}
+                      </Button>
+                    )}
+                  </div>
+                )
+              )}
+              <p className="text-xs text-muted-foreground">
+                Changing an existing title never automatically changes its slug.
+              </p>
+            </fieldset>
+            <fieldset disabled={disabled} className="space-y-2 rounded-lg border p-4">
+              <legend className="px-1 font-semibold">Content</legend>
+              <label className="block text-sm">
+                Body
+                <textarea
+                  className={inputClass}
+                  rows={12}
+                  maxLength={100000}
+                  {...register("body")}
+                />
+              </label>
+              {fieldError("body")}
+              <p className="text-xs text-muted-foreground">
+                {body.length}/100000 characters · Plain text
+              </p>
+            </fieldset>
+            <fieldset disabled={disabled} className="space-y-3 rounded-lg border p-4">
+              <legend className="px-1 font-semibold">SEO metadata</legend>
+              <label className="block text-sm">
+                SEO title
+                <textarea
+                  className={inputClass}
+                  rows={2}
+                  maxLength={255}
+                  {...register("seoTitle")}
+                />
+              </label>
+              {fieldError("seoTitle")}
+              <p className="text-xs text-muted-foreground">
+                {seoTitle.length}/255 · Leave blank for automatic title.
+              </p>
+              <label className="block text-sm">
+                Meta description
+                <textarea
+                  className={inputClass}
+                  rows={3}
+                  maxLength={500}
+                  {...register("seoDescription")}
+                />
+              </label>
+              {fieldError("seoDescription")}
+              <p className="text-xs text-muted-foreground">
+                {seoDescription.length}/500 · Leave blank for automatic description.
+              </p>
+              <section className="space-y-1 rounded-md border p-3 break-words">
+                <h2 className="text-xs text-muted-foreground">Search preview (approximate)</h2>
+                <p className="text-xs">/{slug || "page"}</p>
+                <p className="text-lg font-medium">
+                  {seoTitle.trim() || title.trim() || "Page title"}
+                </p>
+                <p className="text-sm">
+                  {seoDescription.trim() ||
+                    Array.from(body.replace(/\s+/g, " ").trim()).slice(0, 160).join("") ||
+                    "No description"}
+                </p>
+              </section>
+            </fieldset>
+            <section className="space-y-3 rounded-lg border p-4">
+              <h2 className="font-semibold">Page images</h2>
+              <PageMediaFields value={media} onChange={setMedia} disabled={disabled} />
+            </section>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button type="submit" disabled={disabled || (!!saved && !dirty)}>
+                {busy ? (stage ? `${stageLabel[stage]}...` : "Working...") : "Save draft"}
+              </Button>
+              {saved && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy || dirty || uncertainCreate || needsReview}
+                  onClick={() => {
+                    void publication();
+                  }}
+                >
+                  {published ? "Unpublish" : "Publish"}
+                </Button>
+              )}
+              <Button type="button" variant="outline" disabled={busy} onClick={leave}>
+                Cancel
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Content, SEO and images are saved separately. Only saved drafts can be published.
             </p>
-          </section>
-        </fieldset>
-        <section className="space-y-3 rounded-lg border p-4">
-          <h2 className="font-semibold">Page images</h2>
-          <PageMediaFields value={media} onChange={setMedia} disabled={disabled} />
-        </section>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={disabled || (!!saved && !dirty)}>
-            {busy ? (stage ? `${stageLabel[stage]}...` : "Working...") : "Save draft"}
-          </Button>
-          {saved && (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy || dirty || uncertainCreate || needsReview}
-              onClick={() => {
-                void publication();
-              }}
-            >
-              {published ? "Unpublish" : "Publish"}
-            </Button>
-          )}
-          <Button type="button" variant="outline" disabled={busy} onClick={leave}>
-            Cancel
-          </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Content, SEO and images are saved separately. Only saved drafts can be published.
-        </p>
-      </form>
+          </form>
+        </>
+      )}
       {blocker.state === "blocked" && (
         <section
           role="alertdialog"

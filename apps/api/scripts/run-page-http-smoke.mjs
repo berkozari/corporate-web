@@ -5,7 +5,15 @@ import { loadEnvFile } from "node:process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const names = new Set(["crud", "slug", "publication", "seo", "media-http"]);
+const names = new Set([
+  "crud",
+  "slug",
+  "publication",
+  "seo",
+  "media-http",
+  "blocks",
+  "block-media",
+]);
 const api = fileURLToPath(new URL("../", import.meta.url));
 
 export function createSmokeEnv(source) {

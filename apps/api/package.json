@@ -61,7 +61,11 @@
     "pages:smoke:publication": "node scripts/run-page-http-smoke.mjs publication",
     "pages:smoke:seo": "node scripts/run-page-http-smoke.mjs seo",
     "pages:smoke:media": "tsx scripts/verify-page-media.ts",
-    "pages:smoke:media-http": "node scripts/run-page-http-smoke.mjs media-http"
+    "pages:smoke:media-http": "node scripts/run-page-http-smoke.mjs media-http",
+    "db:smoke:page-block-models": "tsx scripts/verify-page-block-models.ts",
+    "db:smoke:page-block-repository": "tsx scripts/verify-page-block-repository.ts",
+    "pages:smoke:blocks": "node scripts/run-page-http-smoke.mjs blocks",
+    "pages:smoke:block-media": "node scripts/run-page-http-smoke.mjs block-media"
   },
   "engines": {
     "node": ">=24 <25"
