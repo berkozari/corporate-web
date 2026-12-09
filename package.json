@@ -84,7 +84,18 @@
     "worker:dev": "pnpm build:contracts && node scripts/dev-workers.mjs",
     "worker:system": "pnpm --filter @corporate-web/worker dev",
     "media:verify": "node scripts/media-regression.mjs",
-    "verify:corp-005": "node scripts/verify-corp-005.mjs"
+    "verify:corp-005": "node scripts/verify-corp-005.mjs",
+    "db:smoke:page-models": "pnpm --filter @corporate-web/api db:smoke:page-models",
+    "db:smoke:page-repository": "pnpm --filter @corporate-web/api db:smoke:page-repository",
+    "pages:smoke:crud": "pnpm --filter @corporate-web/api pages:smoke:crud",
+    "pages:smoke:slug": "pnpm --filter @corporate-web/api pages:smoke:slug",
+    "pages:smoke:publication": "pnpm --filter @corporate-web/api pages:smoke:publication",
+    "pages:smoke:seo": "pnpm --filter @corporate-web/api pages:smoke:seo",
+    "pages:smoke:media": "pnpm --filter @corporate-web/api pages:smoke:media",
+    "pages:smoke:media-http": "pnpm --filter @corporate-web/api pages:smoke:media-http",
+    "pages:verify": "node scripts/pages-regression.mjs",
+    "verify:corp-006": "node scripts/verify-corp-006.mjs",
+    "pages:test:smoke-env": "node --test scripts/page-smoke-env.test.mjs"
   },
   "engines": {
     "node": ">=24 <25",

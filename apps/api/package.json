@@ -53,7 +53,15 @@
     "media:worker": "tsx src/workers/media.worker.ts",
     "media:smoke:library": "tsx scripts/verify-media-library.ts",
     "storage:cors:admin": "tsx scripts/configure-admin-storage-cors.ts",
-    "media:smoke:deletion": "tsx scripts/verify-media-deletion.ts"
+    "media:smoke:deletion": "tsx scripts/verify-media-deletion.ts",
+    "db:smoke:page-models": "tsx scripts/verify-page-models.ts",
+    "db:smoke:page-repository": "tsx scripts/verify-page-repository.ts",
+    "pages:smoke:crud": "node scripts/run-page-http-smoke.mjs crud",
+    "pages:smoke:slug": "node scripts/run-page-http-smoke.mjs slug",
+    "pages:smoke:publication": "node scripts/run-page-http-smoke.mjs publication",
+    "pages:smoke:seo": "node scripts/run-page-http-smoke.mjs seo",
+    "pages:smoke:media": "tsx scripts/verify-page-media.ts",
+    "pages:smoke:media-http": "node scripts/run-page-http-smoke.mjs media-http"
   },
   "engines": {
     "node": ">=24 <25"

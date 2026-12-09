@@ -93,3 +93,11 @@ export function consumeMediaLibrary(ip: string, userId: string): Promise<number>
     [600, 300],
   );
 }
+
+export function consumePageRequests(ip: string, userId: string, write: boolean): Promise<number> {
+  const scope = write ? "pages-write" : "pages-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}

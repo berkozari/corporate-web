@@ -8,6 +8,7 @@ describe("Admin navigation", () => {
       "/",
       "/settings",
       "/media",
+      "/pages",
     ]);
   });
 

@@ -1,3 +1,4 @@
+import { createPageRouter } from "./routes/page.routes.js";
 import { createMediaLibraryRouter } from "./routes/media-library.routes.js";
 import { createMediaUploadRouter } from "./routes/media-upload.routes.js";
 import { mountReadiness } from "./health/readiness.router.js";
@@ -62,6 +63,7 @@ export function createApp(): Express {
 
   app.use("/api/v1", createMediaUploadRouter());
   app.use("/api/v1", createMediaLibraryRouter());
+  app.use("/api/v1", createPageRouter());
   app.use(notFoundMiddleware);
 
   app.use(errorMiddleware);
