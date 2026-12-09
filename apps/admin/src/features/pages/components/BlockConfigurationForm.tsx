@@ -511,6 +511,7 @@ function BlockFields({
 }
 
 type Props = {
+  allowUnchanged?: boolean;
   initial: PageBlockContent;
   disabled: boolean;
   busy: boolean;
@@ -519,6 +520,7 @@ type Props = {
   onCancel: () => void;
 };
 export function BlockConfigurationForm({
+  allowUnchanged = false,
   initial,
   disabled,
   busy,
@@ -532,7 +534,7 @@ export function BlockConfigurationForm({
   const dirty = JSON.stringify(initial) !== JSON.stringify(draft);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (disabled || !dirty) return;
+    if (disabled || (!dirty && !allowUnchanged)) return;
     setAttempted(true);
     if (result.success) onSave(result.data);
   }
@@ -570,7 +572,7 @@ export function BlockConfigurationForm({
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={disabled || !dirty}>
+        <Button type="submit" disabled={disabled || (!dirty && !allowUnchanged)}>
           Save content
         </Button>
         <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>

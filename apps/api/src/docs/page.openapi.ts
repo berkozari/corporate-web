@@ -1,3 +1,10 @@
+import { publicationReadinessResponseSchema } from "@corporate-web/contracts";
+import {
+  pageTranslationInputSchema,
+  pageTranslationResponseSchema,
+  pageTranslationListResponseSchema,
+} from "@corporate-web/contracts";
+
 import { z } from "zod";
 import {
   pageMediaResponseSchema,
@@ -54,7 +61,101 @@ const properties = {
   },
   body: { type: "string", maxLength: 100000, description: "Plain text, no NUL character" },
 };
+
+const translationLocaleParameter = {
+  name: "locale",
+  in: "path",
+  required: true,
+  schema: { type: "string", enum: ["tr"] },
+};
+
+const translationRequestBody = {
+  required: true,
+  content: json(schema(pageTranslationInputSchema)),
+};
+
 export const pagePaths = {
+  "/api/v1/admin/pages/{id}/publication-readiness": {
+    get: {
+      ...base,
+      operationId: "getPagePublicationReadiness",
+      summary: "Inspect required locale content and media",
+      parameters: [id],
+      responses: {
+        "200": ok(publicationReadinessResponseSchema),
+        ...denied,
+        ...missing,
+      },
+    },
+  },
+
+  "/api/v1/admin/pages/{id}/translations": {
+    get: {
+      ...base,
+      operationId: "listPageTranslations",
+      summary: "List stored page translations",
+      parameters: [id],
+      responses: {
+        "200": ok(pageTranslationListResponseSchema),
+        ...denied,
+        ...missing,
+      },
+    },
+  },
+  "/api/v1/admin/pages/{id}/translations/{locale}": {
+    get: {
+      ...base,
+      operationId: "getPageTranslation",
+      summary: "Get a page translation",
+      parameters: [id, translationLocaleParameter],
+      responses: {
+        "200": ok(pageTranslationResponseSchema),
+        ...denied,
+        ...missing,
+      },
+    },
+    post: {
+      ...base,
+      operationId: "createPageTranslation",
+      summary: "Create a draft page translation",
+      parameters: [id, translationLocaleParameter],
+      requestBody: translationRequestBody,
+      responses: {
+        "201": ok(pageTranslationResponseSchema),
+        ...denied,
+        ...missing,
+        ...conflict,
+        ...bodyErrors,
+      },
+    },
+    put: {
+      ...base,
+      operationId: "replacePageTranslation",
+      summary: "Replace a draft page translation",
+      parameters: [id, translationLocaleParameter],
+      requestBody: translationRequestBody,
+      responses: {
+        "200": ok(pageTranslationResponseSchema),
+        ...denied,
+        ...missing,
+        ...conflict,
+        ...bodyErrors,
+      },
+    },
+    delete: {
+      ...base,
+      operationId: "deletePageTranslation",
+      summary: "Delete a draft page translation",
+      parameters: [id, translationLocaleParameter],
+      responses: {
+        "204": { description: "Translation deleted" },
+        ...denied,
+        ...missing,
+        ...conflict,
+      },
+    },
+  },
+
   "/api/v1/admin/pages": {
     get: {
       ...base,
@@ -136,7 +237,7 @@ export const pagePaths = {
       operationId: "publishAdminPage",
       summary: "Publish a draft page",
       description:
-        "Requires pages:publish. Sets server publication timestamp. Duplicate or reserved slug transitions return 409. Enabled blocks must be ready with valid media references, otherwise PAGE_BLOCK_NOT_READY (409).",
+        "Requires pages:publish. Sets server publication timestamp. Duplicate or reserved slug transitions return 409. All enabled blocks and required EN/TR translations must be ready with valid media references. Incomplete content returns PAGE_BLOCK_NOT_READY or PAGE_TRANSLATION_NOT_READY (409).",
       parameters: [id],
       requestBody: {
         required: false,

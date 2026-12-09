@@ -37,8 +37,11 @@ export async function replaceBlockMedia(
   pageId: string,
   blockId: string,
   content: PageBlockContent | null,
+  locale?: "tr",
 ): Promise<void> {
-  const ownerKey = blockMediaOwnerKey(pageId, blockId);
+  const ownerKey = locale
+    ? translatedBlockMediaOwnerKey(pageId, blockId, locale)
+    : blockMediaOwnerKey(pageId, blockId);
   const current = await tx.mediaReference.findMany({
     where: { ownerKey },
     select: { mediaAssetId: true },
@@ -55,4 +58,37 @@ export async function replaceBlockMedia(
     await tx.mediaReference.createMany({
       data: added.map((mediaAssetId) => ({ mediaAssetId, ownerKey })),
     });
+}
+
+export function translatedBlockMediaOwnerKey(
+  pageId: string,
+  blockId: string,
+  locale: "tr",
+): string {
+  return `${blockMediaOwnerKey(pageId, blockId)}:locale:${locale}`;
+}
+
+// Caller holds the parent page lock.
+export async function detachAllBlockMedia(
+  tx: Prisma.TransactionClient,
+  pageId: string,
+  blockId: string,
+): Promise<void> {
+  const key = blockMediaOwnerKey(pageId, blockId);
+
+  const where = {
+    OR: [{ ownerKey: key }, { ownerKey: { startsWith: `${key}:locale:` } }],
+  };
+
+  const references = await tx.mediaReference.findMany({
+    where,
+    select: { mediaAssetId: true },
+  });
+
+  await lockBlockMedia(
+    tx,
+    references.map((row) => row.mediaAssetId),
+  );
+
+  await tx.mediaReference.deleteMany({ where });
 }

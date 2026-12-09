@@ -1,4 +1,4 @@
-import { replaceBlockMedia } from "./block-media.js";
+import { replaceBlockMedia, detachAllBlockMedia } from "./block-media.js";
 import type { PageBlockContent, ReorderPageBlocksInput } from "@corporate-web/contracts";
 import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
 import { MAX_BLOCKS_PER_PAGE, canWritePageBlocks } from "./block-domain.js";
@@ -129,7 +129,7 @@ export class PrismaBlockRepository implements BlockRepository {
     return this.write<null>(pageId, actorId, async (tx) => {
       const deleted = await tx.pageBlock.deleteMany({ where: { pageId, id: blockId } });
       if (deleted.count !== 1) return { kind: "missing-block" };
-      await replaceBlockMedia(tx, pageId, blockId, null);
+      await detachAllBlockMedia(tx, pageId, blockId);
       await compactPositions(tx, pageId);
       return { kind: "ok", value: null };
     });

@@ -1,3 +1,9 @@
+import { PublicationReadiness } from "./PublicationReadiness";
+import {
+  getPublicationReadiness,
+  publicationReadinessKey,
+} from "../services/publication-readiness.api";
+import { PageTranslationManager } from "./PageTranslationManager";
 import { PageBuilder } from "./PageBuilder";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
@@ -35,6 +41,15 @@ const stageLabel: Record<SaveStage, string> = {
   media: "Save images",
 };
 function errorMessage(error: unknown) {
+  if (
+    error instanceof ApiError &&
+    error.status === 409 &&
+    "code" in error &&
+    (error.code === "PAGE_TRANSLATION_NOT_READY" || error.code === "PAGE_BLOCK_NOT_READY")
+  ) {
+    return "Publication blocked. Review required English and Turkish content and block media in Publication readiness.";
+  }
+
   if (error instanceof ApiError) {
     if (error.status === 409)
       return "Conflict: the slug, publication state or image may have changed. Review the page before retrying.";
@@ -68,6 +83,7 @@ function EditorForm({
   const client = useQueryClient();
   const [saved, setSaved] = useState(initial);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [translationsOpen, setTranslationsOpen] = useState(false);
   const [builderEditing, setBuilderEditing] = useState(false);
   const [media, setMedia] = useState<PageMediaData>(initial?.media ?? { ...emptyMedia });
   const [autoSlug, setAutoSlug] = useState(!initial);
@@ -109,6 +125,29 @@ function EditorForm({
     return () => window.removeEventListener("beforeunload", beforeUnload);
   }, [dirty, busy, uncertainCreate, builderEditing]);
   const id = saved?.page.id;
+
+  const [readinessOpen, setReadinessOpen] = useState(false);
+
+  const readinessQuery = useQuery({
+    queryKey: [...publicationReadinessKey(scope, id ?? null), saved?.page.updatedAt ?? null],
+    queryFn: async ({ signal }) => {
+      if (!id) throw new Error("Missing page identity");
+
+      return (await getPublicationReadiness(id, signal)).data;
+    },
+    enabled: readinessOpen && !!id && !dirty && !busy && !builderOpen && !translationsOpen,
+    retry: false,
+    gcTime: 0,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
+  const readinessBlocksPublish =
+    readinessOpen &&
+    saved?.page.status === "DRAFT" &&
+    (readinessQuery.isFetching || !readinessQuery.isSuccess || !readinessQuery.data?.canPublish);
+
   const slugQuery = useQuery({
     queryKey: [...pageKeys.root(scope), "slug-availability", slug, id ?? null],
     queryFn: ({ signal }) => checkPageSlug({ slug, ...(id ? { excludePageId: id } : {}) }, signal),
@@ -216,6 +255,8 @@ function EditorForm({
   async function publication() {
     if (!saved || dirty || lock.current || uncertainCreate || needsReview || !active(scope)) return;
     const wasPublished = saved.page.status === "PUBLISHED";
+
+    if (!wasPublished && readinessBlocksPublish) return;
     if (!window.confirm(wasPublished ? "Unpublish this page?" : "Publish this saved draft?"))
       return;
     lock.current = true;
@@ -260,7 +301,15 @@ function EditorForm({
     ) : null;
   return (
     <div className="space-y-5">
-      {builderOpen && saved ? (
+      {translationsOpen && saved ? (
+        <PageTranslationManager
+          scope={scope}
+          pageId={saved.page.id}
+          onBack={close}
+          onBusyChange={setBusy}
+          onEditingChange={setBuilderEditing}
+        />
+      ) : builderOpen && saved ? (
         <PageBuilder
           scope={scope}
           pageId={saved.page.id}
@@ -298,6 +347,26 @@ function EditorForm({
               }}
             >
               Open page builder
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!saved || busy || dirty || uncertainCreate || needsReview}
+              onClick={() => {
+                if (
+                  saved &&
+                  !lock.current &&
+                  !dirty &&
+                  !needsReview &&
+                  !uncertainCreate &&
+                  active(scope)
+                ) {
+                  setTranslationsOpen(true);
+                }
+              }}
+            >
+              Manage translations
             </Button>
           </header>
           {published && (
@@ -477,7 +546,9 @@ function EditorForm({
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={busy || dirty || uncertainCreate || needsReview}
+                  disabled={
+                    busy || dirty || uncertainCreate || needsReview || readinessBlocksPublish
+                  }
                   onClick={() => {
                     void publication();
                   }}
@@ -489,6 +560,26 @@ function EditorForm({
                 Cancel
               </Button>
             </div>
+
+            {saved && (
+              <PublicationReadiness
+                report={readinessQuery.data}
+                opened={readinessOpen}
+                loading={readinessQuery.isFetching}
+                failed={readinessQuery.isError}
+                disabled={busy || dirty}
+                onCheck={() => {
+                  if (busy || dirty || !active(scope)) return;
+
+                  if (readinessOpen) {
+                    void readinessQuery.refetch();
+                  } else {
+                    setReadinessOpen(true);
+                  }
+                }}
+              />
+            )}
+
             <p className="text-xs text-muted-foreground">
               Content, SEO and images are saved separately. Only saved drafts can be published.
             </p>

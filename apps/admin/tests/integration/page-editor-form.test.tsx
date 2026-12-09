@@ -7,6 +7,13 @@ import type { LoginData, PageDetailData, PageMediaData } from "@corporate-web/co
 import { PageEditor } from "@/features/pages/components/PageEditor";
 import * as editorApi from "@/features/pages/services/page-editor.api";
 import * as pagesApi from "@/features/pages/services/pages.api";
+import * as readinessApi from "@/features/pages/services/publication-readiness.api";
+
+vi.mock("@/features/pages/services/publication-readiness.api", async (original) => ({
+  ...(await original<typeof readinessApi>()),
+  getPublicationReadiness: vi.fn(),
+}));
+
 import * as mediaApi from "@/features/pages/services/page-media.api";
 import { ApiError } from "@/services/api/api-error";
 import { authStore } from "@/stores/auth.store";
@@ -233,5 +240,122 @@ describe("Page builder entry", () => {
     expect(
       (screen.getByRole("button", { name: "Open page builder" }) as HTMLButtonElement).disabled,
     ).toBe(true);
+  });
+});
+
+type ReadinessReport = Awaited<ReturnType<typeof readinessApi.getPublicationReadiness>>["data"];
+
+function readinessFixture(ready: boolean): ReadinessReport {
+  return {
+    pageId: id,
+    status: "DRAFT",
+    canPublish: ready,
+    blockLimitExceeded: false,
+    locales: {
+      en: {
+        page: "READY",
+        ready: true,
+        total: 1,
+        completed: 1,
+        blocks: [],
+      },
+      tr: {
+        page: ready ? "READY" : "MISSING",
+        ready,
+        total: 1,
+        completed: ready ? 1 : 0,
+        blocks: [],
+      },
+    },
+  };
+}
+
+describe("localized publication readiness", () => {
+  it("checks readiness only when requested", async () => {
+    openEditor(id);
+
+    await screen.findByRole("button", {
+      name: "Check publication readiness",
+    });
+
+    expect(readinessApi.getPublicationReadiness).not.toHaveBeenCalled();
+  });
+
+  it("blocks publication until missing content is completed", async () => {
+    vi.mocked(readinessApi.getPublicationReadiness)
+      .mockResolvedValueOnce({
+        success: true,
+        data: readinessFixture(false),
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        data: readinessFixture(true),
+      });
+
+    openEditor(id);
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Check publication readiness",
+      }),
+    );
+
+    await screen.findByText("Complete the missing or invalid content before publishing.");
+
+    const publish = screen.getByRole("button", {
+      name: /^Publish$/,
+    }) as HTMLButtonElement;
+
+    expect(publish.disabled).toBe(true);
+
+    fireEvent.click(publish);
+
+    expect(pagesApi.publishPage).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Refresh readiness",
+      }),
+    );
+
+    await screen.findByText("All required content is ready.");
+
+    expect(publish.disabled).toBe(false);
+  });
+
+  it("does not block unpublish for incomplete legacy pages", async () => {
+    vi.mocked(pagesApi.getPage).mockResolvedValue({
+      success: true,
+      data: {
+        ...page,
+        status: "PUBLISHED",
+        publishedAt: date,
+      },
+    });
+
+    vi.mocked(readinessApi.getPublicationReadiness).mockResolvedValue({
+      success: true,
+      data: {
+        ...readinessFixture(false),
+        status: "PUBLISHED",
+        canPublish: false,
+      },
+    });
+
+    openEditor(id);
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Check publication readiness",
+      }),
+    );
+
+    await screen.findByText("This page is already published. Unpublish before editing.");
+
+    const unpublish = screen.getByRole("button", {
+      name: /^Unpublish$/,
+    }) as HTMLButtonElement;
+
+    expect(unpublish.disabled).toBe(false);
   });
 });

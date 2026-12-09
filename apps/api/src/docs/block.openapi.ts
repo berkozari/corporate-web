@@ -1,3 +1,8 @@
+import {
+  blockTranslationInputSchema,
+  blockTranslationResponseSchema,
+  blockTranslationListResponseSchema,
+} from "@corporate-web/contracts";
 import { z } from "zod";
 import {
   createPageBlockSchema,
@@ -56,7 +61,72 @@ const block = {
   required: true,
   schema: { type: "string", format: "uuid" },
 };
+
+const translationLocale = {
+  name: "locale",
+  in: "path",
+  required: true,
+  schema: { type: "string", enum: ["tr"] },
+};
+
 export const blockPaths = {
+  "/api/v1/admin/pages/{pageId}/block-translations": {
+    get: {
+      ...common,
+      operationId: "listBlockTranslations",
+      summary: "List stored block translations",
+      parameters: [page],
+      responses: {
+        "200": ok(blockTranslationListResponseSchema),
+        ...errors,
+      },
+    },
+  },
+  "/api/v1/admin/pages/{pageId}/blocks/{blockId}/translations/{locale}": {
+    get: {
+      ...common,
+      operationId: "getBlockTranslation",
+      summary: "Read a block translation",
+      parameters: [page, block, translationLocale],
+      responses: {
+        "200": ok(blockTranslationResponseSchema),
+        ...errors,
+      },
+    },
+    post: {
+      ...common,
+      operationId: "createBlockTranslation",
+      summary: "Create a draft block translation",
+      parameters: [page, block, translationLocale],
+      requestBody: body(blockTranslationInputSchema),
+      responses: {
+        "201": ok(blockTranslationResponseSchema),
+        ...writes,
+      },
+    },
+    put: {
+      ...common,
+      operationId: "replaceBlockTranslation",
+      summary: "Replace translated block content",
+      parameters: [page, block, translationLocale],
+      requestBody: body(blockTranslationInputSchema),
+      responses: {
+        "200": ok(blockTranslationResponseSchema),
+        ...writes,
+      },
+    },
+    delete: {
+      ...common,
+      operationId: "deleteBlockTranslation",
+      summary: "Delete translated block content",
+      parameters: [page, block, translationLocale],
+      responses: {
+        "204": { description: "Block translation deleted" },
+        ...writes,
+      },
+    },
+  },
+
   "/api/v1/admin/pages/{pageId}/blocks": {
     get: {
       ...common,

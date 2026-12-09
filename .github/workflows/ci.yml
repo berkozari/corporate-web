@@ -65,6 +65,9 @@ jobs:
       - name: Verify CMS foundation
         run: pnpm verify:corp-006
 
+      - name: Verify localization architecture
+        run: pnpm verify:corp-008
+
       - name: Test CMS smoke isolation
         run: pnpm pages:test:smoke-env
 
@@ -235,6 +238,7 @@ jobs:
           pnpm verify:corp-003
           pnpm media:verify
           pnpm pages:verify
+          pnpm localization:verify
 
       - name: Run API and worker smoke tests
         shell: bash

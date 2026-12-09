@@ -1,8 +1,10 @@
 import baseConfig from "../../prettier.config.mjs";
 
-export default {
+const config = {
   ...baseConfig,
   plugins: ["prettier-plugin-tailwindcss"],
   tailwindStylesheet: "./src/app/globals.css",
   tailwindFunctions: ["cn", "clsx", "cva", "twMerge"],
 };
+
+export default config;

@@ -76,7 +76,20 @@ async function main(): Promise<void> {
         .set("Authorization", admin.header)
         .send({ title: prefix, slug: `${prefix}-${suffix}`, body: "Plain text" });
       assert.equal(response.status, 201);
-      return pageDetailResponseSchema.parse(response.body).data;
+
+      const fixture = pageDetailResponseSchema.parse(response.body).data;
+
+      await prisma.pageTranslation.create({
+        data: {
+          pageId: fixture.id,
+          locale: "tr",
+          title: "Türkçe test sayfası",
+          slug: fixture.slug,
+          body: "Türkçe test içeriği.",
+        },
+      });
+
+      return fixture;
     };
     const patch = (id: string, body: object, header = editorAdmin.header) =>
       request(app).patch(`${endpoint}/${id}/seo`).set("Authorization", header).send(body);

@@ -1,0 +1,28 @@
+{
+  "Common": {
+    "siteName": "Corporate Web",
+    "loading": "Loading...",
+    "error": "Something went wrong.",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "Navigation": {
+    "home": "Home",
+    "about": "About us",
+    "services": "Services",
+    "contact": "Contact"
+  },
+  "HomePage": {
+    "title": "Welcome to our website",
+    "description": "Discover our company and services."
+  },
+  "LanguageSwitcher": {
+    "label": "Select language"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The requested page could not be found.",
+    "backHome": "Back to home"
+  }
+}
