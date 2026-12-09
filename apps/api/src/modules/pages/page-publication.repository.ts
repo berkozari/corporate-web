@@ -1,3 +1,4 @@
+import { assertPageBlocksReady } from "../page-builder/block-publication.js";
 import { RESERVED_PAGE_SLUGS } from "@corporate-web/contracts";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { PageRecord } from "./page-repository.js";
@@ -18,11 +19,25 @@ export class PrismaPagePublicationRepository implements PagePublicationRepositor
   constructor(private readonly db: PrismaClient) {}
 
   async publish(id: string, actorId: string): Promise<PublicationWriteResult> {
-    const rows = await this.db.page.updateManyAndReturn({
-      where: { id, status: "DRAFT", slug: { notIn: [...RESERVED_PAGE_SLUGS] } },
-      data: { status: "PUBLISHED", publishedAt: new Date(), updatedById: actorId },
-    });
-    return this.resolveWrite(id, rows[0]);
+    return this.db.$transaction(
+      async (tx): Promise<PublicationWriteResult> => {
+        await tx.$queryRaw`SELECT id FROM pages WHERE id = ${id}::uuid FOR UPDATE`;
+        const page = await tx.page.findUnique({
+          where: { id },
+          select: { status: true, slug: true },
+        });
+        if (!page) return { kind: "missing" };
+        if (page.status !== "DRAFT" || RESERVED_PAGE_SLUGS.some((slug) => slug === page.slug))
+          return { kind: "conflict" };
+        await assertPageBlocksReady(tx, id);
+        const value = await tx.page.update({
+          where: { id },
+          data: { status: "PUBLISHED", publishedAt: new Date(), updatedById: actorId },
+        });
+        return { kind: "updated", value };
+      },
+      { isolationLevel: "ReadCommitted", maxWait: 5000, timeout: 15000 },
+    );
   }
 
   async unpublish(id: string, actorId: string): Promise<PublicationWriteResult> {

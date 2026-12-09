@@ -226,9 +226,41 @@ model Page {
   createdBy      User?      @relation("PageCreatedBy", fields: [createdById], references: [id], onDelete: SetNull, map: "fk_pages_created_by")
   updatedBy      User?      @relation("PageUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull, map: "fk_pages_updated_by")
 
+  blocks PageBlock[]
+
   @@index([status, updatedAt, id], map: "idx_pages_status_updated")
   @@index([createdAt, id], map: "idx_pages_created")
   @@index([createdById], map: "idx_pages_created_by")
   @@index([updatedById], map: "idx_pages_updated_by")
   @@map("pages")
+}
+
+enum PageBlockType {
+  HERO
+  RICH_TEXT
+  IMAGE
+  GALLERY
+  FEATURES
+  CTA
+  FAQ
+  STATISTICS
+  SPACER
+
+  @@map("page_block_type")
+}
+
+model PageBlock {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pageId        String        @map("page_id") @db.Uuid
+  type          PageBlockType
+  position      Int
+  schemaVersion Int           @default(1) @map("schema_version") @db.SmallInt
+  data          Json          @db.JsonB
+  isEnabled     Boolean       @default(true) @map("is_enabled")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  page          Page          @relation(fields: [pageId], references: [id], onDelete: Cascade, map: "fk_page_blocks_page")
+
+  @@unique([pageId, position], map: "uq_page_blocks_page_position")
+  @@map("page_blocks")
 }

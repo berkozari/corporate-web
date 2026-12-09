@@ -136,7 +136,7 @@ export const pagePaths = {
       operationId: "publishAdminPage",
       summary: "Publish a draft page",
       description:
-        "Requires pages:publish. Sets server publication timestamp. Duplicate or reserved slug transitions return 409.",
+        "Requires pages:publish. Sets server publication timestamp. Duplicate or reserved slug transitions return 409. Enabled blocks must be ready with valid media references, otherwise PAGE_BLOCK_NOT_READY (409).",
       parameters: [id],
       requestBody: {
         required: false,

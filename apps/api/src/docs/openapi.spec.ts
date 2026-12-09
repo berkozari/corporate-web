@@ -1,3 +1,4 @@
+import { blockPaths } from "./block.openapi.js";
 import { openApiSchemas } from "./openapi.schemas.js";
 import { authPaths } from "./auth.openapi.js";
 import { systemSettingPaths } from "./system-setting.openapi.js";
@@ -61,6 +62,7 @@ export const openApiDocument = {
     ...systemSettingPaths,
     ...mediaPaths,
     ...pagePaths,
+    ...blockPaths,
     "/api/v1/health": {
       get: {
         tags: ["Health"],

@@ -95,7 +95,11 @@
     "pages:smoke:media-http": "pnpm --filter @corporate-web/api pages:smoke:media-http",
     "pages:verify": "node scripts/pages-regression.mjs",
     "verify:corp-006": "node scripts/verify-corp-006.mjs",
-    "pages:test:smoke-env": "node --test scripts/page-smoke-env.test.mjs"
+    "pages:test:smoke-env": "node --test scripts/page-smoke-env.test.mjs",
+    "db:smoke:page-block-models": "pnpm --filter @corporate-web/api db:smoke:page-block-models",
+    "db:smoke:page-block-repository": "pnpm --filter @corporate-web/api db:smoke:page-block-repository",
+    "pages:smoke:blocks": "pnpm --filter @corporate-web/api pages:smoke:blocks",
+    "pages:smoke:block-media": "pnpm --filter @corporate-web/api pages:smoke:block-media"
   },
   "engines": {
     "node": ">=24 <25",

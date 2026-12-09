@@ -202,3 +202,36 @@ describe("Page editor integration", () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 });
+
+vi.mock("@/features/pages/components/PageBuilder", () => ({
+  PageBuilder: ({ pageId }: { pageId: string }) => <p>Builder fixture: {pageId}</p>,
+}));
+describe("Page builder entry", () => {
+  it("opens only after the first draft has been saved", async () => {
+    openEditor();
+    expect(
+      (screen.getByRole("button", { name: "Open page builder" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    enterTitle();
+    save();
+    await screen.findByText("Draft saved.");
+    await waitFor(() =>
+      expect(
+        (screen.getByRole("button", { name: "Open page builder" }) as HTMLButtonElement).disabled,
+      ).toBe(false),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Open page builder" }));
+    expect(screen.getByText("Builder fixture: " + id)).toBeTruthy();
+  });
+  it("requires saved content before entering the builder", async () => {
+    openEditor(id);
+    await screen.findByLabelText("Title");
+    expect(
+      (screen.getByRole("button", { name: "Open page builder" }) as HTMLButtonElement).disabled,
+    ).toBe(false);
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Unsaved title" } });
+    expect(
+      (screen.getByRole("button", { name: "Open page builder" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+});
