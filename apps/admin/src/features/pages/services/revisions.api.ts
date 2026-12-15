@@ -1,3 +1,4 @@
+import { corporateImportSchema } from "@corporate-web/contracts";
 import { z } from "zod";
 import {
   pageIdParamsSchema,
@@ -119,3 +120,8 @@ export const revokeRevisionPreview = (id: string, tokenId: string) =>
     z.undefined(),
     { method: "DELETE" },
   );
+export const importCorporateRevision = (id: string, input: unknown) =>
+  authenticatedRequest(`${base(id)}/working/import-corporate`, revisionResponseSchema, {
+    method: "POST",
+    data: corporateImportSchema.parse(input),
+  });

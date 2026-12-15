@@ -1,3 +1,10 @@
+import { createServiceRouter } from "./routes/service.routes.js";
+import { createProjectRouter } from "./routes/project.routes.js";
+import { createCaseStudyRouter } from "./routes/case-study.routes.js";
+import { createTeamMemberRouter } from "./routes/team-member.routes.js";
+import { createFaqRouter } from "./routes/faq.routes.js";
+import { createTestimonialRouter } from "./routes/testimonial.routes.js";
+import { createClientRouter } from "./routes/client.routes.js";
 import { createPublicPageRouter } from "./routes/public-page.routes.js";
 import { createBlockRouter } from "./routes/block.routes.js";
 import { createPageRouter } from "./routes/page.routes.js";
@@ -66,6 +73,13 @@ export function createApp(): Express {
   app.use("/api/v1", createMediaUploadRouter());
   app.use("/api/v1", createMediaLibraryRouter());
   app.use("/api/v1", createPageRouter());
+  app.use("/api/v1", createServiceRouter());
+  app.use("/api/v1", createProjectRouter());
+  app.use("/api/v1", createCaseStudyRouter());
+  app.use("/api/v1", createTeamMemberRouter());
+  app.use("/api/v1", createFaqRouter());
+  app.use("/api/v1", createTestimonialRouter());
+  app.use("/api/v1", createClientRouter());
   app.use("/api/v1", createBlockRouter());
   app.use("/api/v1", createPublicPageRouter());
   app.use(notFoundMiddleware);

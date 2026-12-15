@@ -351,11 +351,11 @@ model PageRevision {
   page            Page               @relation(fields: [pageId], references: [id], onDelete: Cascade, map: "fk_page_revisions_page")
   events          PublicationEvent[]
 
-  lockVersion    Int     @default(0) @map("lock_version")
-  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
-  baseLegacyHash String? @map("base_legacy_hash") @db.VarChar(64)
-  createdById    String? @map("created_by_id") @db.Uuid
-  createdBy      User?   @relation("RevisionCreatedBy", fields: [createdById], references: [id], onDelete: Restrict, map: "fk_page_revisions_created_by")
+  lockVersion    Int       @default(0) @map("lock_version")
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+  baseLegacyHash String?   @map("base_legacy_hash") @db.VarChar(64)
+  createdById    String?   @map("created_by_id") @db.Uuid
+  createdBy      User?     @relation("RevisionCreatedBy", fields: [createdById], references: [id], onDelete: Restrict, map: "fk_page_revisions_created_by")
 
   previewTokens PagePreviewToken[]
   outboxEntries PublicationOutbox[]
@@ -432,4 +432,254 @@ model PublicationOutbox {
   @@unique([revisionId, revisionVersion], map: "uq_publication_outbox_generation")
   @@index([status, nextAttemptAt, id], map: "idx_publication_outbox_dispatch")
   @@map("publication_outbox")
+}
+
+model Service {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title      String   @db.VarChar(255)
+  slug       String   @db.VarChar(150)
+  summary    String   @default("") @db.VarChar(500)
+  body       String   @default("") @db.Text
+  position   Int      @default(0)
+  isVisible  Boolean  @default(false) @map("is_visible")
+  isFeatured Boolean  @default(false) @map("is_featured")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  translations ServiceTranslation[]
+
+  @@unique([slug], map: "uq_services_slug")
+  @@index([isVisible, position, id], map: "idx_services_is_visible_position_id")
+  @@index([isFeatured, position, id], map: "idx_services_is_featured_position_id")
+  @@map("services")
+}
+
+model ServiceTranslation {
+  serviceId String   @map("service_id") @db.Uuid
+  locale    String   @db.VarChar(2)
+  title     String   @db.VarChar(255)
+  slug      String   @db.VarChar(150)
+  summary   String   @default("") @db.VarChar(500)
+  body      String   @default("") @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade, map: "fk_service_translations_owner")
+
+  @@id([serviceId, locale], map: "service_translations_pkey")
+  @@unique([locale, slug], map: "uq_service_translations_locale_slug")
+  @@map("service_translations")
+}
+
+model Client {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String   @db.VarChar(255)
+  description String   @default("") @db.Text
+  position    Int      @default(0)
+  isVisible   Boolean  @default(false) @map("is_visible")
+  isFeatured  Boolean  @default(false) @map("is_featured")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  translations ClientTranslation[]
+  projects     Project[]
+  testimonials Testimonial[]
+
+  @@index([isVisible, position, id], map: "idx_clients_is_visible_position_id")
+  @@index([isFeatured, position, id], map: "idx_clients_is_featured_position_id")
+  @@map("clients")
+}
+
+model ClientTranslation {
+  clientId    String   @map("client_id") @db.Uuid
+  locale      String   @db.VarChar(2)
+  name        String   @db.VarChar(255)
+  description String   @default("") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade, map: "fk_client_translations_owner")
+
+  @@id([clientId, locale], map: "client_translations_pkey")
+  @@map("client_translations")
+}
+
+model Project {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title      String   @db.VarChar(255)
+  slug       String   @db.VarChar(150)
+  summary    String   @default("") @db.VarChar(500)
+  body       String   @default("") @db.Text
+  clientId   String?  @map("client_id") @db.Uuid
+  position   Int      @default(0)
+  isVisible  Boolean  @default(false) @map("is_visible")
+  isFeatured Boolean  @default(false) @map("is_featured")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  client       Client?              @relation(fields: [clientId], references: [id], onDelete: Restrict, map: "fk_projects_client")
+  translations ProjectTranslation[]
+  caseStudy    CaseStudy?
+
+  @@unique([slug], map: "uq_projects_slug")
+  @@index([clientId], map: "idx_projects_client_id")
+  @@index([isVisible, position, id], map: "idx_projects_is_visible_position_id")
+  @@index([isFeatured, position, id], map: "idx_projects_is_featured_position_id")
+  @@map("projects")
+}
+
+model ProjectTranslation {
+  projectId String   @map("project_id") @db.Uuid
+  locale    String   @db.VarChar(2)
+  title     String   @db.VarChar(255)
+  slug      String   @db.VarChar(150)
+  summary   String   @default("") @db.VarChar(500)
+  body      String   @default("") @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade, map: "fk_project_translations_owner")
+
+  @@id([projectId, locale], map: "project_translations_pkey")
+  @@unique([locale, slug], map: "uq_project_translations_locale_slug")
+  @@map("project_translations")
+}
+
+model CaseStudy {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title      String   @db.VarChar(255)
+  slug       String   @db.VarChar(150)
+  problem    String   @default("") @db.Text
+  solution   String   @default("") @db.Text
+  outcome    String   @default("") @db.Text
+  projectId  String   @unique(map: "uq_case_studies_project_id") @map("project_id") @db.Uuid
+  position   Int      @default(0)
+  isVisible  Boolean  @default(false) @map("is_visible")
+  isFeatured Boolean  @default(false) @map("is_featured")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project      Project                @relation(fields: [projectId], references: [id], onDelete: Restrict, map: "fk_case_studies_project")
+  translations CaseStudyTranslation[]
+
+  @@unique([slug], map: "uq_case_studies_slug")
+  @@index([isVisible, position, id], map: "idx_case_studies_is_visible_position_id")
+  @@index([isFeatured, position, id], map: "idx_case_studies_is_featured_position_id")
+  @@map("case_studies")
+}
+
+model CaseStudyTranslation {
+  caseStudyId String   @map("case_study_id") @db.Uuid
+  locale      String   @db.VarChar(2)
+  title       String   @db.VarChar(255)
+  slug        String   @db.VarChar(150)
+  problem     String   @default("") @db.Text
+  solution    String   @default("") @db.Text
+  outcome     String   @default("") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  caseStudy CaseStudy @relation(fields: [caseStudyId], references: [id], onDelete: Cascade, map: "fk_case_study_translations_owner")
+
+  @@id([caseStudyId, locale], map: "case_study_translations_pkey")
+  @@unique([locale, slug], map: "uq_case_study_translations_locale_slug")
+  @@map("case_study_translations")
+}
+
+model TeamMember {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String   @db.VarChar(255)
+  role       String   @db.VarChar(255)
+  bio        String   @default("") @db.Text
+  position   Int      @default(0)
+  isVisible  Boolean  @default(false) @map("is_visible")
+  isFeatured Boolean  @default(false) @map("is_featured")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  translations TeamMemberTranslation[]
+
+  @@index([isVisible, position, id], map: "idx_team_members_is_visible_position_id")
+  @@index([isFeatured, position, id], map: "idx_team_members_is_featured_position_id")
+  @@map("team_members")
+}
+
+model TeamMemberTranslation {
+  teamMemberId String   @map("team_member_id") @db.Uuid
+  locale       String   @db.VarChar(2)
+  role         String   @db.VarChar(255)
+  bio          String   @default("") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  teamMember TeamMember @relation(fields: [teamMemberId], references: [id], onDelete: Cascade, map: "fk_team_member_translations_owner")
+
+  @@id([teamMemberId, locale], map: "team_member_translations_pkey")
+  @@map("team_member_translations")
+}
+
+model Faq {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  question   String   @db.VarChar(255)
+  answer     String   @db.Text
+  position   Int      @default(0)
+  isVisible  Boolean  @default(false) @map("is_visible")
+  isFeatured Boolean  @default(false) @map("is_featured")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  translations FaqTranslation[]
+
+  @@index([isVisible, position, id], map: "idx_faqs_is_visible_position_id")
+  @@index([isFeatured, position, id], map: "idx_faqs_is_featured_position_id")
+  @@map("faqs")
+}
+
+model FaqTranslation {
+  faqId     String   @map("faq_id") @db.Uuid
+  locale    String   @db.VarChar(2)
+  question  String   @db.VarChar(255)
+  answer    String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  faq Faq @relation(fields: [faqId], references: [id], onDelete: Cascade, map: "fk_faq_translations_owner")
+
+  @@id([faqId, locale], map: "faq_translations_pkey")
+  @@map("faq_translations")
+}
+
+model Testimonial {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authorName String   @map("author_name") @db.VarChar(255)
+  quote      String   @db.Text
+  authorRole String   @default("") @map("author_role") @db.VarChar(500)
+  clientId   String?  @map("client_id") @db.Uuid
+  position   Int      @default(0)
+  isVisible  Boolean  @default(false) @map("is_visible")
+  isFeatured Boolean  @default(false) @map("is_featured")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  client       Client?                  @relation(fields: [clientId], references: [id], onDelete: Restrict, map: "fk_testimonials_client")
+  translations TestimonialTranslation[]
+
+  @@index([clientId], map: "idx_testimonials_client_id")
+  @@index([isVisible, position, id], map: "idx_testimonials_is_visible_position_id")
+  @@index([isFeatured, position, id], map: "idx_testimonials_is_featured_position_id")
+  @@map("testimonials")
+}
+
+model TestimonialTranslation {
+  testimonialId String   @map("testimonial_id") @db.Uuid
+  locale        String   @db.VarChar(2)
+  quote         String   @db.Text
+  authorRole    String   @default("") @map("author_role") @db.VarChar(500)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  testimonial Testimonial @relation(fields: [testimonialId], references: [id], onDelete: Cascade, map: "fk_testimonial_translations_owner")
+
+  @@id([testimonialId, locale], map: "testimonial_translations_pkey")
+  @@map("testimonial_translations")
 }

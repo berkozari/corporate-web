@@ -32,7 +32,47 @@ const spacer = {
   XL: "h-24",
 };
 
-export function PublicBlock({ content }: { content: PageBlockContent }) {
+function PublicImage({
+  mediaId,
+  altText,
+  caption,
+  locale,
+  slug,
+}: {
+  mediaId: string;
+  altText: string;
+  caption: string;
+  locale: string;
+  slug: string;
+}) {
+  const src = `/api/public-media/${encodeURIComponent(locale)}/${encodeURIComponent(slug)}/${encodeURIComponent(mediaId)}`;
+  return (
+    <figure className="space-y-2">
+      {/* Already processed WebP; avoid the Next image optimizer cache so unpublish revokes subsequent access. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={altText}
+        loading="lazy"
+        decoding="async"
+        className="h-auto w-full rounded-md object-contain"
+      />
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+const galleryColumns = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" };
+
+export function PublicBlock({
+  content,
+  locale,
+  slug,
+}: {
+  content: PageBlockContent;
+  locale: string;
+  slug: string;
+}) {
   switch (content.type) {
     case "HERO":
       return (
@@ -73,20 +113,21 @@ export function PublicBlock({ content }: { content: PageBlockContent }) {
       );
 
     case "IMAGE":
-      return (
-        <figure className="space-y-2">
-          {content.data.caption && <figcaption>{content.data.caption}</figcaption>}
-          {!content.data.caption && content.data.altText && <p>{content.data.altText}</p>}
-        </figure>
-      );
+      return content.data.mediaId ? (
+        <PublicImage
+          mediaId={content.data.mediaId}
+          altText={content.data.altText}
+          caption={content.data.caption}
+          locale={locale}
+          slug={slug}
+        />
+      ) : null;
 
     case "GALLERY":
       return (
-        <section className="grid gap-3 sm:grid-cols-2">
+        <section className={`grid gap-3 ${galleryColumns[content.data.columns]}`}>
           {content.data.images.map((image) => (
-            <div key={image.mediaId} className="rounded-md border p-3">
-              {image.caption || image.altText}
-            </div>
+            <PublicImage key={image.mediaId} {...image} locale={locale} slug={slug} />
           ))}
         </section>
       );

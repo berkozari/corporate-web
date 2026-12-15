@@ -1,3 +1,7 @@
+import { corporateImportSchema } from "@corporate-web/contracts";
+import { hasPermission } from "../constants/permissions.js";
+import { AppError } from "../utils/app-error.js";
+import { importCorporateContent } from "../modules/corporate-content/corporate-publication.service.js";
 import {
   revisionHistoryQuerySchema,
   revisionRestoreSchema,
@@ -29,6 +33,20 @@ export function registerRevisionRoutes(
   const service = new RevisionService(prisma);
   registerRevisionPreviewRoutes(router, authenticate, limit);
   const path = "/admin/pages/:id/revisions/working";
+  router.post(
+    `${path}/import-corporate`,
+    authenticate,
+    requirePermissions("pages:update"),
+    limit,
+    validateRequest({ params: pageIdParamsSchema, body: corporateImportSchema }),
+    async (req, res) => {
+      const input = corporateImportSchema.parse(req.body);
+      if (!hasPermission(getAuthentication(res).user.role, `${input.kind}:read`))
+        throw new AppError("Insufficient permissions", 403, "FORBIDDEN");
+      const { id } = pageIdParamsSchema.parse(req.params);
+      sendSuccess(res, await importCorporateContent(prisma, id.toLowerCase(), input));
+    },
+  );
   const read: RequestHandler = async (req, res) => {
     const { id } = pageIdParamsSchema.parse(req.params);
     sendSuccess(res, await service.get(id.toLowerCase()));

@@ -74,6 +74,12 @@ jobs:
       - name: Test publishing regression runner
         run: pnpm publishing:test:regression
 
+      - name: Verify corporate content inventory
+        run: pnpm verify:corp-010
+
+      - name: Test corporate regression runner
+        run: pnpm corporate:test:regression
+
       - name: Test CMS smoke isolation
         run: pnpm pages:test:smoke-env
 
@@ -360,6 +366,46 @@ jobs:
         if: always()
         run: docker compose down
 
+  corporate-runtime:
+    name: Corporate Content Runtime
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Prepare isolated development environment
+        shell: bash
+        run: |
+          cp .env.example .env
+          cp apps/api/.env.example apps/api/.env
+          node scripts/prepare-auth-env.mjs
+          cp apps/worker/.env.example apps/worker/.env
+
+      - name: Start infrastructure
+        run: pnpm infra:up
+
+      - name: Apply existing database migrations
+        run: pnpm db:migrate:deploy
+
+      - name: Initialize private media storage
+        run: pnpm storage:init
+
+      - name: Run corporate content regression
+        run: pnpm corporate:verify
+
+      - name: Stop infrastructure
+        if: always()
+        run: docker compose down
+
   quality-gate:
     name: CI Quality Gate
 
@@ -374,6 +420,7 @@ jobs:
       - application-tests
       - production-build
       - runtime-smoke
+      - corporate-runtime
 
     steps:
       - name: Evaluate CI results
@@ -383,16 +430,19 @@ jobs:
           TEST_RESULT: ${{ needs.application-tests.result }}
           BUILD_RESULT: ${{ needs.production-build.result }}
           RUNTIME_RESULT: ${{ needs.runtime-smoke.result }}
+          CORPORATE_RESULT: ${{ needs.corporate-runtime.result }}
         run: |
           echo "Static validation: $STATIC_RESULT"
           echo "Application tests: $TEST_RESULT"
           echo "Production build: $BUILD_RESULT"
           echo "Runtime smoke: $RUNTIME_RESULT"
+          echo "Corporate content runtime: $CORPORATE_RESULT"
 
           if [[ "$STATIC_RESULT" != "success" ||
                 "$TEST_RESULT" != "success" ||
                 "$BUILD_RESULT" != "success" ||
-                "$RUNTIME_RESULT" != "success" ]]; then
+                "$RUNTIME_RESULT" != "success" ||
+                "$CORPORATE_RESULT" != "success" ]]; then
             echo "[CI_QUALITY_GATE] FAIL"
             exit 1
           fi

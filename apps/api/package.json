@@ -82,7 +82,18 @@
     "pages:smoke:revision-outbox": "node scripts/run-page-http-smoke.mjs revision-outbox",
     "pages:smoke:revision-recovery": "node scripts/run-page-http-smoke.mjs revision-recovery",
     "pages:smoke:revision-lifecycle": "node scripts/run-page-http-smoke.mjs revision-lifecycle",
-    "pages:smoke:publishing-e2e": "node scripts/run-page-http-smoke.mjs publishing-e2e"
+    "pages:smoke:publishing-e2e": "node scripts/run-page-http-smoke.mjs publishing-e2e",
+    "db:smoke:corporate-content-models": "tsx scripts/verify-corporate-content-models.mjs",
+    "corporate:smoke:services": "node scripts/run-page-http-smoke.mjs services",
+    "corporate:smoke:projects": "node scripts/run-page-http-smoke.mjs projects",
+    "corporate:smoke:case-studies": "node scripts/run-page-http-smoke.mjs case-studies",
+    "corporate:smoke:team-members": "node scripts/run-page-http-smoke.mjs team-members",
+    "corporate:smoke:faqs": "node scripts/run-page-http-smoke.mjs faqs",
+    "corporate:smoke:testimonials": "node scripts/run-page-http-smoke.mjs testimonials",
+    "corporate:smoke:clients": "node scripts/run-page-http-smoke.mjs clients",
+    "corporate:smoke:editorial": "node scripts/run-page-http-smoke.mjs editorial-batch",
+    "corporate:smoke:publication": "node scripts/run-page-http-smoke.mjs corporate-publication",
+    "corporate:smoke:e2e": "node scripts/run-page-http-smoke.mjs corporate-e2e"
   },
   "engines": {
     "node": ">=24 <25"

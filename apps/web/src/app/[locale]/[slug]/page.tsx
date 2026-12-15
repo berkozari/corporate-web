@@ -71,7 +71,7 @@ export default async function LocalizedPage({ params }: Props) {
       {page.body && <p className="whitespace-pre-wrap">{page.body}</p>}
 
       {page.blocks.map((content, index) => (
-        <PublicBlock key={index} content={content} />
+        <PublicBlock key={index} content={content} locale={page.locale} slug={page.slug} />
       ))}
     </main>
   );
