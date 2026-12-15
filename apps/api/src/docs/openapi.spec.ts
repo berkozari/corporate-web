@@ -1,3 +1,4 @@
+import { revisionPaths } from "./revision.openapi.js";
 import { publicPagePaths } from "./public-page.openapi.js";
 import { blockPaths } from "./block.openapi.js";
 import { openApiSchemas } from "./openapi.schemas.js";
@@ -63,6 +64,7 @@ export const openApiDocument = {
     ...systemSettingPaths,
     ...mediaPaths,
     ...pagePaths,
+    ...revisionPaths,
     ...blockPaths,
     ...publicPagePaths,
     "/api/v1/health": {

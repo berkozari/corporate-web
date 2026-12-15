@@ -68,6 +68,12 @@ jobs:
       - name: Verify localization architecture
         run: pnpm verify:corp-008
 
+      - name: Verify publishing workflow inventory
+        run: pnpm verify:corp-009
+
+      - name: Test publishing regression runner
+        run: pnpm publishing:test:regression
+
       - name: Test CMS smoke isolation
         run: pnpm pages:test:smoke-env
 
@@ -239,6 +245,7 @@ jobs:
           pnpm media:verify
           pnpm pages:verify
           pnpm localization:verify
+          pnpm publishing:verify
 
       - name: Run API and worker smoke tests
         shell: bash

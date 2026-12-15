@@ -71,7 +71,18 @@
     "pages:smoke:block-translations": "node scripts/run-page-http-smoke.mjs block-translations",
     "pages:smoke:public": "node scripts/run-page-http-smoke.mjs public",
     "pages:smoke:localization-readiness": "node scripts/run-page-http-smoke.mjs localization-readiness",
-    "pages:smoke:localization-e2e": "node scripts/run-page-http-smoke.mjs localization-e2e"
+    "pages:smoke:localization-e2e": "node scripts/run-page-http-smoke.mjs localization-e2e",
+    "db:smoke:revision-models": "tsx scripts/verify-revision-models.mjs",
+    "pages:smoke:revision-workflow": "node scripts/run-page-http-smoke.mjs revision-workflow",
+    "pages:smoke:revision-publication": "node scripts/run-page-http-smoke.mjs revision-publication",
+    "pages:smoke:revision-preview": "node scripts/run-page-http-smoke.mjs revision-preview",
+    "pages:smoke:revision-schedule": "node scripts/run-page-http-smoke.mjs revision-schedule",
+    "publishing:worker": "tsx src/workers/publication.worker.ts",
+    "publishing:worker:start": "node dist/workers/publication.worker.js",
+    "pages:smoke:revision-outbox": "node scripts/run-page-http-smoke.mjs revision-outbox",
+    "pages:smoke:revision-recovery": "node scripts/run-page-http-smoke.mjs revision-recovery",
+    "pages:smoke:revision-lifecycle": "node scripts/run-page-http-smoke.mjs revision-lifecycle",
+    "pages:smoke:publishing-e2e": "node scripts/run-page-http-smoke.mjs publishing-e2e"
   },
   "engines": {
     "node": ">=24 <25"

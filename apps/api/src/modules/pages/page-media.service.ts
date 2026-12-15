@@ -69,7 +69,12 @@ async function replaceSlots(
 export async function detachPageMedia(tx: Prisma.TransactionClient, id: string): Promise<void> {
   // Hold the parent page lock. Acquire the combined set in one order before any detach.
   const current = await readSlots(tx, id);
-  const where = { ownerKey: { startsWith: `page:${id.toLowerCase()}:block:` } };
+  const where = {
+    OR: [
+      { ownerKey: { startsWith: `page:${id.toLowerCase()}:block:` } },
+      { ownerKey: { startsWith: `page:${id.toLowerCase()}:revision:` } },
+    ],
+  };
   const blocks = await tx.mediaReference.findMany({ where, select: { mediaAssetId: true } });
   await lockBlockMedia(tx, [
     ...Object.values(current).filter((value): value is string => value !== null),

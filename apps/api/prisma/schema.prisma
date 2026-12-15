@@ -70,6 +70,10 @@ model User {
   createdPages Page[] @relation("PageCreatedBy")
   updatedPages Page[] @relation("PageUpdatedBy")
 
+  publicationEvents PublicationEvent[]
+
+  createdRevisions PageRevision[] @relation("RevisionCreatedBy")
+
   @@map("users")
 }
 
@@ -230,6 +234,8 @@ model Page {
 
   translations PageTranslation[]
 
+  revisions PageRevision[]
+
   @@index([status, updatedAt, id], map: "idx_pages_status_updated")
   @@index([createdAt, id], map: "idx_pages_created")
   @@index([createdById], map: "idx_pages_created_by")
@@ -299,4 +305,131 @@ model PageBlockTranslation {
 
   @@id([blockId, locale], map: "page_block_translations_pkey")
   @@map("page_block_translations")
+}
+
+enum RevisionState {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+
+  @@map("revision_state")
+}
+
+enum PublicationEventAction {
+  IMPORT_BASELINE
+  SUBMIT_FOR_REVIEW
+  APPROVE
+  REQUEST_CHANGES
+  WITHDRAW_REVIEW
+  REOPEN
+  SCHEDULE
+  PUBLISH_NOW
+  CANCEL_SCHEDULE
+  EXECUTE_SCHEDULE
+  RESTORE_DRAFT
+  ARCHIVE_DRAFT
+  UNPUBLISH
+
+  @@map("publication_event_action")
+}
+
+model PageRevision {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pageId          String             @map("page_id") @db.Uuid
+  number          Int
+  state           RevisionState      @default(DRAFT)
+  snapshotVersion Int                @default(1) @map("snapshot_version") @db.SmallInt
+  snapshot        Json               @db.JsonB
+  legacyBaseline  Boolean            @default(false) @map("legacy_baseline")
+  sourceUpdatedAt DateTime?          @map("source_updated_at") @db.Timestamptz(3)
+  scheduledAt     DateTime?          @map("scheduled_at") @db.Timestamptz(3)
+  publishedAt     DateTime?          @map("published_at") @db.Timestamptz(3)
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  page            Page               @relation(fields: [pageId], references: [id], onDelete: Cascade, map: "fk_page_revisions_page")
+  events          PublicationEvent[]
+
+  lockVersion    Int     @default(0) @map("lock_version")
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  baseLegacyHash String? @map("base_legacy_hash") @db.VarChar(64)
+  createdById    String? @map("created_by_id") @db.Uuid
+  createdBy      User?   @relation("RevisionCreatedBy", fields: [createdById], references: [id], onDelete: Restrict, map: "fk_page_revisions_created_by")
+
+  previewTokens PagePreviewToken[]
+  outboxEntries PublicationOutbox[]
+
+  @@unique([pageId, number], map: "uq_page_revisions_page_number")
+  @@index([createdById], map: "idx_page_revisions_created_by")
+  @@index([state, scheduledAt, id], map: "idx_page_revisions_schedule")
+  @@map("page_revisions")
+}
+
+model PublicationEvent {
+  id         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  revisionId String                 @map("revision_id") @db.Uuid
+  actorId    String?                @map("actor_id") @db.Uuid
+  action     PublicationEventAction
+  fromState  RevisionState?         @map("from_state")
+  toState    RevisionState          @map("to_state")
+  note       String?                @db.VarChar(500)
+  occurredAt DateTime               @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  revision   PageRevision           @relation(fields: [revisionId], references: [id], onDelete: Cascade, map: "fk_publication_events_revision")
+  actor      User?                  @relation(fields: [actorId], references: [id], onDelete: SetNull, map: "fk_publication_events_actor")
+
+  revisionVersion Int? @map("revision_version")
+
+  @@index([revisionId, revisionVersion], map: "idx_publication_events_revision_version")
+  @@index([revisionId, occurredAt, id], map: "idx_publication_events_revision_time")
+  @@index([actorId], map: "idx_publication_events_actor")
+  @@map("publication_events")
+}
+
+model PagePreviewToken {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  revisionId      String       @map("revision_id") @db.Uuid
+  tokenHash       String       @unique(map: "uq_page_preview_tokens_hash") @map("token_hash") @db.VarChar(64)
+  revisionVersion Int          @map("revision_version")
+  locale          String       @db.VarChar(2)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt       DateTime     @map("expires_at") @db.Timestamptz(3)
+  revokedAt       DateTime?    @map("revoked_at") @db.Timestamptz(3)
+  revision        PageRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade, map: "fk_page_preview_tokens_revision")
+
+  @@index([revisionId, expiresAt], map: "idx_page_preview_tokens_revision_expiry")
+  @@map("page_preview_tokens")
+}
+
+enum PublicationOutboxStatus {
+  PENDING
+  DISPATCHED
+  CANCELLED
+  COMPLETED
+}
+
+model PublicationOutbox {
+  id                     String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  revisionId             String                  @map("revision_id") @db.Uuid
+  revisionVersion        Int                     @map("revision_version")
+  scheduledAt            DateTime                @map("scheduled_at") @db.Timestamptz(3)
+  status                 PublicationOutboxStatus @default(PENDING)
+  nextAttemptAt          DateTime                @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  attemptCount           Int                     @default(0) @map("attempt_count")
+  failureCount           Int                     @default(0) @map("failure_count")
+  leaseToken             String?                 @map("lease_token") @db.Uuid
+  leaseUntil             DateTime?               @map("lease_until") @db.Timestamptz(3)
+  lastDispatchedAt       DateTime?               @map("last_dispatched_at") @db.Timestamptz(3)
+  lastErrorCode          String?                 @map("last_error_code") @db.VarChar(40)
+  executionAttemptCount  Int                     @default(0) @map("execution_attempt_count")
+  executionLastAttemptAt DateTime?               @map("execution_last_attempt_at") @db.Timestamptz(3)
+  executionBlockedAt     DateTime?               @map("execution_blocked_at") @db.Timestamptz(3)
+  executionErrorCode     String?                 @map("execution_error_code") @db.VarChar(40)
+  executionFailureKind   String?                 @map("execution_failure_kind") @db.VarChar(12)
+  createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  revision               PageRevision            @relation(fields: [revisionId], references: [id], onDelete: Cascade, map: "fk_publication_outbox_revision")
+
+  @@unique([revisionId, revisionVersion], map: "uq_publication_outbox_generation")
+  @@index([status, nextAttemptAt, id], map: "idx_publication_outbox_dispatch")
+  @@map("publication_outbox")
 }

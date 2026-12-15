@@ -26,3 +26,13 @@ export * from "./page-translations.js";
 export * from "./block-translations.js";
 export * from "./public-pages.js";
 export * from "./publication-readiness.js";
+
+export * from "./publishing-workflow.js";
+
+export * from "./revision-content.js";
+
+export * from "./revision-preview.js";
+
+export * from "./revision-schedule.js";
+export * from "./publication-execution.js";
+export * from "./revision-lifecycle.js";
