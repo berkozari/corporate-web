@@ -7,6 +7,11 @@ import { fileURLToPath } from "node:url";
 
 const names = new Set([
   "services",
+  "blog-management",
+  "blog-taxonomy",
+  "blog-publication",
+  "ranked-search",
+  "public-blog-e2e",
   "editorial-batch",
   "corporate-publication",
   "corporate-e2e",

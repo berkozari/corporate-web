@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "../globals.css";
 import { cn } from "@/lib/utils";
@@ -42,7 +43,15 @@ export default async function RootLayout({
     <html lang={locale} className={cn(inter.variable, geistSans.variable, geistMono.variable)}>
       <body className="antialiased">
         <NextIntlClientProvider>
-          <header className="flex items-center justify-end border-b px-6 py-4">
+          <header className="flex flex-wrap items-center justify-end gap-4 border-b px-6 py-4">
+            <nav aria-label={locale === "tr" ? "İçerik" : "Content"} className="flex gap-4">
+              <Link href={`/${locale}/blog`} prefetch={false}>
+                Blog
+              </Link>
+              <Link href={`/${locale}/search/results`} prefetch={false}>
+                {locale === "tr" ? "Arama" : "Search"}
+              </Link>
+            </nav>
             <Suspense fallback={null}>
               <LanguageSwitcher />
             </Suspense>

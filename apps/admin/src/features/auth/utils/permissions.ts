@@ -47,6 +47,31 @@ export const permissions = {
     update: "testimonials:update",
     delete: "testimonials:delete",
   },
+  blogPosts: {
+    read: "blog-posts:read",
+    create: "blog-posts:create",
+    update: "blog-posts:update",
+    delete: "blog-posts:delete",
+    publish: "blog-posts:publish",
+  },
+  blogAuthors: {
+    read: "blog-authors:read",
+    create: "blog-authors:create",
+    update: "blog-authors:update",
+    delete: "blog-authors:delete",
+  },
+  blogCategories: {
+    read: "blog-categories:read",
+    create: "blog-categories:create",
+    update: "blog-categories:update",
+    delete: "blog-categories:delete",
+  },
+  blogTags: {
+    read: "blog-tags:read",
+    create: "blog-tags:create",
+    update: "blog-tags:update",
+    delete: "blog-tags:delete",
+  },
 } as const;
 
 export type Permission =

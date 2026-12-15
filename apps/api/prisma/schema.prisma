@@ -74,6 +74,8 @@ model User {
 
   createdRevisions PageRevision[] @relation("RevisionCreatedBy")
 
+  blogAuthor BlogAuthor?
+
   @@map("users")
 }
 
@@ -682,4 +684,198 @@ model TestimonialTranslation {
 
   @@id([testimonialId, locale], map: "testimonial_translations_pkey")
   @@map("testimonial_translations")
+}
+
+model BlogAuthor {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  displayName String   @map("display_name") @db.VarChar(120)
+  slug        String   @db.VarChar(150)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user  User?      @relation(fields: [userId], references: [id], onDelete: SetNull, map: "fk_blog_authors_user")
+  posts BlogPost[]
+
+  @@unique([slug], map: "uq_blog_authors_slug")
+  @@unique([userId], map: "uq_blog_authors_user_id")
+  @@index([isActive, displayName, id], map: "idx_blog_authors_active_name_id")
+  @@map("blog_authors")
+}
+
+model BlogPost {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authorId       String   @map("author_id") @db.Uuid
+  title          String   @db.VarChar(255)
+  slug           String   @db.VarChar(150)
+  excerpt        String   @default("") @db.VarChar(500)
+  body           Json     @default("{\"type\":\"doc\",\"content\":[]}")
+  seoTitle       String?  @map("seo_title") @db.VarChar(255)
+  seoDescription String?  @map("seo_description") @db.VarChar(500)
+  isFeatured     Boolean  @default(false) @map("is_featured")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  author       BlogAuthor            @relation(fields: [authorId], references: [id], onDelete: Restrict, map: "fk_blog_posts_author")
+  translations BlogPostTranslation[]
+  categories   BlogPostCategory[]
+  tags         BlogPostTag[]
+  revisions    BlogRevision[]
+
+  @@unique([slug], map: "uq_blog_posts_slug")
+  @@index([authorId], map: "idx_blog_posts_author_id")
+  @@index([updatedAt, id], map: "idx_blog_posts_updated_at_id")
+  @@index([isFeatured, updatedAt, id], map: "idx_blog_posts_featured_updated_id")
+  @@map("blog_posts")
+}
+
+model BlogPostTranslation {
+  postId         String   @map("post_id") @db.Uuid
+  locale         String   @db.VarChar(2)
+  title          String   @db.VarChar(255)
+  slug           String   @db.VarChar(150)
+  excerpt        String   @default("") @db.VarChar(500)
+  body           Json     @default("{\"type\":\"doc\",\"content\":[]}")
+  seoTitle       String?  @map("seo_title") @db.VarChar(255)
+  seoDescription String?  @map("seo_description") @db.VarChar(500)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  post BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade, map: "fk_blog_post_translations_owner")
+
+  @@id([postId, locale], map: "blog_post_translations_pkey")
+  @@unique([locale, slug], map: "uq_blog_post_translations_locale_slug")
+  @@map("blog_post_translations")
+}
+
+model BlogCategory {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String   @db.VarChar(255)
+  slug        String   @db.VarChar(150)
+  description String   @default("") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  translations BlogCategoryTranslation[]
+  posts        BlogPostCategory[]
+
+  @@unique([slug], map: "uq_blog_categories_slug")
+  @@map("blog_categories")
+}
+
+model BlogCategoryTranslation {
+  categoryId  String   @map("category_id") @db.Uuid
+  locale      String   @db.VarChar(2)
+  name        String   @db.VarChar(255)
+  slug        String   @db.VarChar(150)
+  description String   @default("") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category BlogCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade, map: "fk_blog_category_translations_owner")
+
+  @@id([categoryId, locale], map: "blog_category_translations_pkey")
+  @@unique([locale, slug], map: "uq_blog_category_translations_locale_slug")
+  @@map("blog_category_translations")
+}
+
+model BlogPostCategory {
+  postId     String   @map("post_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  post     BlogPost     @relation(fields: [postId], references: [id], onDelete: Cascade, map: "fk_blog_post_categories_post")
+  category BlogCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict, map: "fk_blog_post_categories_category")
+
+  @@id([postId, categoryId], map: "blog_post_categories_pkey")
+  @@index([categoryId, postId], map: "idx_blog_post_categories_category_id_post_id")
+  @@map("blog_post_categories")
+}
+
+model BlogTag {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String   @db.VarChar(255)
+  slug        String   @db.VarChar(150)
+  description String   @default("") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  translations BlogTagTranslation[]
+  posts        BlogPostTag[]
+
+  @@unique([slug], map: "uq_blog_tags_slug")
+  @@map("blog_tags")
+}
+
+model BlogTagTranslation {
+  tagId       String   @map("tag_id") @db.Uuid
+  locale      String   @db.VarChar(2)
+  name        String   @db.VarChar(255)
+  slug        String   @db.VarChar(150)
+  description String   @default("") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tag BlogTag @relation(fields: [tagId], references: [id], onDelete: Cascade, map: "fk_blog_tag_translations_owner")
+
+  @@id([tagId, locale], map: "blog_tag_translations_pkey")
+  @@unique([locale, slug], map: "uq_blog_tag_translations_locale_slug")
+  @@map("blog_tag_translations")
+}
+
+model BlogPostTag {
+  postId    String   @map("post_id") @db.Uuid
+  tagId     String   @map("tag_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  post BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade, map: "fk_blog_post_tags_post")
+  tag  BlogTag  @relation(fields: [tagId], references: [id], onDelete: Restrict, map: "fk_blog_post_tags_tag")
+
+  @@id([postId, tagId], map: "blog_post_tags_pkey")
+  @@index([tagId, postId], map: "idx_blog_post_tags_tag_id_post_id")
+  @@map("blog_post_tags")
+}
+
+model BlogRevision {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  postId        String    @map("post_id") @db.Uuid
+  number        Int
+  state         String    @db.VarChar(16)
+  workingSlot   Int       @map("working_slot")
+  version       Int       @default(0)
+  sourceHash    String    @map("source_hash") @db.VarChar(64)
+  snapshot      Json      @db.JsonB
+  createdById   String    @map("created_by_id") @db.Uuid
+  approvedById  String?   @map("approved_by_id") @db.Uuid
+  publishedById String?   @map("published_by_id") @db.Uuid
+  withdrawnById String?   @map("withdrawn_by_id") @db.Uuid
+  retiredById   String?   @map("retired_by_id") @db.Uuid
+  publishedAt   DateTime? @map("published_at") @db.Timestamptz(3)
+  retiredAt     DateTime? @map("retired_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  post        BlogPost              @relation(fields: [postId], references: [id], onDelete: Restrict, map: "fk_blog_revisions_post")
+  liveLocales BlogPublishedLocale[]
+
+  @@unique([postId, number], map: "uq_blog_revisions_post_number")
+  @@unique([postId, workingSlot], map: "uq_blog_revisions_post_slot")
+  @@unique([postId, id], map: "uq_blog_revisions_post_id")
+  @@map("blog_revisions")
+}
+
+model BlogPublishedLocale {
+  postId      String       @map("post_id") @db.Uuid
+  locale      String       @db.VarChar(2)
+  revisionId  String       @map("revision_id") @db.Uuid
+  slug        String       @db.VarChar(150)
+  publishedAt DateTime     @map("published_at") @db.Timestamptz(3)
+  revision    BlogRevision @relation(fields: [postId, revisionId], references: [postId, id], onDelete: Restrict, map: "fk_blog_published_locales_revision")
+
+  @@id([postId, locale], map: "blog_published_locales_pkey")
+  @@unique([locale, slug], map: "uq_blog_published_locales_slug")
+  @@index([postId, revisionId], map: "idx_blog_published_locales_revision")
+  @@index([locale, publishedAt, postId], map: "idx_blog_published_locales_listing")
+  @@map("blog_published_locales")
 }

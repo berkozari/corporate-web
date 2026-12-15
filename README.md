@@ -48,3 +48,12 @@ not read draft corporate tables directly.
 
 See [CORP-010 — Corporate Content Modules](docs/milestones/CORP-010.md) for
 architecture, local verification, CI and current media-rendering boundaries.
+
+## Blog and content discovery
+
+Manage bilingual blog posts, authors, categories and tags in the Admin Panel.
+Published revision snapshots power public blog pages, related articles and
+PostgreSQL full-text search. Run `pnpm blog:verify` for the local runtime suite.
+
+See [CORP-011 — Blog & Content Discovery](docs/milestones/CORP-011.md) for
+verification, performance diagnostics and architectural boundaries.

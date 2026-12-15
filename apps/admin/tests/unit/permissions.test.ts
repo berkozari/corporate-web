@@ -28,6 +28,10 @@ describe("Frontend permissions", () => {
     permissions.faqs,
     permissions.testimonials,
     permissions.clients,
+    permissions.blogPosts,
+    permissions.blogAuthors,
+    permissions.blogCategories,
+    permissions.blogTags,
   ])("restricts reference content permissions to ADMIN", (group) => {
     const required = Object.values(group);
     expect(hasPermissions("ADMIN", required)).toBe(true);

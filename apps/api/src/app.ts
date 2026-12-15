@@ -1,3 +1,9 @@
+import { createBlogPostRouter } from "./routes/blog-post.routes.js";
+import { createBlogAuthorRouter } from "./routes/blog-author.routes.js";
+import { createBlogCategoryRouter } from "./routes/blog-category.routes.js";
+import { createBlogTagRouter } from "./routes/blog-tag.routes.js";
+import { createBlogPublicationRouter } from "./routes/blog-publication.routes.js";
+import { createBlogRelationshipsRouter } from "./routes/blog-relationships.routes.js";
 import { createServiceRouter } from "./routes/service.routes.js";
 import { createProjectRouter } from "./routes/project.routes.js";
 import { createCaseStudyRouter } from "./routes/case-study.routes.js";
@@ -6,6 +12,8 @@ import { createFaqRouter } from "./routes/faq.routes.js";
 import { createTestimonialRouter } from "./routes/testimonial.routes.js";
 import { createClientRouter } from "./routes/client.routes.js";
 import { createPublicPageRouter } from "./routes/public-page.routes.js";
+import { createPublicSearchRouter } from "./routes/public-search.routes.js";
+import { createPublicBlogRouter } from "./routes/public-blog.routes.js";
 import { createBlockRouter } from "./routes/block.routes.js";
 import { createPageRouter } from "./routes/page.routes.js";
 import { createMediaLibraryRouter } from "./routes/media-library.routes.js";
@@ -74,6 +82,12 @@ export function createApp(): Express {
   app.use("/api/v1", createMediaLibraryRouter());
   app.use("/api/v1", createPageRouter());
   app.use("/api/v1", createServiceRouter());
+  app.use("/api/v1", createBlogPostRouter());
+  app.use("/api/v1", createBlogAuthorRouter());
+  app.use("/api/v1", createBlogCategoryRouter());
+  app.use("/api/v1", createBlogTagRouter());
+  app.use("/api/v1", createBlogRelationshipsRouter());
+  app.use("/api/v1", createBlogPublicationRouter());
   app.use("/api/v1", createProjectRouter());
   app.use("/api/v1", createCaseStudyRouter());
   app.use("/api/v1", createTeamMemberRouter());
@@ -82,6 +96,8 @@ export function createApp(): Express {
   app.use("/api/v1", createClientRouter());
   app.use("/api/v1", createBlockRouter());
   app.use("/api/v1", createPublicPageRouter());
+  app.use("/api/v1", createPublicSearchRouter());
+  app.use("/api/v1", createPublicBlogRouter());
   app.use(notFoundMiddleware);
 
   app.use(errorMiddleware);

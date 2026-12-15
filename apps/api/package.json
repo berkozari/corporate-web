@@ -93,7 +93,19 @@
     "corporate:smoke:clients": "node scripts/run-page-http-smoke.mjs clients",
     "corporate:smoke:editorial": "node scripts/run-page-http-smoke.mjs editorial-batch",
     "corporate:smoke:publication": "node scripts/run-page-http-smoke.mjs corporate-publication",
-    "corporate:smoke:e2e": "node scripts/run-page-http-smoke.mjs corporate-e2e"
+    "corporate:smoke:e2e": "node scripts/run-page-http-smoke.mjs corporate-e2e",
+    "db:smoke:blog-models": "tsx scripts/verify-blog-models.mjs",
+    "blog:smoke:management": "node scripts/run-page-http-smoke.mjs blog-management",
+    "blog:smoke:taxonomy": "node scripts/run-page-http-smoke.mjs blog-taxonomy",
+    "blog:audit:documents": "tsx scripts/audit-blog-documents.ts",
+    "blog:smoke:publication": "node scripts/run-page-http-smoke.mjs blog-publication",
+    "db:smoke:blog-publication-models": "tsx scripts/verify-blog-publication-models.mjs",
+    "db:smoke:content-search-models": "tsx scripts/verify-content-search-models.mjs",
+    "search:smoke:repository": "tsx scripts/verify-content-search.ts",
+    "db:smoke:ranked-search-models": "tsx scripts/verify-ranked-search-models.mjs",
+    "search:smoke:ranked": "node scripts/run-page-http-smoke.mjs ranked-search",
+    "blog:smoke:public-e2e": "node scripts/run-page-http-smoke.mjs public-blog-e2e",
+    "search:benchmark": "tsx scripts/verify-search-performance.mjs"
   },
   "engines": {
     "node": ">=24 <25"
