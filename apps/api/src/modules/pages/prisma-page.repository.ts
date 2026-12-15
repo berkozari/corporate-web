@@ -117,6 +117,17 @@ export class PrismaPageRepository implements PageRepository {
         const page = await lockPageForMedia(tx, id);
         if (!page) return { kind: "missing" };
         if (page.status !== "DRAFT") return { kind: "conflict" };
+        // Archived and published workflow history must survive application deletion.
+        if (
+          await tx.pageRevision.count({
+            where: {
+              pageId: id,
+              legacyBaseline: false,
+              OR: [{ state: "PUBLISHED" }, { archivedAt: { not: null } }],
+            },
+          })
+        )
+          return { kind: "conflict" };
         await detachPageMedia(tx, id);
         await tx.page.delete({ where: { id } });
         return { kind: "updated", value: null };

@@ -27,6 +27,9 @@ export class PrismaPagePublicationRepository implements PagePublicationRepositor
           select: { status: true, slug: true },
         });
         if (!page) return { kind: "missing" };
+        // Legacy publication is not allowed once a page uses editorial revisions.
+        if (await tx.pageRevision.count({ where: { pageId: id, legacyBaseline: false } }))
+          return { kind: "conflict" };
         if (page.status !== "DRAFT" || RESERVED_PAGE_SLUGS.some((slug) => slug === page.slug))
           return { kind: "conflict" };
         await assertLocalizedPublicationReady(tx, id);
@@ -41,20 +44,27 @@ export class PrismaPagePublicationRepository implements PagePublicationRepositor
   }
 
   async unpublish(id: string, actorId: string): Promise<PublicationWriteResult> {
-    const rows = await this.db.page.updateManyAndReturn({
-      where: { id, status: "PUBLISHED" },
-      data: { status: "DRAFT", publishedAt: null, updatedById: actorId },
-    });
-    return this.resolveWrite(id, rows[0]);
-  }
-
-  private async resolveWrite(
-    id: string,
-    row: PageRecord | undefined,
-  ): Promise<PublicationWriteResult> {
-    if (row) return { kind: "updated", value: row };
-    const existing = await this.db.page.findUnique({ where: { id }, select: { id: true } });
-    return existing ? { kind: "conflict" } : { kind: "missing" };
+    return this.db.$transaction(
+      async (tx): Promise<PublicationWriteResult> => {
+        await tx.$queryRaw`SELECT id FROM pages WHERE id = ${id}::uuid FOR UPDATE`;
+        const page = await tx.page.findUnique({ where: { id }, select: { status: true } });
+        if (!page) return { kind: "missing" };
+        if (page.status !== "PUBLISHED") return { kind: "conflict" };
+        // Workflow-managed pages must use the audited/versioned unpublish endpoint.
+        if (
+          await tx.pageRevision.count({
+            where: { pageId: id, legacyBaseline: false, archivedAt: null },
+          })
+        )
+          return { kind: "conflict" };
+        const value = await tx.page.update({
+          where: { id },
+          data: { status: "DRAFT", publishedAt: null, updatedById: actorId },
+        });
+        return { kind: "updated", value };
+      },
+      { isolationLevel: "ReadCommitted", maxWait: 5000, timeout: 15000 },
+    );
   }
 
   async findPublishedBySlug(slug: string): Promise<PublishedPageRecord | null> {

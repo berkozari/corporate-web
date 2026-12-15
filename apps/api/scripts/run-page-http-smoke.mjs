@@ -6,6 +6,14 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const names = new Set([
+  "publishing-e2e",
+  "revision-lifecycle",
+  "revision-recovery",
+  "revision-outbox",
+  "revision-schedule",
+  "revision-preview",
+  "revision-publication",
+  "revision-workflow",
   "translations",
   "block-translations",
   "public",

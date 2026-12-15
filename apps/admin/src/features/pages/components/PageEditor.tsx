@@ -1,3 +1,4 @@
+import { PublishingWorkspace } from "./PublishingWorkspace";
 import { PublicationReadiness } from "./PublicationReadiness";
 import {
   getPublicationReadiness,
@@ -74,10 +75,12 @@ function definiteCreateRejection(error: unknown) {
 function EditorForm({
   scope,
   initial,
+  openPublishing,
   close,
 }: {
   scope: string;
   initial: SavedPage | null;
+  openPublishing: (pageId: string) => void;
   close: () => void;
 }) {
   const client = useQueryClient();
@@ -368,6 +371,25 @@ function EditorForm({
             >
               Manage translations
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!saved || busy || dirty || uncertainCreate || needsReview}
+              onClick={() => {
+                if (
+                  saved &&
+                  !lock.current &&
+                  !busy &&
+                  !dirty &&
+                  !uncertainCreate &&
+                  !needsReview &&
+                  active(scope)
+                )
+                  openPublishing(saved.page.id);
+              }}
+            >
+              Open publishing workflow
+            </Button>
           </header>
           {published && (
             <p className="rounded-md border p-3 text-sm">
@@ -617,6 +639,7 @@ export function PageEditor({
   id: string | null;
   close: () => void;
 }) {
+  const [publishing, setPublishing] = useState<{ scope: string; pageId: string } | null>(null);
   const query = useQuery({
     queryKey: [...pageKeys.root(scope), "editor", id],
     queryFn: async ({ signal }): Promise<SavedPage> => {
@@ -631,8 +654,29 @@ export function PageEditor({
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+  if (publishing && publishing.scope === scope && (id === null || id === publishing.pageId))
+    return (
+      <PublishingWorkspace
+        key={`${scope}:${publishing.pageId}`}
+        scope={scope}
+        id={publishing.pageId}
+        close={() => {
+          setPublishing(null);
+          close();
+        }}
+      />
+    );
+
   if (id === null)
-    return <EditorForm key={`${scope}:new`} scope={scope} initial={null} close={close} />;
+    return (
+      <EditorForm
+        openPublishing={(pageId) => setPublishing({ scope, pageId })}
+        key={`${scope}:new`}
+        scope={scope}
+        initial={null}
+        close={close}
+      />
+    );
   if (query.isError || !query.data)
     return (
       <div className="space-y-3">
@@ -655,5 +699,13 @@ export function PageEditor({
         )}
       </div>
     );
-  return <EditorForm key={`${scope}:${id}`} scope={scope} initial={query.data} close={close} />;
+  return (
+    <EditorForm
+      openPublishing={(pageId) => setPublishing({ scope, pageId })}
+      key={`${scope}:${id}`}
+      scope={scope}
+      initial={query.data}
+      close={close}
+    />
+  );
 }

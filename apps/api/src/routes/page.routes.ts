@@ -1,3 +1,4 @@
+import { registerRevisionRoutes } from "./revision.routes.js";
 import { getPublicationReadiness } from "../controllers/publication-readiness.controller.js";
 import { pageTranslationParamsSchema, pageTranslationInputSchema } from "@corporate-web/contracts";
 import { createTranslationController } from "../controllers/translation.controller.js";
@@ -220,5 +221,6 @@ export function createPageRouter(): Router {
     getPublicationReadiness,
   );
 
+  registerRevisionRoutes(router, authenticate, limit);
   return router;
 }
