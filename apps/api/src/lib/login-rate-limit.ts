@@ -181,3 +181,57 @@ export function consumeClientRequests(ip: string, userId: string, write: boolean
     write ? [60, 30] : [600, 300],
   );
 }
+
+export function consumeBlogPostRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "blog-posts-write" : "blog-posts-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+
+export function consumeBlogCategoryRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "blog-categories-write" : "blog-categories-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+
+export function consumeBlogTagRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "blog-tags-write" : "blog-tags-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+
+export function consumeBlogAuthorRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "blog-authors-write" : "blog-authors-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+export function consumePublicSearchRequests(ip: string): Promise<number> {
+  return consume([key("public-search-ip", normalizeRateLimitIp(ip))], [60]);
+}
+export function consumePublicBlogRequests(ip: string): Promise<number> {
+  return consume([key("public-blog-ip", normalizeRateLimitIp(ip))], [600]);
+}

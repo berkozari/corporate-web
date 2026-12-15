@@ -1,4 +1,10 @@
 import { corporateEditorialPaths } from "./corporate-editorial.openapi.js";
+import { blogPostPaths } from "./blog-post.openapi.js";
+import { blogAuthorPaths } from "./blog-author.openapi.js";
+import { blogCategoryPaths } from "./blog-category.openapi.js";
+import { blogTagPaths } from "./blog-tag.openapi.js";
+import { blogPublicationPaths } from "./blog-publication.openapi.js";
+import { blogRelationshipsPaths } from "./blog-relationships.openapi.js";
 import { servicePaths } from "./service.openapi.js";
 import { projectPaths } from "./project.openapi.js";
 import { caseStudyPaths } from "./case-study.openapi.js";
@@ -8,6 +14,8 @@ import { testimonialPaths } from "./testimonial.openapi.js";
 import { clientPaths } from "./client.openapi.js";
 import { revisionPaths } from "./revision.openapi.js";
 import { publicPagePaths } from "./public-page.openapi.js";
+import { publicSearchPaths } from "./public-search.openapi.js";
+import { publicBlogPaths } from "./public-blog.openapi.js";
 import { blockPaths } from "./block.openapi.js";
 import { openApiSchemas } from "./openapi.schemas.js";
 import { authPaths } from "./auth.openapi.js";
@@ -57,6 +65,12 @@ export const openApiDocument = {
   ],
 
   tags: [
+    { name: "Public Blog", description: "Published localized blog content and media" },
+    { name: "Search", description: "Public localized content discovery" },
+    { name: "Blog Posts", description: "Administrator-only draft blog posts" },
+    { name: "Blog Authors", description: "Administrator-only editorial author profiles" },
+    { name: "Blog Categories", description: "Administrator-only editorial categories" },
+    { name: "Blog Tags", description: "Administrator-only editorial tags" },
     { name: "FAQs", description: "Administrator-only editorial faqs operations" },
     { name: "Testimonials", description: "Administrator-only editorial testimonials operations" },
     { name: "Clients", description: "Administrator-only editorial clients operations" },
@@ -80,6 +94,12 @@ export const openApiDocument = {
     ...mediaPaths,
     ...pagePaths,
     ...servicePaths,
+    ...blogPostPaths,
+    ...blogAuthorPaths,
+    ...blogCategoryPaths,
+    ...blogTagPaths,
+    ...blogRelationshipsPaths,
+    ...blogPublicationPaths,
     ...corporateEditorialPaths,
     ...projectPaths,
     ...caseStudyPaths,
@@ -90,6 +110,8 @@ export const openApiDocument = {
     ...revisionPaths,
     ...blockPaths,
     ...publicPagePaths,
+    ...publicSearchPaths,
+    ...publicBlogPaths,
     "/api/v1/health": {
       get: {
         tags: ["Health"],

@@ -16,6 +16,10 @@ describe("Admin navigation", () => {
       "/faqs",
       "/testimonials",
       "/clients",
+      "/blog-posts",
+      "/blog-authors",
+      "/blog-categories",
+      "/blog-tags",
     ]);
   });
 
@@ -38,6 +42,10 @@ describe("Admin navigation", () => {
     ["/faqs", "FAQs"],
     ["/testimonials", "Testimonials"],
     ["/clients", "Clients"],
+    ["/blog-posts", "Blog Posts"],
+    ["/blog-authors", "Blog Authors"],
+    ["/blog-categories", "Blog Categories"],
+    ["/blog-tags", "Blog Tags"],
     ["/unknown", "Page not found"],
   ])("resolves breadcrumb for %s", (pathname, label) => {
     expect(getNavigationLabel(pathname)).toBe(label);

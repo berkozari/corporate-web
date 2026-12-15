@@ -79,6 +79,30 @@ export const adminNavigation: readonly NavigationItem[] = [
     icon: Building2,
     requiredPermissions: [permissions.clients.read],
   },
+  {
+    label: "Blog Posts",
+    href: "/blog-posts",
+    icon: FileText,
+    requiredPermissions: [permissions.blogPosts.read],
+  },
+  {
+    label: "Blog Authors",
+    href: "/blog-authors",
+    icon: Users,
+    requiredPermissions: [permissions.blogAuthors.read],
+  },
+  {
+    label: "Blog Categories",
+    href: "/blog-categories",
+    icon: FolderKanban,
+    requiredPermissions: [permissions.blogCategories.read],
+  },
+  {
+    label: "Blog Tags",
+    href: "/blog-tags",
+    icon: FileText,
+    requiredPermissions: [permissions.blogTags.read],
+  },
 ];
 
 export function getVisibleNavigation(role: unknown) {

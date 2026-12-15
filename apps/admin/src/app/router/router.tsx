@@ -1,3 +1,4 @@
+import { BlogManagementPage } from "@/pages/blog/BlogManagementPage";
 import { CorporateContentPage } from "@/pages/corporate-content/CorporateContentPage";
 import { PagesPage } from "@/pages/pages/PagesPage";
 import { MediaPage } from "@/pages/media/MediaPage";
@@ -108,6 +109,38 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permissions={[permissions.clients.read]}>
             <CorporateContentPage kind="clients" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "blog-posts",
+        element: (
+          <RequirePermission permissions={[permissions.blogPosts.read]}>
+            <BlogManagementPage kind="blog-posts" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "blog-authors",
+        element: (
+          <RequirePermission permissions={[permissions.blogAuthors.read]}>
+            <BlogManagementPage kind="blog-authors" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "blog-categories",
+        element: (
+          <RequirePermission permissions={[permissions.blogCategories.read]}>
+            <BlogManagementPage kind="blog-categories" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "blog-tags",
+        element: (
+          <RequirePermission permissions={[permissions.blogTags.read]}>
+            <BlogManagementPage kind="blog-tags" />
           </RequirePermission>
         ),
       },

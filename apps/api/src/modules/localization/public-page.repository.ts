@@ -11,7 +11,7 @@ import {
 } from "@corporate-web/contracts";
 import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
 
-const include = {
+export const publicPageInclude = {
   translations: {
     where: { locale: "tr" },
   },
@@ -28,7 +28,7 @@ const include = {
 } satisfies Prisma.PageInclude;
 
 type Snapshot = Prisma.PageGetPayload<{
-  include: typeof include;
+  include: typeof publicPageInclude;
 }>;
 
 export function resolvePublicVariant(page: Snapshot, locale: SiteLocale): PublicPageVariant | null {
@@ -92,7 +92,7 @@ export class PublicPageRepository {
                   },
                 }),
           },
-          include,
+          include: publicPageInclude,
         });
 
         if (!page) return null;
