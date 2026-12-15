@@ -9,6 +9,13 @@ describe("Admin navigation", () => {
       "/settings",
       "/media",
       "/pages",
+      "/services",
+      "/projects",
+      "/case-studies",
+      "/team-members",
+      "/faqs",
+      "/testimonials",
+      "/clients",
     ]);
   });
 
@@ -24,6 +31,13 @@ describe("Admin navigation", () => {
   it.each([
     ["/", "Dashboard"],
     ["/settings/", "Settings"],
+    ["/services", "Services"],
+    ["/projects/", "Projects & Portfolio"],
+    ["/case-studies", "Case Studies"],
+    ["/team-members", "Team Members"],
+    ["/faqs", "FAQs"],
+    ["/testimonials", "Testimonials"],
+    ["/clients", "Clients"],
     ["/unknown", "Page not found"],
   ])("resolves breadcrumb for %s", (pathname, label) => {
     expect(getNavigationLabel(pathname)).toBe(label);

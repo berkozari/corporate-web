@@ -1,3 +1,4 @@
+import { CorporateImport } from "./CorporateImport";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -305,6 +306,14 @@ function Workspace({
             <legend className="px-1 font-semibold">
               Revision content {dirty ? "· Unsaved changes" : ""}
             </legend>
+            <CorporateImport
+              scope={scope}
+              disabled={disabled || dirty || state !== "DRAFT"}
+              onImport={(selection) => {
+                if (target && !dirty && state === "DRAFT" && !disabled)
+                  void run(() => api.importCorporateRevision(id, { ...target, ...selection }));
+              }}
+            />
             <PageFields
               label="English"
               value={snapshot.page}

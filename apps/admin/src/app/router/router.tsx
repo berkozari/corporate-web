@@ -1,3 +1,4 @@
+import { CorporateContentPage } from "@/pages/corporate-content/CorporateContentPage";
 import { PagesPage } from "@/pages/pages/PagesPage";
 import { MediaPage } from "@/pages/media/MediaPage";
 import { GuestOnly, RequireAuth, RequirePermission } from "./guards";
@@ -53,6 +54,62 @@ export const router = createBrowserRouter([
       {
         path: "*",
         element: <NotFoundPage />,
+      },
+      {
+        path: "services",
+        element: (
+          <RequirePermission permissions={[permissions.services.read]}>
+            <CorporateContentPage kind="services" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "projects",
+        element: (
+          <RequirePermission permissions={[permissions.projects.read]}>
+            <CorporateContentPage kind="projects" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "case-studies",
+        element: (
+          <RequirePermission permissions={[permissions.caseStudies.read]}>
+            <CorporateContentPage kind="case-studies" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "team-members",
+        element: (
+          <RequirePermission permissions={[permissions.teamMembers.read]}>
+            <CorporateContentPage kind="team-members" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "faqs",
+        element: (
+          <RequirePermission permissions={[permissions.faqs.read]}>
+            <CorporateContentPage kind="faqs" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "testimonials",
+        element: (
+          <RequirePermission permissions={[permissions.testimonials.read]}>
+            <CorporateContentPage kind="testimonials" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "clients",
+        element: (
+          <RequirePermission permissions={[permissions.clients.read]}>
+            <CorporateContentPage kind="clients" />
+          </RequirePermission>
+        ),
       },
       {
         path: "pages",

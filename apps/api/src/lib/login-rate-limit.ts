@@ -105,3 +105,79 @@ export function consumePageRequests(ip: string, userId: string, write: boolean):
 export function consumePublicPageRequests(ip: string): Promise<number> {
   return consume([key("public-pages-ip", normalizeRateLimitIp(ip))], [600]);
 }
+
+export function consumeServiceRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "services-write" : "services-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+
+export function consumeProjectRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "projects-write" : "projects-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+
+export function consumeCaseStudyRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "case-studies-write" : "case-studies-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+
+export function consumeTeamMemberRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "team-members-write" : "team-members-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+
+export function consumeFaqRequests(ip: string, userId: string, write: boolean): Promise<number> {
+  const scope = write ? "faqs-write" : "faqs-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+
+export function consumeTestimonialRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "testimonials-write" : "testimonials-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+
+export function consumeClientRequests(ip: string, userId: string, write: boolean): Promise<number> {
+  const scope = write ? "clients-write" : "clients-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}

@@ -38,3 +38,13 @@ validation.
 
 See [CORP-008 — Localization & Internationalization](docs/milestones/CORP-008.md)
 for architecture decisions and verification commands.
+
+## Corporate content management
+
+The Admin Panel manages services, portfolio projects, case studies, team members,
+FAQs, testimonials and clients. Visible records can be imported as independent
+bilingual snapshots into the existing Page Revision workflow. Public pages do
+not read draft corporate tables directly.
+
+See [CORP-010 — Corporate Content Modules](docs/milestones/CORP-010.md) for
+architecture, local verification, CI and current media-rendering boundaries.

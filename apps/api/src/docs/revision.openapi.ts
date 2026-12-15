@@ -1,3 +1,4 @@
+import { corporateImportSchema } from "@corporate-web/contracts";
 import {
   revisionHistoryResponseSchema,
   revisionRestoreSchema,
@@ -50,6 +51,17 @@ const base = {
 };
 const body = (input: z.ZodType) => ({ required: true, content: json(schema(input)) });
 export const revisionPaths = {
+  "/api/v1/admin/pages/{id}/revisions/working/import-corporate": {
+    post: {
+      ...base,
+      operationId: "importCorporateContentIntoRevision",
+      summary: "Append a bilingual corporate snapshot to a saved draft",
+      description:
+        "Requires pages:update and the selected module read permission. Select up to ten visible records from one module, optionally featured only. Both locales and valid block/media data are required. Appends independent blocks; does not publish. Existing revision version is checked atomically.",
+      requestBody: body(corporateImportSchema),
+      responses: { "200": result, ...errors },
+    },
+  },
   "/api/v1/admin/pages/{id}/revisions/history": {
     get: {
       ...base,

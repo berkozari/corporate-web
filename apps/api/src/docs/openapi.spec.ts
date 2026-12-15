@@ -1,3 +1,11 @@
+import { corporateEditorialPaths } from "./corporate-editorial.openapi.js";
+import { servicePaths } from "./service.openapi.js";
+import { projectPaths } from "./project.openapi.js";
+import { caseStudyPaths } from "./case-study.openapi.js";
+import { teamMemberPaths } from "./team-member.openapi.js";
+import { faqPaths } from "./faq.openapi.js";
+import { testimonialPaths } from "./testimonial.openapi.js";
+import { clientPaths } from "./client.openapi.js";
 import { revisionPaths } from "./revision.openapi.js";
 import { publicPagePaths } from "./public-page.openapi.js";
 import { blockPaths } from "./block.openapi.js";
@@ -49,7 +57,14 @@ export const openApiDocument = {
   ],
 
   tags: [
+    { name: "FAQs", description: "Administrator-only editorial faqs operations" },
+    { name: "Testimonials", description: "Administrator-only editorial testimonials operations" },
+    { name: "Clients", description: "Administrator-only editorial clients operations" },
+    { name: "Team Members", description: "Administrator-only editorial team member operations" },
+    { name: "Projects", description: "Administrator-only editorial project operations" },
+    { name: "Case Studies", description: "Administrator-only editorial case study operations" },
     { name: "Pages", description: "Administrator-only CMS page operations" },
+    { name: "Services", description: "Administrator-only editorial service operations" },
     { name: "Media", description: "Administrator-only media operations" },
     { name: "System Settings", description: "Administrator-only system settings" },
     { name: "Authentication", description: "CMS authentication endpoints" },
@@ -64,6 +79,14 @@ export const openApiDocument = {
     ...systemSettingPaths,
     ...mediaPaths,
     ...pagePaths,
+    ...servicePaths,
+    ...corporateEditorialPaths,
+    ...projectPaths,
+    ...caseStudyPaths,
+    ...teamMemberPaths,
+    ...faqPaths,
+    ...testimonialPaths,
+    ...clientPaths,
     ...revisionPaths,
     ...blockPaths,
     ...publicPagePaths,

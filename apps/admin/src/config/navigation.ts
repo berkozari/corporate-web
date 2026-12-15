@@ -1,3 +1,5 @@
+import { Users, CircleHelp, MessageSquareQuote, Building2 } from "lucide-react";
+import { BriefcaseBusiness, FolderKanban, FileText } from "lucide-react";
 import { Files as PagesNavigationIcon } from "lucide-react";
 import { Images as MediaLibraryIcon } from "lucide-react";
 import { LayoutDashboard, Settings, type LucideIcon } from "lucide-react";
@@ -34,6 +36,48 @@ export const adminNavigation: readonly NavigationItem[] = [
     href: "/pages",
     icon: PagesNavigationIcon,
     requiredPermissions: [permissions.settings.read],
+  },
+  {
+    label: "Services",
+    href: "/services",
+    icon: BriefcaseBusiness,
+    requiredPermissions: [permissions.services.read],
+  },
+  {
+    label: "Projects & Portfolio",
+    href: "/projects",
+    icon: FolderKanban,
+    requiredPermissions: [permissions.projects.read],
+  },
+  {
+    label: "Case Studies",
+    href: "/case-studies",
+    icon: FileText,
+    requiredPermissions: [permissions.caseStudies.read],
+  },
+  {
+    label: "Team Members",
+    href: "/team-members",
+    icon: Users,
+    requiredPermissions: [permissions.teamMembers.read],
+  },
+  {
+    label: "FAQs",
+    href: "/faqs",
+    icon: CircleHelp,
+    requiredPermissions: [permissions.faqs.read],
+  },
+  {
+    label: "Testimonials",
+    href: "/testimonials",
+    icon: MessageSquareQuote,
+    requiredPermissions: [permissions.testimonials.read],
+  },
+  {
+    label: "Clients",
+    href: "/clients",
+    icon: Building2,
+    requiredPermissions: [permissions.clients.read],
   },
 ];
 

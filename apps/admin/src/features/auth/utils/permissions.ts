@@ -5,11 +5,56 @@ export const permissions = {
     update: "settings:update",
     delete: "settings:delete",
   },
+  services: {
+    read: "services:read",
+    create: "services:create",
+    update: "services:update",
+    delete: "services:delete",
+  },
+  projects: {
+    read: "projects:read",
+    create: "projects:create",
+    update: "projects:update",
+    delete: "projects:delete",
+  },
+  caseStudies: {
+    read: "case-studies:read",
+    create: "case-studies:create",
+    update: "case-studies:update",
+    delete: "case-studies:delete",
+  },
+  clients: {
+    read: "clients:read",
+    create: "clients:create",
+    update: "clients:update",
+    delete: "clients:delete",
+  },
+  teamMembers: {
+    read: "team-members:read",
+    create: "team-members:create",
+    update: "team-members:update",
+    delete: "team-members:delete",
+  },
+  faqs: {
+    read: "faqs:read",
+    create: "faqs:create",
+    update: "faqs:update",
+    delete: "faqs:delete",
+  },
+  testimonials: {
+    read: "testimonials:read",
+    create: "testimonials:create",
+    update: "testimonials:update",
+    delete: "testimonials:delete",
+  },
 } as const;
 
-export type Permission = (typeof permissions.settings)[keyof typeof permissions.settings];
+export type Permission =
+  (typeof permissions)[keyof typeof permissions][keyof typeof permissions.settings];
 
-const adminPermissions: ReadonlySet<string> = new Set(Object.values(permissions.settings));
+const adminPermissions: ReadonlySet<string> = new Set(
+  Object.values(permissions).flatMap((group) => Object.values(group)),
+);
 
 export function hasPermissions(role: unknown, required: readonly string[]): boolean {
   if (required.length === 0) return false;
