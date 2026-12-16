@@ -1,3 +1,4 @@
+import { jobApplicationPaths } from "./job-application.openapi.js";
 import { corporateEditorialPaths } from "./corporate-editorial.openapi.js";
 import { blogPostPaths } from "./blog-post.openapi.js";
 import { blogAuthorPaths } from "./blog-author.openapi.js";
@@ -16,6 +17,9 @@ import { revisionPaths } from "./revision.openapi.js";
 import { publicPagePaths } from "./public-page.openapi.js";
 import { publicSearchPaths } from "./public-search.openapi.js";
 import { publicBlogPaths } from "./public-blog.openapi.js";
+import { jobOpeningPaths } from "./job-opening.openapi.js";
+import { contactManagementPaths } from "./contact-management.openapi.js";
+import { publicContactPaths } from "./public-contact.openapi.js";
 import { blockPaths } from "./block.openapi.js";
 import { openApiSchemas } from "./openapi.schemas.js";
 import { authPaths } from "./auth.openapi.js";
@@ -65,6 +69,13 @@ export const openApiDocument = {
   ],
 
   tags: [
+    { name: "Job Applications", description: "Private job submissions and authorized CV access" },
+    {
+      name: "Job Openings",
+      description: "Administrator job management and public career discovery",
+    },
+    { name: "Contact Management", description: "Administrator-only contact inquiry management" },
+    { name: "Public Contact", description: "Private contact inquiry submission" },
     { name: "Public Blog", description: "Published localized blog content and media" },
     { name: "Search", description: "Public localized content discovery" },
     { name: "Blog Posts", description: "Administrator-only draft blog posts" },
@@ -112,6 +123,10 @@ export const openApiDocument = {
     ...publicPagePaths,
     ...publicSearchPaths,
     ...publicBlogPaths,
+    ...publicContactPaths,
+    ...contactManagementPaths,
+    ...jobOpeningPaths,
+    ...jobApplicationPaths,
     "/api/v1/health": {
       get: {
         tags: ["Health"],

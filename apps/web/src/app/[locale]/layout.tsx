@@ -44,7 +44,16 @@ export default async function RootLayout({
       <body className="antialiased">
         <NextIntlClientProvider>
           <header className="flex flex-wrap items-center justify-end gap-4 border-b px-6 py-4">
-            <nav aria-label={locale === "tr" ? "İçerik" : "Content"} className="flex gap-4">
+            <nav
+              aria-label={locale === "tr" ? "İçerik" : "Content"}
+              className="flex flex-wrap gap-4"
+            >
+              <Link href={`/${locale}/contact/form`} prefetch={false}>
+                {locale === "tr" ? "İletişim" : "Contact"}
+              </Link>
+              <Link href={`/${locale}/careers/openings`} prefetch={false}>
+                {locale === "tr" ? "Kariyer" : "Careers"}
+              </Link>
               <Link href={`/${locale}/blog`} prefetch={false}>
                 Blog
               </Link>

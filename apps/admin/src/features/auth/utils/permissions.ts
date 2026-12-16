@@ -1,4 +1,22 @@
 export const permissions = {
+  contactSubmissions: {
+    read: "contact-submissions:read",
+    updateStatus: "contact-submissions:update-status",
+    addNote: "contact-submissions:add-note",
+  },
+  jobOpenings: {
+    read: "job-openings:read",
+    create: "job-openings:create",
+    update: "job-openings:update",
+    publish: "job-openings:publish",
+    delete: "job-openings:delete",
+  },
+  jobApplications: {
+    read: "job-applications:read",
+    updateStatus: "job-applications:update-status",
+    addNote: "job-applications:add-note",
+    downloadCv: "job-applications:download-cv",
+  },
   settings: {
     read: "settings:read",
     create: "settings:create",
@@ -74,8 +92,9 @@ export const permissions = {
   },
 } as const;
 
-export type Permission =
-  (typeof permissions)[keyof typeof permissions][keyof typeof permissions.settings];
+export type Permission = {
+  [K in keyof typeof permissions]: (typeof permissions)[K][keyof (typeof permissions)[K]];
+}[keyof typeof permissions];
 
 const adminPermissions: ReadonlySet<string> = new Set(
   Object.values(permissions).flatMap((group) => Object.values(group)),

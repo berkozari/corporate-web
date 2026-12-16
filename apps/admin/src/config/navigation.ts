@@ -103,6 +103,24 @@ export const adminNavigation: readonly NavigationItem[] = [
     icon: FileText,
     requiredPermissions: [permissions.blogTags.read],
   },
+  {
+    label: "Contact Submissions",
+    href: "/contact-submissions",
+    icon: MessageSquareQuote,
+    requiredPermissions: [permissions.contactSubmissions.read],
+  },
+  {
+    label: "Job Openings",
+    href: "/job-openings",
+    icon: BriefcaseBusiness,
+    requiredPermissions: [permissions.jobOpenings.read],
+  },
+  {
+    label: "Job Applications",
+    href: "/job-applications",
+    icon: Users,
+    requiredPermissions: [permissions.jobApplications.read],
+  },
 ];
 
 export function getVisibleNavigation(role: unknown) {

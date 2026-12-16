@@ -235,3 +235,60 @@ export function consumePublicSearchRequests(ip: string): Promise<number> {
 export function consumePublicBlogRequests(ip: string): Promise<number> {
   return consume([key("public-blog-ip", normalizeRateLimitIp(ip))], [600]);
 }
+
+export function consumePublicContactRequests(ip: string): Promise<number> {
+  return consume([key("public-contact-ip", normalizeRateLimitIp(ip))], [20]);
+}
+
+export function consumeContactManagementRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "contact-management-write" : "contact-management-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+
+export function consumeJobOpeningManagementRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "job-opening-write" : "job-opening-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [120, 60] : [600, 300],
+  );
+}
+export function consumePublicJobOpeningRequests(ip: string): Promise<number> {
+  return consume([key("public-job-opening-ip", normalizeRateLimitIp(ip))], [300]);
+}
+
+export function consumeCareerUploadAttempts(ip: string): Promise<number> {
+  return consume(
+    [key("career-upload-ip", normalizeRateLimitIp(ip)), key("career-upload-global", "all")],
+    [10, 60],
+  );
+}
+export function consumeCareerEmailRequests(email: string): Promise<number> {
+  return consume([key("career-upload-email", email.trim().toLowerCase())], [3]);
+}
+export function consumeJobApplicationManagementRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+  download: boolean,
+): Promise<number> {
+  const scope = download
+    ? "job-application-download"
+    : write
+      ? "job-application-write"
+      : "job-application-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    download || write ? [60, 30] : [600, 300],
+  );
+}

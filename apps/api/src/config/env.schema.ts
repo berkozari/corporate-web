@@ -1,3 +1,4 @@
+import { emailOutboxFlagsSchema } from "../modules/email/email-outbox-policy.js";
 import { redisEnvSchema } from "./redis.schema.js";
 import { z } from "zod";
 import { authEnvSchema } from "./auth.schema.js";
@@ -38,8 +39,23 @@ export const envSchema = z.object({
     .regex(/^[1-9]\d*(b|kb|mb)$/i)
     .default("1mb"),
 
+  CAREER_PRIVACY_NOTICE_VERSION: z
+    .string()
+    .min(1)
+    .max(64)
+    .refine((value) => /^[A-Za-z0-9][A-Za-z0-9._-]*$/.exec(value)?.[0] === value)
+    .optional(),
+
+  CONTACT_PRIVACY_NOTICE_VERSION: z
+    .string()
+    .min(1)
+    .max(64)
+    .refine((value) => /^[A-Za-z0-9][A-Za-z0-9._-]*$/.exec(value)?.[0] === value)
+    .optional(),
+
   SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().max(60_000).default(10_000),
 
+  ...emailOutboxFlagsSchema.shape,
   ...databaseEnvSchema.shape,
   ...redisEnvSchema.shape,
   ...authEnvSchema.shape,

@@ -86,6 +86,12 @@ jobs:
       - name: Test blog regression runner
         run: pnpm blog:test:regression
 
+      - name: Verify contact and career inventory
+        run: pnpm verify:corp-012
+
+      - name: Test contact and career regression runner
+        run: pnpm contact-career:test:regression
+
       - name: Test CMS smoke isolation
         run: pnpm pages:test:smoke-env
 

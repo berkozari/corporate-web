@@ -1,0 +1,19 @@
+# ADR 0109: Transactional email outbox and conservative SMTP retry
+
+## Decision
+
+- New `email_outbox` table, two enums, exclusive owner FK with cascade and one notification per owner/kind. No migration backfill. Only opaque IDs, kind, locale and delivery metadata are stored; recipients are read from the original owner at send time. Redis carries only ID and generation.
+- `EMAIL_OUTBOX_ENABLED=false` by default. Setting true atomically writes admin notifications with new contact/application records; independently enable `EMAIL_ACKNOWLEDGMENTS_ENABLED=true` to add acknowledgments. Unverified recipient abuse is a production blocker for automatic acknowledgments. Do not enable for real data without reviewing recipient controls and quotas.
+- The separately launched API worker uses the same database and Redis configuration as API and existing publication worker. An SMTP-disabled or outbox-disabled worker exits without changing pending records. Stop and restart the worker after config changes. Disabling acknowledgments cancels queued acknowledgment rows when processed; an in-flight SMTP call cannot be revoked.
+- Every 5 seconds scan up to 25 due PENDING rows; BullMQ jobs are generation-specific and remove on completion/failure. PostgreSQL owns retries and state. No Redis dispatch flag. Lost jobs are re-created on the next poll. Atomic compare-and-swap claim increments generation and attempt count, sets a five-minute lease. Never hold a database transaction during network delivery.
+- Explicit SMTP non-acceptance (selected 4xx replies at MAIL FROM, RCPT TO, DATA or EDNS/CONN or explicit connect-stage ECONNREFUSED evidence) retries after 30/60/120/240 seconds, at most five attempts. Explicit selected 5xx or invalid notification is FAILED. Generic connection loss, timeout, other unclassified errors, and expired PROCESSING claims are UNCERTAIN. No automatic retry of uncertain sends; SMTP cannot provide exactly-once acceptance. A slow or paused process may still send after lease expiration. SENT means SMTP accepted, not inbox delivery. Stable message IDs depend on stable sender domain.
+- Local trusted operator may reset FAILED only with `pnpm email:retry <notification-uuid>`; reset attempt count, increment generation to fence stale jobs. UNCERTAIN requires independent delivery investigation; no generic reset API. No automatic recovery after permanently rejected messages. Use provider evidence and documented operational decisions, not ad hoc database updates.
+- Existing public submission behavior unchanged when flags are off. If outbox insertion fails, transaction rolls back; MinIO compensation follows ADR 0107. SMTP/Redis queue failures after commit do not roll back submissions (existing public abuse guard still depends on Redis). Existing smoke runner explicitly disables outbox except dedicated smoke test.
+- Outbox cascades on owner deletion; retention must avoid concurrent in-flight sends and account for already accepted email, external provider retention and private mailbox access. No raw SMTP errors or recipients in worker logs. No API to inspect or retry notifications in this phase.
+
+## Verification
+
+- `pnpm email:test:outbox`: pure policy, payload, retry classifier.
+- `pnpm db:smoke:email-outbox-models`: isolated replay and relational constraints.
+- `pnpm email:smoke:outbox`: stop all application workers first; local-only HTTP, PostgreSQL, Redis, MinIO and Mailpit with unique synthetic fixtures, queue loss/replay, deterministic retry injection, claim expiry and operator recovery. Does not simulate an actual remote SMTP rejection or kill a worker process mid-send; tests the state transitions directly. Do not run on shared or production data.
+- Actual remote SMTP, production queue capacity and real CV scanning remain deployment validation items. No additional dependencies in this step.

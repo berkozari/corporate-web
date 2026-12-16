@@ -12,6 +12,12 @@ const names = new Set([
   "blog-publication",
   "ranked-search",
   "public-blog-e2e",
+  "contact-submission",
+  "contact-abuse",
+  "contact-management",
+  "job-opening",
+  "job-application",
+  "email-outbox",
   "editorial-batch",
   "corporate-publication",
   "corporate-e2e",
@@ -71,6 +77,15 @@ function main() {
   const envFile = resolve(api, ".env");
   if (existsSync(envFile)) loadEnvFile(envFile);
   const env = createSmokeEnv(process.env);
+  env.EMAIL_OUTBOX_ENABLED = name === "email-outbox" ? "true" : "false";
+  env.EMAIL_ACKNOWLEDGMENTS_ENABLED = name === "email-outbox" ? "true" : "false";
+  if (name === "email-outbox") {
+    env.CONTACT_PRIVACY_NOTICE_VERSION = "contact-smoke-v1";
+    env.CAREER_PRIVACY_NOTICE_VERSION = "career-smoke-v1";
+  }
+  if (name === "contact-submission" || name === "contact-abuse")
+    env.CONTACT_PRIVACY_NOTICE_VERSION = "contact-smoke-v1";
+  if (name === "job-application") env.CAREER_PRIVACY_NOTICE_VERSION = "career-smoke-v1";
   console.log(`[PAGE_HTTP_SMOKE] ${name}: independent rate limit budget`);
   const result = spawnSync(
     "pnpm",
