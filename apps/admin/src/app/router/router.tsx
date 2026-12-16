@@ -1,3 +1,5 @@
+import { SiteConfigurationWithLegalPage } from "@/pages/site-configuration/SiteConfigurationWithLegalPage";
+import { NavigationPage } from "@/pages/navigation/NavigationPage";
 import { ContactCareerPage } from "@/pages/contact-career/ContactCareerPage";
 import { BlogManagementPage } from "@/pages/blog/BlogManagementPage";
 import { CorporateContentPage } from "@/pages/corporate-content/CorporateContentPage";
@@ -34,6 +36,14 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
       {
+        path: "site-configuration",
+        element: (
+          <RequirePermission permissions={[permissions.settings.read]}>
+            <SiteConfigurationWithLegalPage />
+          </RequirePermission>
+        ),
+      },
+      {
         path: "contact-submissions",
         element: (
           <RequirePermission permissions={[permissions.contactSubmissions.read]}>
@@ -58,6 +68,14 @@ export const router = createBrowserRouter([
         ),
       },
 
+      {
+        path: "navigation",
+        element: (
+          <RequirePermission permissions={[permissions.navigation.read]}>
+            <NavigationPage />
+          </RequirePermission>
+        ),
+      },
       {
         path: "settings",
         element: (

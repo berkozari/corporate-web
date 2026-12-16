@@ -1,3 +1,7 @@
+import { createPublicSiteRouter } from "./routes/public-site.routes.js";
+import { createSiteLegalConsentRouter } from "./routes/site-legal-consent.routes.js";
+import { createSiteConfigurationRouter } from "./routes/site-configuration.routes.js";
+import { createNavigationRouter } from "./routes/navigation.routes.js";
 import {
   createPublicJobApplicationRouter,
   createJobApplicationManagementRouter,
@@ -109,6 +113,10 @@ export function createApp(): Express {
   app.use("/api/v1", createBlogPostRouter());
   app.use("/api/v1", createContactManagementRouter());
   app.use("/api/v1", createJobOpeningRouter());
+  app.use("/api/v1", createNavigationRouter());
+  app.use("/api/v1", createSiteConfigurationRouter());
+  app.use("/api/v1", createSiteLegalConsentRouter());
+  app.use("/api/v1", createPublicSiteRouter());
   app.use("/api/v1", createJobApplicationManagementRouter());
   app.use("/api/v1", createBlogAuthorRouter());
   app.use("/api/v1", createBlogCategoryRouter());

@@ -1,3 +1,5 @@
+import { publicSitePaths } from "./public-site.openapi.js";
+import { siteConfigurationPaths } from "./site-configuration.openapi.js";
 import { jobApplicationPaths } from "./job-application.openapi.js";
 import { corporateEditorialPaths } from "./corporate-editorial.openapi.js";
 import { blogPostPaths } from "./blog-post.openapi.js";
@@ -18,6 +20,7 @@ import { publicPagePaths } from "./public-page.openapi.js";
 import { publicSearchPaths } from "./public-search.openapi.js";
 import { publicBlogPaths } from "./public-blog.openapi.js";
 import { jobOpeningPaths } from "./job-opening.openapi.js";
+import { navigationPaths } from "./navigation.openapi.js";
 import { contactManagementPaths } from "./contact-management.openapi.js";
 import { publicContactPaths } from "./public-contact.openapi.js";
 import { blockPaths } from "./block.openapi.js";
@@ -69,6 +72,9 @@ export const openApiDocument = {
   ],
 
   tags: [
+    { name: "Public Site", description: "Published localized website configuration and branding" },
+    { name: "Site Configuration", description: "Managed administrator-only website configuration" },
+    { name: "Navigation", description: "Administrator-only menu management" },
     { name: "Job Applications", description: "Private job submissions and authorized CV access" },
     {
       name: "Job Openings",
@@ -126,6 +132,9 @@ export const openApiDocument = {
     ...publicContactPaths,
     ...contactManagementPaths,
     ...jobOpeningPaths,
+    ...navigationPaths,
+    ...siteConfigurationPaths,
+    ...publicSitePaths,
     ...jobApplicationPaths,
     "/api/v1/health": {
       get: {

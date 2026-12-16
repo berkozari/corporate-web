@@ -92,6 +92,9 @@ jobs:
       - name: Test contact and career regression runner
         run: pnpm contact-career:test:regression
 
+      - name: Verify navigation and site configuration inventory
+        run: pnpm verify:corp-013
+
       - name: Test CMS smoke isolation
         run: pnpm pages:test:smoke-env
 
@@ -473,6 +476,135 @@ jobs:
             echo "[INFRA_CLEANUP] SKIPPED: Environment not initialized"
           fi
 
+  navigation-site-runtime:
+    name: Navigation & Site Runtime
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Prepare isolated development environment
+        shell: bash
+        run: |
+          cp .env.example .env
+          cp apps/api/.env.example apps/api/.env
+          node scripts/prepare-auth-env.mjs
+          cp apps/worker/.env.example apps/worker/.env
+          mkdir -p .ci-logs
+
+      - name: Start infrastructure
+        run: pnpm infra:up
+
+      - name: Apply database migrations
+        run: pnpm db:migrate:deploy
+
+      - name: Generate Prisma and contracts
+        run: pnpm db:generate && pnpm build:contracts
+
+      - name: Navigation and configuration repository smoke tests
+        env:
+          SITE_CONFIG_INTEGRATION_CONFIRMED: "true"
+          SITE_PUBLIC_INTEGRATION_CONFIRMED: "true"
+          NODE_ENV: development
+        run: |
+          pnpm db:smoke:navigation-models
+          pnpm navigation:smoke:repository
+          pnpm site-config:smoke:repository
+          pnpm site-public:smoke:repository
+
+      - name: Cross-module publication and consent fixtures
+        env:
+          SITE_CI_FIXTURE_CONFIRMED: "true"
+          NODE_ENV: development
+        run: pnpm site:fixture:ci
+
+      - name: Build API and Public Web
+        env:
+          CMS_API_ORIGIN: http://127.0.0.1:4000
+          SITE_ORIGIN: http://127.0.0.1:3000
+        run: |
+          pnpm --filter @corporate-web/api build
+          pnpm --filter @corporate-web/web build
+
+      - name: Verify real API and rendered Public Web
+        shell: bash
+        env:
+          CMS_API_ORIGIN: http://127.0.0.1:4000
+          SITE_ORIGIN: http://127.0.0.1:3000
+          SITE_EXPECT_CI_FIXTURE: "true"
+        run: |
+          set -euo pipefail
+          api_pid=""
+          web_pid=""
+          cleanup() {
+            for pid in "$web_pid" "$api_pid"; do
+              if [[ -n "$pid" ]]; then kill -TERM "$pid" 2>/dev/null || true; fi
+            done
+            for pid in "$web_pid" "$api_pid"; do
+              if [[ -n "$pid" ]]; then wait "$pid" 2>/dev/null || true; fi
+            done
+          }
+          trap cleanup EXIT
+
+          (
+            cd apps/api
+            exec node dist/index.js
+          ) > .ci-logs/site-api.log 2>&1 &
+          api_pid=$!
+
+          wait_http() {
+            local url="$1" pid="$2" log="$3"
+            for attempt in $(seq 1 60); do
+              if curl --max-time 5 -fsS "$url" >/dev/null 2>&1; then return 0; fi
+              if ! kill -0 "$pid" 2>/dev/null; then cat "$log"; return 1; fi
+              sleep 1
+            done
+            cat "$log"
+            return 1
+          }
+          wait_http http://127.0.0.1:4000/api/v1/health/live "$api_pid" .ci-logs/site-api.log
+
+          test -f apps/web/.next/standalone/apps/web/server.js
+          mkdir -p apps/web/.next/standalone/apps/web/.next
+          cp -R apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static
+          cp -R apps/web/public apps/web/.next/standalone/apps/web/public
+          (
+            cd apps/web/.next/standalone/apps/web
+            export HOSTNAME=127.0.0.1 PORT=3000
+            exec node server.js
+          ) > .ci-logs/site-web.log 2>&1 &
+          web_pid=$!
+          wait_http http://127.0.0.1:3000/en "$web_pid" .ci-logs/site-web.log
+          pnpm site:verify:http
+
+      - name: Upload site runtime diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: navigation-site-diagnostics-${{ github.sha }}
+          path: .ci-logs/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Stop isolated infrastructure
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f .env ]]; then
+            docker compose down --volumes
+          else
+            echo "[INFRA_CLEANUP] SKIPPED: Environment not initialized"
+          fi
+
   quality-gate:
     name: CI Quality Gate
 
@@ -489,6 +621,7 @@ jobs:
       - runtime-smoke
       - corporate-runtime
       - blog-runtime
+      - navigation-site-runtime
 
     steps:
       - name: Evaluate CI results
@@ -500,6 +633,7 @@ jobs:
           RUNTIME_RESULT: ${{ needs.runtime-smoke.result }}
           CORPORATE_RESULT: ${{ needs.corporate-runtime.result }}
           BLOG_RESULT: ${{ needs.blog-runtime.result }}
+          SITE_RESULT: ${{ needs.navigation-site-runtime.result }}
         run: |
           echo "Static validation: $STATIC_RESULT"
           echo "Application tests: $TEST_RESULT"
@@ -507,13 +641,15 @@ jobs:
           echo "Runtime smoke: $RUNTIME_RESULT"
           echo "Corporate content runtime: $CORPORATE_RESULT"
           echo "Blog and search runtime: $BLOG_RESULT"
+          echo "Navigation and site runtime: $SITE_RESULT"
 
           if [[ "$STATIC_RESULT" != "success" ||
                 "$TEST_RESULT" != "success" ||
                 "$BUILD_RESULT" != "success" ||
                 "$RUNTIME_RESULT" != "success" ||
                 "$CORPORATE_RESULT" != "success" ||
-                "$BLOG_RESULT" != "success" ]]; then
+                "$BLOG_RESULT" != "success" ||
+                "$SITE_RESULT" != "success" ]]; then
             echo "[CI_QUALITY_GATE] FAIL"
             exit 1
           fi

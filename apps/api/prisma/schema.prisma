@@ -243,6 +243,8 @@ model Page {
 
   revisions PageRevision[]
 
+  navigationItems MenuItem[]
+
   @@index([status, updatedAt, id], map: "idx_pages_status_updated")
   @@index([createdAt, id], map: "idx_pages_created")
   @@index([createdById], map: "idx_pages_created_by")
@@ -1165,4 +1167,72 @@ model EmailOutbox {
   @@index([status, nextAttemptAt, id], map: "idx_email_outbox_due")
   @@index([status, leaseUntil], map: "idx_email_outbox_lease")
   @@map("email_outbox")
+}
+
+enum MenuLocation {
+  HEADER
+  FOOTER
+  UTILITY
+
+  @@map("menu_location")
+}
+
+enum MenuTargetType {
+  PAGE
+  ROUTE
+  EXTERNAL
+  GROUP
+
+  @@map("menu_target_type")
+}
+
+model Menu {
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  location  MenuLocation @unique(map: "uq_menus_location")
+  name      String       @db.VarChar(120)
+  isEnabled Boolean      @default(false) @map("is_enabled")
+  version   Int          @default(0)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  items     MenuItem[]
+
+  @@map("menus")
+}
+
+model MenuItem {
+  id           String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  menuId       String                @map("menu_id") @db.Uuid
+  parentId     String?               @map("parent_id") @db.Uuid
+  pageId       String?               @map("page_id") @db.Uuid
+  targetType   MenuTargetType        @map("target_type")
+  label        String                @db.VarChar(160)
+  routeKey     String?               @map("route_key") @db.VarChar(100)
+  externalUrl  String?               @map("external_url") @db.VarChar(2048)
+  position     Int                   @default(0)
+  isEnabled    Boolean               @default(true) @map("is_enabled")
+  openInNewTab Boolean               @default(false) @map("open_in_new_tab")
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  menu         Menu                  @relation(fields: [menuId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_menu_items_menu")
+  parent       MenuItem?             @relation("MenuItemTree", fields: [menuId, parentId], references: [menuId, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_menu_items_parent")
+  children     MenuItem[]            @relation("MenuItemTree")
+  page         Page?                 @relation(fields: [pageId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_menu_items_page")
+  translations MenuItemTranslation[]
+
+  @@unique([menuId, id], map: "uq_menu_items_menu_id")
+  @@index([menuId, parentId, position, id], map: "idx_menu_items_sibling_order")
+  @@index([pageId], map: "idx_menu_items_page")
+  @@map("menu_items")
+}
+
+model MenuItemTranslation {
+  menuItemId String   @map("menu_item_id") @db.Uuid
+  locale     String   @db.VarChar(2)
+  label      String   @db.VarChar(160)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_menu_item_translations_item")
+
+  @@id([menuItemId, locale], map: "menu_item_translations_pkey")
+  @@map("menu_item_translations")
 }

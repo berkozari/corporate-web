@@ -1,0 +1,13 @@
+# ADR 0119 — Public site configuration and consent integration
+
+## Decision
+
+Store legal configuration in the private reserved `site.legalConsent` setting with independent optimistic version and advisory lock. Existing page UUIDs are checked during writes; links are soft references, so deletion or unpublication removes the corresponding public link. No draft content or automatic locale fallback. Both privacy and cookie policies must resolve in the requested locale before optional choices are available. Policy identity hashes the settings version and both localized published read-model variants and current published revision identifier; a policy edit or removal invalidates older preferences. The visitor cookie contains only decisions, policy identity and decision time, uses Path=/, SameSite=Lax, Secure on HTTPS and a 180-day maximum age. No analytics or marketing scripts are installed. A future integration must check the current validated consent before loading optional technology and implement revocation/cleanup.
+
+Public configuration is an explicit projection. Branding endpoints expose only the current configured role with a matching media reference, READY IMAGE with a MEDIUM WebP variant, and reuse existing byte integrity checks. No arbitrary media lookup. Existing fallback header links remain only when HEADER has not been configured; an explicitly disabled or empty header never falls back. A failed upstream request suppresses managed settings and consent rather than serving stale content. Existing locale page and preview behavior is preserved. Favicon file convention is moved to a static fallback; configured favicon uses the role-scoped proxy. Theme CSS variables are set on the locale root, system follows OS for tokens. No persistent API or Next Data Cache: fetch no-store, dynamic layout, request-local React cache only. Existing mounted client layouts are not pushed updates; verify changes on fresh document navigation or refresh. No claims of legal compliance.
+
+## Verification
+
+Run contracts, API and browser regressions. Confirm publish/unpublish, localized missing links, media replacement/removal, consent expiration and policy revision changes, reserved generic key protection and authorization. Database and real storage validation are local acceptance steps.
+
+The existing Next.js starter homepage is replaced with localized site name and description, falling back to existing translations only while unconfigured. The database smoke uses synthetic materialized page rows inside a rolled-back transaction; actual publication workflow and storage delivery remain end-to-end acceptance checks.
