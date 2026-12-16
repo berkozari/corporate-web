@@ -42,6 +42,20 @@ describe("SystemSettingService", () => {
     service = new SystemSettingService(repository);
   });
 
+  it("rejects all generic writes to the reserved configuration key", async () => {
+    await expect(service.create({ key: "site.configuration", value: {} })).rejects.toMatchObject({
+      code: "SITE_CONFIGURATION_MANAGED_KEY",
+    });
+    await expect(service.update("site.configuration", { value: {} })).rejects.toMatchObject({
+      code: "SITE_CONFIGURATION_MANAGED_KEY",
+    });
+    await expect(service.delete("site.configuration")).rejects.toMatchObject({
+      code: "SITE_CONFIGURATION_MANAGED_KEY",
+    });
+    expect(repository.create).not.toHaveBeenCalled();
+    expect(repository.updateByKey).not.toHaveBeenCalled();
+    expect(repository.deleteByKey).not.toHaveBeenCalled();
+  });
   it("returns a setting by key", async () => {
     repository.findByKey.mockResolvedValue(entity);
 

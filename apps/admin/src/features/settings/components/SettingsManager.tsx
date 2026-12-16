@@ -1,3 +1,4 @@
+import { SITE_CONFIGURATION_KEY, SITE_LEGAL_CONSENT_KEY } from "@corporate-web/contracts";
 import { useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,8 @@ import {
   listSettings,
   updateSetting,
 } from "../services/settings.api";
+const managedKey = (key: string | null) =>
+  key === SITE_CONFIGURATION_KEY || key === SITE_LEGAL_CONSENT_KEY;
 const emptyForm = { key: "", value: '""', group: "GENERAL", description: "" };
 const fieldClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 function SettingsData({ scope }: { scope: string }) {
@@ -94,6 +97,8 @@ function SettingsData({ scope }: { scope: string }) {
     if (lock.current) return;
     try {
       const { key, ...fields } = parseSettingForm(form);
+      if (managedKey(key) || managedKey(editing))
+        throw new Error("Use Site Configuration to manage this key.");
       if (editing) {
         void run(() => updateSetting(editing, fields), permissions.settings.update);
       } else {
@@ -232,6 +237,9 @@ function SettingsData({ scope }: { scope: string }) {
               {list.data.data.map((setting) => (
                 <div key={setting.id} className="min-w-0 space-y-2 rounded-md border p-3">
                   <p className="font-medium break-all">{setting.key}</p>
+                  {managedKey(setting.key) && (
+                    <p>Managed in Site Configuration (read-only here).</p>
+                  )}
                   <p className="text-xs text-muted-foreground">
                     {setting.group} · {setting.isPublic ? "Public" : "Private"}
                   </p>
@@ -242,7 +250,7 @@ function SettingsData({ scope }: { scope: string }) {
                     {JSON.stringify(setting.value, null, 2)}
                   </pre>
                   <div className="flex gap-2">
-                    {can(permissions.settings.update) && (
+                    {!managedKey(setting.key) && can(permissions.settings.update) && (
                       <Button
                         variant="outline"
                         disabled={busy || list.isFetching}
@@ -251,7 +259,7 @@ function SettingsData({ scope }: { scope: string }) {
                         Edit
                       </Button>
                     )}
-                    {can(permissions.settings.delete) && (
+                    {!managedKey(setting.key) && can(permissions.settings.delete) && (
                       <Button
                         variant="destructive"
                         disabled={busy || list.isFetching}

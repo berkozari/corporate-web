@@ -1,3 +1,5 @@
+import { SITE_CONFIGURATION_KEY, SITE_LEGAL_CONSENT_KEY } from "@corporate-web/contracts";
+import { AppError } from "../utils/app-error.js";
 import { SystemSettingNotFoundError } from "../errors/system-setting.errors.js";
 
 import { toSystemSettingDto } from "../mappers/system-setting.mapper.js";
@@ -22,6 +24,15 @@ import type {
 import type { PaginatedResult } from "@corporate-web/contracts";
 
 import { createPaginationMeta } from "../utils/pagination.js";
+
+function assertWritableKey(key: string) {
+  if (key === SITE_CONFIGURATION_KEY || key === SITE_LEGAL_CONSENT_KEY)
+    throw new AppError(
+      "Use Site Configuration to manage this key",
+      409,
+      "SITE_CONFIGURATION_MANAGED_KEY",
+    );
+}
 
 export class SystemSettingService {
   constructor(private readonly repository: SystemSettingRepository) {}
@@ -69,6 +80,7 @@ export class SystemSettingService {
 
   async create(input: unknown): Promise<SystemSettingDto> {
     const validated = createSystemSettingSchema.parse(input);
+    assertWritableKey(validated.key);
 
     const data: CreateSystemSettingInput = {
       key: validated.key,
@@ -85,6 +97,7 @@ export class SystemSettingService {
   async update(key: string, input: unknown): Promise<SystemSettingDto> {
     const validKey = settingKeySchema.parse(key);
 
+    assertWritableKey(validKey);
     const validated = updateSystemSettingSchema.parse(input);
 
     const data: UpdateSystemSettingInput = {
@@ -101,6 +114,7 @@ export class SystemSettingService {
   async delete(key: string): Promise<void> {
     const validKey = settingKeySchema.parse(key);
 
+    assertWritableKey(validKey);
     await this.repository.deleteByKey(validKey);
   }
 }

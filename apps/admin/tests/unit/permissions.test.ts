@@ -24,6 +24,7 @@ describe("Frontend permissions", () => {
   });
 
   it.each([
+    permissions.navigation,
     permissions.teamMembers,
     permissions.faqs,
     permissions.testimonials,

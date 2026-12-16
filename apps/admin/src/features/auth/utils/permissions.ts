@@ -1,4 +1,5 @@
 export const permissions = {
+  navigation: { read: "navigation:read", create: "navigation:create", update: "navigation:update" },
   contactSubmissions: {
     read: "contact-submissions:read",
     updateStatus: "contact-submissions:update-status",

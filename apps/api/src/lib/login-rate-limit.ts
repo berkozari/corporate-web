@@ -76,6 +76,31 @@ export function consumeSessionMutation(ip: string): Promise<number> {
   return consume([key("session-mutation-ip", normalizeRateLimitIp(ip))], [60]);
 }
 
+export function consumeSiteConfigurationRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "site-configuration-write" : "site-configuration-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+export function consumeLegalConsentRequests(
+  ip: string,
+  userId: string,
+  write: boolean,
+): Promise<number> {
+  const scope = write ? "site-legal-write" : "site-legal-read";
+  return consume(
+    [key(`${scope}-ip`, normalizeRateLimitIp(ip)), key(`${scope}-user`, userId)],
+    write ? [60, 30] : [600, 300],
+  );
+}
+export function consumePublicSiteRequests(ip: string): Promise<number> {
+  return consume([key("public-site-ip", normalizeRateLimitIp(ip))], [600]);
+}
 export function consumeSettingsMutation(ip: string): Promise<number> {
   return consume([key("settings-mutation-ip", normalizeRateLimitIp(ip))], [60]);
 }

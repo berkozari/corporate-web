@@ -119,6 +119,8 @@ export const systemSettingPaths = {
       ...base,
       operationId: "createAdminSetting",
       summary: "Create a system setting",
+      description:
+        "The site.configuration key is reserved for the dedicated configuration endpoint.",
       requestBody: body(
         { key, value, group: { ...group, default: "GENERAL" }, description },
         ["key", "value"],
@@ -127,7 +129,7 @@ export const systemSettingPaths = {
       responses: {
         "201": success(setting),
         ...mutations,
-        "409": error("Setting already exists"),
+        "409": error("Setting already exists or is managed by Site Configuration"),
         "413": error("Payload too large"),
         "415": error("Unsupported media type"),
       },
@@ -145,12 +147,14 @@ export const systemSettingPaths = {
       ...base,
       operationId: "updateAdminSetting",
       summary: "Update a system setting",
+      description: "The site.configuration key is read-only here.",
       parameters: [keyParameter],
       requestBody: body({ value, group, description }, [], 1),
       responses: {
         "200": success(setting),
         ...mutations,
         ...missing,
+        "409": error("Managed setting"),
         "413": error("Payload too large"),
         "415": error("Unsupported media type"),
       },
@@ -159,8 +163,14 @@ export const systemSettingPaths = {
       ...base,
       operationId: "deleteAdminSetting",
       summary: "Delete a system setting",
+      description: "The site.configuration key is read-only here.",
       parameters: [keyParameter],
-      responses: { "204": { description: "Setting deleted" }, ...mutations, ...missing },
+      responses: {
+        "204": { description: "Setting deleted" },
+        ...mutations,
+        ...missing,
+        "409": error("Managed setting"),
+      },
     },
   },
 };

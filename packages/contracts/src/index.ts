@@ -62,3 +62,8 @@ export * from "./contact-management.js";
 export * from "./job-opening-management.js";
 
 export * from "./job-application-management.js";
+export * from "./navigation-management.js";
+export * from "./navigation-api.js";
+export * from "./site-configuration.js";
+export * from "./legal-consent.js";
+export * from "./public-site-configuration.js";
