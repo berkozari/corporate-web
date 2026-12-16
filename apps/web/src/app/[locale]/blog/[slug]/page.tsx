@@ -1,4 +1,6 @@
+import { PublicPageFrame, PublicPageTitle } from "@/components/layout/public-content";
 import type { Metadata } from "next";
+import { JsonLd } from "@/features/seo/JsonLd";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicBlog } from "../../../../features/blog/services/public-blog.api";
@@ -50,7 +52,7 @@ export default async function BlogDetail({ params }: Props) {
   const item = await resolve(params);
   const tr = item.locale === "tr";
   return (
-    <main className="mx-auto max-w-4xl space-y-8 px-6 py-10">
+    <PublicPageFrame width="reading">
       <DiscoveryLanguages
         locale={item.locale}
         en={blogPath("en", item.alternates.en)}
@@ -59,24 +61,38 @@ export default async function BlogDetail({ params }: Props) {
       <Link prefetch={false} className="underline" href={blogPath(item.locale)}>
         {tr ? "Tüm yazılar" : "All articles"}
       </Link>
-      <article className="space-y-6">
-        <h1 className="text-4xl font-bold">{item.title}</h1>
+      <article className="site-article">
+        <JsonLd
+          value={{
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: item.title,
+            description: item.excerpt,
+            datePublished: item.publishedAt,
+            author: { "@type": "Person", name: item.author.displayName },
+            url: siteUrl(blogPath(item.locale, item.slug)),
+            inLanguage: item.locale,
+          }}
+        />
+        <PublicPageTitle>{item.title}</PublicPageTitle>
         <BlogByline card={item} />
         {item.coverMediaId && <BlogImage card={item} id={item.coverMediaId} alt={item.title} />}
-        <p className="text-lg">{item.excerpt}</p>
-        <BlogRichText document={item.body} />
+        <p className="site-lead">{item.excerpt}</p>
+        <div className="site-rich-content">
+          <BlogRichText document={item.body} />
+        </div>
         <BlogTaxonomy card={item} />
       </article>
       {item.related.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-2xl font-semibold">{tr ? "İlgili yazılar" : "Related articles"}</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <h2 className="site-heading">{tr ? "İlgili yazılar" : "Related articles"}</h2>
+          <div className="site-card-grid">
             {item.related.map((card) => (
               <BlogCard key={card.id} card={card} />
             ))}
           </div>
         </section>
       )}
-    </main>
+    </PublicPageFrame>
   );
 }

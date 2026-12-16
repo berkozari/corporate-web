@@ -22,7 +22,9 @@ const labels = {
     send: "Send",
     busy: "Sending…",
     success: "Your submission has been received.",
-    invalid: "Please check the form fields and PDF size/type.",
+    invalid: "Please check the form fields.",
+    invalidApplication: "Please check the form fields and PDF size/type.",
+    invalidSubject: "The subject contains invalid characters. Please check the text.",
     stale: "The privacy notice has changed. Reload and read the current notice.",
     duplicate: "A repeated submission was detected. Wait before retrying.",
     limited: "Too many requests. Try again later.",
@@ -44,7 +46,9 @@ const labels = {
     send: "Gönder",
     busy: "Gönderiliyor…",
     success: "Talebiniz alındı.",
-    invalid: "Form alanlarını ve PDF türünü/boyutunu kontrol edin.",
+    invalid: "Lütfen form alanlarını kontrol edin.",
+    invalidApplication: "Form alanlarını ve PDF türünü/boyutunu kontrol edin.",
+    invalidSubject: "Konu alanı geçersiz karakterler içeriyor. Lütfen metni kontrol edin.",
     stale: "Aydınlatma metni değişti. Sayfayı yenileyip güncel metni okuyun.",
     duplicate: "Tekrarlanan gönderim algılandı. Yeniden denemeden önce bekleyin.",
     limited: "Çok fazla istek. Daha sonra tekrar deneyin.",
@@ -77,6 +81,7 @@ export function SubmissionForm({
   jobId?: string;
 }) {
   const t = labels[locale];
+  const invalidMessage = jobId ? t.invalidApplication : t.invalid;
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [blocked, setBlocked] = useState(false);
@@ -111,14 +116,27 @@ export function SubmissionForm({
             coverLetter: String(data.get("coverLetter") ?? ""),
             cvBase64: await encodePdf(file),
           });
-        } else
-          payload = publicContactSubmissionSchema.parse({
+        } else {
+          const result = publicContactSubmissionSchema.safeParse({
             ...common,
             subject: String(data.get("subject") ?? ""),
             message: String(data.get("message") ?? ""),
           });
+
+          if (!result.success) {
+            const invalidSubject = result.error.issues.some(
+              (issue) => issue.path[0] === "subject" && issue.code === "custom",
+            );
+
+            setMessage(invalidSubject ? t.invalidSubject : invalidMessage);
+
+            return;
+          }
+
+          payload = result.data;
+        }
       } catch {
-        setMessage(t.invalid);
+        setMessage(invalidMessage);
         return;
       }
       const response = await fetch(
@@ -164,7 +182,7 @@ export function SubmissionForm({
         setMessage(t.closed);
         setBlocked(true);
       } else if ([400, 413, 415].includes(response.status)) {
-        setMessage(t.invalid);
+        setMessage(invalidMessage);
       } else if (response.status === 403) {
         setMessage(t.unavailable);
       } else {

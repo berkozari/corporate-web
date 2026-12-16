@@ -29,6 +29,15 @@ export const publicPageResponseSchema = z.strictObject({
   data: publicPageSchema,
 });
 
+export const publicPageSitemapEntrySchema = publicPageAlternatesSchema.refine((entry) =>
+  Boolean(entry.en || entry.tr),
+);
+export const publicPageSitemapResponseSchema = z.strictObject({
+  success: z.literal(true),
+  data: z.array(publicPageSitemapEntrySchema).max(200),
+});
+export type PublicPageSitemapEntry = z.infer<typeof publicPageSitemapEntrySchema>;
+
 export type PublicPageVariant = z.infer<typeof publicPageVariantSchema>;
 
 export type PublicPageData = z.infer<typeof publicPageSchema>;

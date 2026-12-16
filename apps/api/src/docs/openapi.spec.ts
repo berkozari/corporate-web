@@ -17,6 +17,7 @@ import { testimonialPaths } from "./testimonial.openapi.js";
 import { clientPaths } from "./client.openapi.js";
 import { revisionPaths } from "./revision.openapi.js";
 import { publicPagePaths } from "./public-page.openapi.js";
+import { publicPageSitemapPaths } from "./public-page-sitemap.openapi.js";
 import { publicSearchPaths } from "./public-search.openapi.js";
 import { publicBlogPaths } from "./public-blog.openapi.js";
 import { jobOpeningPaths } from "./job-opening.openapi.js";
@@ -127,6 +128,7 @@ export const openApiDocument = {
     ...revisionPaths,
     ...blockPaths,
     ...publicPagePaths,
+    ...publicPageSitemapPaths,
     ...publicSearchPaths,
     ...publicBlogPaths,
     ...publicContactPaths,

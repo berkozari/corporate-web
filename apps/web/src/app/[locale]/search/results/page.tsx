@@ -1,3 +1,4 @@
+import { PublicPageFrame, PublicPageTitle, PublicNotice } from "@/components/layout/public-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,14 +39,14 @@ export default async function SearchResults({ params, searchParams }: Props) {
     : { query };
   const data = parsed.success ? await searchPublicContent(parsed.data).catch(() => null) : null;
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-6 py-10">
+    <PublicPageFrame width="wide">
       <DiscoveryLanguages
         locale={lang.data}
         en={queryPath(searchPath("en"), filters)}
         tr={queryPath(searchPath("tr"), filters)}
       />
-      <h1 className="text-4xl font-bold">{tr ? "Arama" : "Search"}</h1>
-      <form action={path} method="get" className="flex flex-wrap items-end gap-3">
+      <PublicPageTitle>{tr ? "Arama" : "Search"}</PublicPageTitle>
+      <form action={path} method="get" className="site-filter-panel">
         <label className="flex flex-col gap-1">
           {tr ? "Arama metni" : "Search query"}
           <input
@@ -104,17 +105,19 @@ export default async function SearchResults({ params, searchParams }: Props) {
               : "Enter at least two characters."}
         </p>
       ) : !data ? (
-        <p role="alert">
+        <PublicNotice tone="error">
           {tr
             ? "Arama şu anda kullanılamıyor. Daha dar bir sorgu deneyin."
             : "Search is temporarily unavailable. Try a narrower query."}
-        </p>
+        </PublicNotice>
       ) : (
         <>
           <div className="space-y-4">
-            {data.items.length === 0 && <p>{tr ? "Sonuç bulunamadı." : "No results found."}</p>}
+            {data.items.length === 0 && (
+              <PublicNotice>{tr ? "Sonuç bulunamadı." : "No results found."}</PublicNotice>
+            )}
             {data.items.map((item) => (
-              <article key={`${item.kind}-${item.id}`} className="space-y-2 rounded border p-4">
+              <article key={`${item.kind}-${item.id}`} className="site-content-card">
                 <p className="text-sm text-muted-foreground">
                   {item.kind === "BLOG" ? "Blog" : tr ? "Sayfa" : "Page"}
                 </p>
@@ -136,6 +139,6 @@ export default async function SearchResults({ params, searchParams }: Props) {
           />
         </>
       )}
-    </main>
+    </PublicPageFrame>
   );
 }

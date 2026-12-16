@@ -1,3 +1,4 @@
+import { PublicPageFrame, PublicPageTitle, PublicNotice } from "@/components/layout/public-content";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -37,7 +38,7 @@ export default async function CareerDetail({ params }: Props) {
   const tr = lang.data === "tr",
     config = submissionConfig("career", lang.data);
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-6 py-10">
+    <PublicPageFrame width="reading">
       <DiscoveryLanguages
         locale={lang.data}
         en={path("en", tr ? job.alternateSlug : job.slug)}
@@ -46,7 +47,7 @@ export default async function CareerDetail({ params }: Props) {
       <Link prefetch={false} href={`/${locale}/careers/openings`}>
         {tr ? "← İlanlar" : "← Openings"}
       </Link>
-      <h1 className="text-4xl font-bold">{job.title}</h1>
+      <PublicPageTitle>{job.title}</PublicPageTitle>
       <p>
         {job.department} · {job.location}
       </p>
@@ -66,18 +67,20 @@ export default async function CareerDetail({ params }: Props) {
           </time>
         </p>
       )}
-      <p>{job.summary}</p>
-      <div className="break-words whitespace-pre-wrap">{job.description}</div>
-      <h2 className="text-2xl font-semibold">{tr ? "Başvur" : "Apply"}</h2>
+      <p className="site-lead">{job.summary}</p>
+      <div className="site-prose whitespace-pre-wrap">{job.description}</div>
+      <h2 className="site-heading">{tr ? "Başvur" : "Apply"}</h2>
       {config ? (
-        <SubmissionForm key={job.id} locale={lang.data} config={config} jobId={job.id} />
+        <div className="site-form-panel">
+          <SubmissionForm key={job.id} locale={lang.data} config={config} jobId={job.id} />
+        </div>
       ) : (
-        <p role="status">
+        <PublicNotice tone="neutral">
           {tr
             ? "Başvuru formu şu anda kullanılamıyor."
             : "The application form is currently unavailable."}
-        </p>
+        </PublicNotice>
       )}
-    </main>
+    </PublicPageFrame>
   );
 }

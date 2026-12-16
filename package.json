@@ -224,7 +224,14 @@
     "site-public:test:web": "pnpm --filter @corporate-web/web exec vitest run tests/integration/cookie-preferences.test.tsx",
     "verify:corp-013": "node scripts/verify-corp-013.mjs",
     "site:fixture:ci": "pnpm --filter @corporate-web/api exec tsx scripts/verify-site-cross-module.mjs",
-    "site:verify:http": "pnpm --filter @corporate-web/api exec node scripts/verify-site-http.mjs"
+    "site:verify:http": "pnpm --filter @corporate-web/api exec node scripts/verify-site-http.mjs",
+    "public-web:test:shell": "pnpm --filter @corporate-web/web exec vitest run tests/integration/site-shell.test.tsx",
+    "public-web:test:content": "pnpm --filter @corporate-web/web exec vitest run tests/integration/public-content.test.tsx",
+    "public-web:test:seo": "pnpm --filter @corporate-web/contracts exec vitest run tests/unit/public-page-sitemap.test.ts && pnpm --filter @corporate-web/web exec vitest run tests/unit/seo.test.ts",
+    "verify:corp-014": "pnpm public-web:test:shell && pnpm public-web:test:content && pnpm public-web:test:seo && pnpm public-web:test:performance",
+    "public-web:verify:http": "node scripts/verify-public-seo-http.mjs",
+    "public-web:test:performance": "node --test scripts/inspect-public-performance.test.mjs",
+    "public-web:inspect:performance": "node scripts/inspect-public-performance.mjs"
   },
   "engines": {
     "node": ">=24 <25",

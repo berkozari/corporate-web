@@ -1,3 +1,4 @@
+import { PublicPageFrame, PublicPageTitle, PublicNotice } from "@/components/layout/public-content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { siteLocaleSchema } from "@corporate-web/contracts";
@@ -23,18 +24,20 @@ export default async function Contact({ params }: { params: Promise<{ locale: st
   const tr = locale === "tr";
   const config = submissionConfig("contact", locale);
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-6 py-10">
+    <PublicPageFrame width="reading">
       <DiscoveryLanguages locale={locale} en="/en/contact/form" tr="/tr/contact/form" />
-      <h1 className="text-4xl font-bold">{tr ? "İletişim" : "Contact us"}</h1>
+      <PublicPageTitle>{tr ? "İletişim" : "Contact us"}</PublicPageTitle>
       {config ? (
-        <SubmissionForm locale={locale} config={config} />
+        <div className="site-form-panel">
+          <SubmissionForm locale={locale} config={config} />
+        </div>
       ) : (
-        <p role="status">
+        <PublicNotice tone="neutral">
           {tr
             ? "İletişim formu şu anda kullanılamıyor."
             : "The contact form is currently unavailable."}
-        </p>
+        </PublicNotice>
       )}
-    </main>
+    </PublicPageFrame>
   );
 }

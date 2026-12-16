@@ -47392,6 +47392,115 @@
         }
       }
     },
+    "/api/v1/public/page-sitemap": {
+      "get": {
+        "tags": ["Public Site"],
+        "operationId": "listPublicPageSitemap",
+        "summary": "List published localized CMS paths for sitemap generation",
+        "security": [],
+        "description": "Read-only snapshot of up to 200 published CMS records. Only resolvable public locale slugs; no internal IDs. Returns 503 if capacity is exceeded.",
+        "responses": {
+          "200": {
+            "description": "Public locale paths",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "en": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 150
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "tr": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 150
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["en", "tr"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["success", "data"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "HTTP 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "HTTP 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "HTTP 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HTTP 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/public/search": {
       "get": {
         "tags": ["Search"],

@@ -1,4 +1,7 @@
 import { Router, type RequestHandler } from "express";
+import { listPublicPageSitemap } from "../modules/localization/public-page-sitemap.repository.js";
+import { sendSuccess } from "../utils/api-response.js";
+import { AppError } from "../utils/app-error.js";
 import { prisma } from "../lib/prisma.js";
 import { consumePublicPageRequests } from "../lib/login-rate-limit.js";
 import { enforceLimit } from "../controllers/auth.controller.js";
@@ -20,6 +23,13 @@ export function createPublicPageRouter(): Router {
 
     next();
   };
+
+  router.get("/public/page-sitemap", limit, async (req, res) => {
+    if (Object.keys(req.query).length)
+      throw new AppError("Unexpected query parameters", 400, "VALIDATION_ERROR");
+    res.set("Cache-Control", "no-store");
+    sendSuccess(res, await listPublicPageSitemap(prisma));
+  });
 
   router.get(
     "/public/pages/:locale/:slug",
