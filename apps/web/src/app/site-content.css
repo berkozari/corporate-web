@@ -1,0 +1,159 @@
+/* CORP-014.B: content presentation, using the global semantic tokens. */
+@layer components {
+  .site-page {
+    display: grid;
+    align-content: start;
+    gap: clamp(1rem, 3vw, 2rem);
+    padding-block: var(--site-section-space);
+  }
+  .site-page-reading {
+    max-width: 58rem;
+  }
+  .site-page-heading,
+  .site-article,
+  .site-block-flow {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .site-rich-content {
+    line-height: 1.75;
+    min-width: 0;
+  }
+  .site-rich-content :where(pre, table) {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+  .site-page > *,
+  .site-card-grid > *,
+  .site-gallery > * {
+    min-width: 0;
+  }
+  .site-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    align-items: stretch;
+  }
+  .site-content-card {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--card-foreground);
+    border-radius: var(--radius);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+  }
+  .site-content-card :where(a):hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .site-content-notice {
+    border: 1px solid var(--border);
+    background: var(--muted);
+    color: var(--foreground);
+    padding: 1rem;
+    border-radius: var(--radius);
+  }
+  .site-content-notice[role="alert"] {
+    border-inline-start: 4px solid var(--destructive);
+  }
+  .site-block-emphasis {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+    padding: clamp(1.25rem, 4vw, 3rem);
+  }
+  .site-block-emphasis p {
+    max-width: var(--site-reading-width);
+  }
+  .site-content-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0.65rem 1.1rem;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+  }
+  .site-content-action:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .site-media-figure {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .site-media-figure figcaption {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+  .site-filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+    padding: clamp(0.75rem, 2vw, 1.25rem);
+  }
+  .site-filter-panel label {
+    min-width: 0;
+    flex: 1 1 11rem;
+  }
+  .site-filter-panel :where(input:not([type="hidden"]), select) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .site-filter-panel button {
+    min-height: 44px;
+  }
+  .site-filter-panel p {
+    flex-basis: 100%;
+  }
+  .site-form-panel {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: clamp(0.75rem, 3vw, 2rem);
+    background: var(--card);
+    color: var(--card-foreground);
+    min-width: 0;
+  }
+  .site-form-panel :where(form, fieldset, label, input, textarea, select) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .site-form-panel
+    :where(
+      input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+      select,
+      textarea
+    ) {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .site-form-panel
+    :where(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])) {
+    min-height: 44px;
+  }
+  @media (max-width: 39.99rem) {
+    .site-filter-panel label,
+    .site-filter-panel button {
+      flex-basis: 100%;
+    }
+  }
+}

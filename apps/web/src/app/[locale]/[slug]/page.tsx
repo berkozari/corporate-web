@@ -1,4 +1,7 @@
+import { PublicPageFrame, PublicPageTitle } from "@/components/layout/public-content";
 import type { Metadata } from "next";
+import { JsonLd } from "@/features/seo/JsonLd";
+import { seoUrl } from "@/features/seo/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SITE_LOCALES, SITE_LOCALE_LABELS } from "@corporate-web/contracts";
@@ -37,7 +40,16 @@ export default async function LocalizedPage({ params }: Props) {
   const t = await getTranslations("LanguageSwitcher");
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-6 py-10">
+    <PublicPageFrame width="wide">
+      <JsonLd
+        value={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: page.title,
+          url: seoUrl(localizedPath(page.locale, page.slug)),
+          inLanguage: page.locale,
+        }}
+      />
       <nav aria-label={t("label")} className="flex flex-wrap justify-end gap-2">
         {SITE_LOCALES.map((locale) => {
           const slug = page.alternates[locale];
@@ -64,15 +76,15 @@ export default async function LocalizedPage({ params }: Props) {
         })}
       </nav>
 
-      <header>
-        <h1 className="text-4xl font-bold">{page.title}</h1>
+      <header className="site-page-heading">
+        <PublicPageTitle>{page.title}</PublicPageTitle>
       </header>
 
-      {page.body && <p className="whitespace-pre-wrap">{page.body}</p>}
+      {page.body && <p className="site-prose whitespace-pre-wrap">{page.body}</p>}
 
       {page.blocks.map((content, index) => (
         <PublicBlock key={index} content={content} locale={page.locale} slug={page.slug} />
       ))}
-    </main>
+    </PublicPageFrame>
   );
 }

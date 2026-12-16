@@ -4,11 +4,11 @@ import type { PageBlockContent } from "@corporate-web/contracts";
 function ActionLink({ button }: { button: { label: string; href: string } | null }) {
   if (!button) return null;
 
-  const className = "inline-block rounded-md bg-primary px-4 py-2 text-primary-foreground";
+  const className = "site-content-action";
 
   if (button.href.startsWith("/") && !button.href.startsWith("//")) {
     return (
-      <Link href={button.href} className={className}>
+      <Link href={button.href} prefetch={false} className={className}>
         {button.label}
       </Link>
     );
@@ -47,7 +47,7 @@ function PublicImage({
 }) {
   const src = `/api/public-media/${encodeURIComponent(locale)}/${encodeURIComponent(slug)}/${encodeURIComponent(mediaId)}`;
   return (
-    <figure className="space-y-2">
+    <figure className="site-media-figure">
       {/* Already processed WebP; avoid the Next image optimizer cache so unpublish revokes subsequent access. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -76,8 +76,8 @@ export function PublicBlock({
   switch (content.type) {
     case "HERO":
       return (
-        <section className="space-y-4 rounded-lg bg-muted p-6">
-          <h2 className="text-3xl font-semibold">{content.data.title}</h2>
+        <section className="site-block-emphasis">
+          <h2 className="site-heading">{content.data.title}</h2>
           <p>{content.data.description}</p>
           <ActionLink button={content.data.button} />
         </section>
@@ -85,11 +85,11 @@ export function PublicBlock({
 
     case "RICH_TEXT":
       return (
-        <section className="space-y-3">
+        <section className="site-block-flow">
           {content.data.sections.map((section, index) => {
             if (section.kind === "HEADING_2") {
               return (
-                <h2 key={index} className="text-2xl font-semibold">
+                <h2 key={index} className="site-heading">
                   {section.text}
                 </h2>
               );
@@ -125,7 +125,7 @@ export function PublicBlock({
 
     case "GALLERY":
       return (
-        <section className={`grid gap-3 ${galleryColumns[content.data.columns]}`}>
+        <section className={`site-gallery grid gap-3 ${galleryColumns[content.data.columns]}`}>
           {content.data.images.map((image) => (
             <PublicImage key={image.mediaId} {...image} locale={locale} slug={slug} />
           ))}
@@ -134,11 +134,11 @@ export function PublicBlock({
 
     case "FEATURES":
       return (
-        <section className="space-y-4">
-          <h2 className="text-2xl font-semibold">{content.data.title}</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section className="site-block-flow">
+          <h2 className="site-heading">{content.data.title}</h2>
+          <div className="site-card-grid">
             {content.data.items.map((item, index) => (
-              <article key={index} className="space-y-2 rounded-md border p-4">
+              <article key={index} className="site-content-card">
                 <h3 className="font-semibold">{item.title}</h3>
                 <p>{item.description}</p>
               </article>
@@ -149,8 +149,8 @@ export function PublicBlock({
 
     case "CTA":
       return (
-        <section className="space-y-4 rounded-lg bg-muted p-6">
-          <h2 className="text-2xl font-semibold">{content.data.title}</h2>
+        <section className="site-block-emphasis">
+          <h2 className="site-heading">{content.data.title}</h2>
           <p>{content.data.description}</p>
           <ActionLink button={content.data.button} />
         </section>
@@ -158,10 +158,10 @@ export function PublicBlock({
 
     case "FAQ":
       return (
-        <section className="space-y-3">
-          <h2 className="text-2xl font-semibold">{content.data.title}</h2>
+        <section className="site-block-flow">
+          <h2 className="site-heading">{content.data.title}</h2>
           {content.data.items.map((item, index) => (
-            <details key={index} className="rounded-md border p-4">
+            <details key={index} className="site-content-card">
               <summary className="cursor-pointer font-medium">{item.question}</summary>
               <p className="mt-2">{item.answer}</p>
             </details>
@@ -171,11 +171,11 @@ export function PublicBlock({
 
     case "STATISTICS":
       return (
-        <section className="space-y-4">
-          <h2 className="text-2xl font-semibold">{content.data.title}</h2>
+        <section className="site-block-flow">
+          <h2 className="site-heading">{content.data.title}</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             {content.data.items.map((item, index) => (
-              <div key={index} className="rounded-md border p-4 text-center">
+              <div key={index} className="site-content-card text-center">
                 <p className="text-3xl font-bold">{item.value}</p>
                 <p>{item.label}</p>
               </div>

@@ -1,3 +1,4 @@
+import { PublicPageFrame, PublicPageTitle, PublicNotice } from "@/components/layout/public-content";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -51,14 +52,14 @@ export default async function Careers({ params, searchParams }: Props) {
     : {};
   const path = `/${locale}/careers/openings`;
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+    <PublicPageFrame width="wide">
       <DiscoveryLanguages
         locale={locale}
         en={queryPath("/en/careers/openings", filters)}
         tr={queryPath("/tr/careers/openings", filters)}
       />
-      <h1 className="text-4xl font-bold">{tr ? "Kariyer" : "Careers"}</h1>
-      <form method="get" action={path} className="flex flex-wrap items-end gap-3">
+      <PublicPageTitle>{tr ? "Kariyer" : "Careers"}</PublicPageTitle>
+      <form method="get" action={path} className="site-filter-panel">
         <label className="flex flex-col gap-1">
           {tr ? "Çalışma türü" : "Employment type"}
           <select
@@ -97,7 +98,7 @@ export default async function Careers({ params, searchParams }: Props) {
         </Link>
       </form>
       {!result ? (
-        <p role="alert">
+        <PublicNotice tone="error">
           {!parsed.success
             ? tr
               ? "Geçersiz filtreler."
@@ -105,12 +106,12 @@ export default async function Careers({ params, searchParams }: Props) {
             : tr
               ? "İlanlar şu anda alınamıyor."
               : "Openings are currently unavailable."}
-        </p>
+        </PublicNotice>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="site-card-grid">
             {result.data.map((job) => (
-              <article key={job.id} className="space-y-2 rounded-lg border p-4">
+              <article key={job.id} className="site-content-card">
                 <p className="text-sm">
                   {job.department} · {job.location}
                 </p>
@@ -127,8 +128,13 @@ export default async function Careers({ params, searchParams }: Props) {
               </article>
             ))}
           </div>
-          {!result.data.length && <p>{tr ? "Açık ilan bulunamadı." : "No openings found."}</p>}
-          <nav className="flex items-center gap-4" aria-label={tr ? "Sayfalama" : "Pagination"}>
+          {!result.data.length && (
+            <PublicNotice>{tr ? "Açık ilan bulunamadı." : "No openings found."}</PublicNotice>
+          )}
+          <nav
+            className="flex flex-wrap items-center gap-4"
+            aria-label={tr ? "Sayfalama" : "Pagination"}
+          >
             {result.meta.pagination.hasPreviousPage && (
               <Link
                 prefetch={false}
@@ -151,6 +157,6 @@ export default async function Careers({ params, searchParams }: Props) {
           </nav>
         </>
       )}
-    </main>
+    </PublicPageFrame>
   );
 }

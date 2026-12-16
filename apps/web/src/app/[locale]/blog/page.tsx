@@ -1,3 +1,4 @@
+import { PublicPageFrame, PublicPageTitle, PublicNotice } from "@/components/layout/public-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -61,16 +62,18 @@ export default async function BlogList({ params, searchParams }: Props) {
   if (filters.tagId && !tags.has(filters.tagId))
     tags.set(filters.tagId, tr ? "Seçili etiket" : "Selected tag");
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+    <PublicPageFrame width="wide">
       <DiscoveryLanguages
         locale={lang.data}
         en={queryPath(blogPath("en"), filters)}
         tr={queryPath(blogPath("tr"), filters)}
       />
-      <h1 className="text-4xl font-bold">Blog</h1>
-      <p>{tr ? "Yayınlanan yazıları keşfedin." : "Explore published articles."}</p>
+      <PublicPageTitle>Blog</PublicPageTitle>
+      <p className="site-lead">
+        {tr ? "Yayınlanan yazıları keşfedin." : "Explore published articles."}
+      </p>
       {data && (
-        <form action={blogPath(lang.data)} method="get" className="flex flex-wrap items-end gap-3">
+        <form action={blogPath(lang.data)} method="get" className="site-filter-panel">
           <label className="flex flex-col gap-1">
             {tr ? "Kategori" : "Category"}
             <select
@@ -108,11 +111,7 @@ export default async function BlogList({ params, searchParams }: Props) {
         </form>
       )}
       {parsed.success && (parsed.data.categoryId || parsed.data.tagId) && (
-        <form
-          action={searchPath(lang.data)}
-          method="get"
-          className="flex flex-wrap items-end gap-2"
-        >
+        <form action={searchPath(lang.data)} method="get" className="site-filter-panel">
           <input type="hidden" name="kind" value="BLOG" />
           {parsed.data.categoryId && (
             <input type="hidden" name="categoryId" value={parsed.data.categoryId} />
@@ -141,24 +140,24 @@ export default async function BlogList({ params, searchParams }: Props) {
         </p>
       )}
       {!parsed.success ? (
-        <p role="alert">
+        <PublicNotice tone="error">
           {tr ? "Geçersiz filtre veya sayfa." : "Invalid filter or page."}{" "}
           <Link href={blogPath(lang.data)}>{tr ? "Sıfırla" : "Reset"}</Link>
-        </p>
+        </PublicNotice>
       ) : !data ? (
-        <p role="alert">
+        <PublicNotice tone="error">
           {tr ? "Blog şu anda kullanılamıyor." : "Blog is temporarily unavailable."}
-        </p>
+        </PublicNotice>
       ) : (
         <>
           {data.items.length ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="site-card-grid">
               {data.items.map((card) => (
                 <BlogCard key={card.id} card={card} />
               ))}
             </div>
           ) : (
-            <p>{tr ? "Yazı bulunamadı." : "No articles found."}</p>
+            <PublicNotice>{tr ? "Yazı bulunamadı." : "No articles found."}</PublicNotice>
           )}
           <DiscoveryPagination
             locale={lang.data}
@@ -169,6 +168,6 @@ export default async function BlogList({ params, searchParams }: Props) {
           />
         </>
       )}
-    </main>
+    </PublicPageFrame>
   );
 }
