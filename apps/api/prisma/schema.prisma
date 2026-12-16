@@ -76,6 +76,11 @@ model User {
 
   blogAuthor BlogAuthor?
 
+  contactSubmissionNotes  ContactSubmissionNote[]
+  contactSubmissionEvents ContactSubmissionEvent[]
+  jobApplicationNotes     JobApplicationNote[]
+  jobApplicationEvents    JobApplicationEvent[]
+
   @@map("users")
 }
 
@@ -878,4 +883,286 @@ model BlogPublishedLocale {
   @@index([postId, revisionId], map: "idx_blog_published_locales_revision")
   @@index([locale, publishedAt, postId], map: "idx_blog_published_locales_listing")
   @@map("blog_published_locales")
+}
+
+enum ContactSubmissionStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  SPAM
+  ARCHIVED
+
+  @@map("contact_submission_status")
+}
+
+enum JobOpeningStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+
+  @@map("job_opening_status")
+}
+
+enum JobEmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  TEMPORARY
+
+  @@map("job_employment_type")
+}
+
+enum JobWorkplaceType {
+  ON_SITE
+  HYBRID
+  REMOTE
+
+  @@map("job_workplace_type")
+}
+
+enum JobApplicationStatus {
+  NEW
+  UNDER_REVIEW
+  SHORTLISTED
+  INTERVIEW
+  HIRED
+  REJECTED
+  WITHDRAWN
+
+  @@map("job_application_status")
+}
+
+enum JobApplicationDocumentStatus {
+  QUARANTINED
+  CLEAN
+  REJECTED
+
+  @@map("job_application_document_status")
+}
+
+model ContactSubmission {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fullName              String                  @map("full_name") @db.VarChar(120)
+  email                 String                  @db.VarChar(254)
+  phone                 String?                 @db.VarChar(32)
+  locale                String                  @db.VarChar(2)
+  privacyNoticeVersion  String                  @map("privacy_notice_version") @db.VarChar(64)
+  privacyAcknowledgedAt DateTime                @default(now()) @map("privacy_acknowledged_at") @db.Timestamptz(3)
+  subject               String                  @db.VarChar(200)
+  message               String                  @db.VarChar(5000)
+  status                ContactSubmissionStatus @default(NEW)
+  version               Int                     @default(0)
+  createdAt             DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  emailOutbox EmailOutbox[]
+  notes       ContactSubmissionNote[]
+  events      ContactSubmissionEvent[]
+
+  @@index([status, createdAt, id], map: "idx_contact_submissions_status_created_id")
+  @@index([createdAt, id], map: "idx_contact_submissions_created_id")
+  @@map("contact_submissions")
+}
+
+model ContactSubmissionNote {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submissionId String   @map("submission_id") @db.Uuid
+  authorId     String?  @map("author_id") @db.Uuid
+  body         String   @db.VarChar(2000)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  submission ContactSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade, map: "fk_contact_submission_notes_submission")
+  author     User?             @relation(fields: [authorId], references: [id], onDelete: SetNull, map: "fk_contact_submission_notes_author")
+
+  @@index([submissionId, createdAt, id], map: "idx_contact_submission_notes_owner_created_id")
+  @@index([authorId], map: "idx_contact_submission_notes_author_id")
+  @@map("contact_submission_notes")
+}
+
+model ContactSubmissionEvent {
+  id           String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submissionId String                  @map("submission_id") @db.Uuid
+  actorId      String?                 @map("actor_id") @db.Uuid
+  fromStatus   ContactSubmissionStatus @map("from_status")
+  toStatus     ContactSubmissionStatus @map("to_status")
+  version      Int
+  createdAt    DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  submission ContactSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade, map: "fk_contact_submission_events_submission")
+  actor      User?             @relation(fields: [actorId], references: [id], onDelete: SetNull, map: "fk_contact_submission_events_actor")
+
+  @@unique([submissionId, version], map: "uq_contact_submission_events_owner_version")
+  @@index([actorId], map: "idx_contact_submission_events_actor_id")
+  @@map("contact_submission_events")
+}
+
+model JobOpening {
+  id                  String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title               String            @db.VarChar(255)
+  slug                String            @db.VarChar(150)
+  department          String            @db.VarChar(120)
+  location            String            @db.VarChar(160)
+  summary             String            @default("") @db.VarChar(500)
+  description         String            @default("") @db.VarChar(20000)
+  employmentType      JobEmploymentType @map("employment_type")
+  workplaceType       JobWorkplaceType  @map("workplace_type")
+  applicationDeadline DateTime?         @map("application_deadline") @db.Timestamptz(3)
+  publishedAt         DateTime?         @map("published_at") @db.Timestamptz(3)
+  status              JobOpeningStatus  @default(DRAFT)
+  version             Int               @default(0)
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  translations JobOpeningTranslation[]
+  applications JobApplication[]
+
+  @@unique([slug], map: "uq_job_openings_slug")
+  @@index([status, publishedAt, id], map: "idx_job_openings_status_published_id")
+  @@index([status, applicationDeadline], map: "idx_job_openings_status_deadline")
+  @@map("job_openings")
+}
+
+model JobOpeningTranslation {
+  jobId       String   @map("job_id") @db.Uuid
+  locale      String   @db.VarChar(2)
+  title       String   @db.VarChar(255)
+  slug        String   @db.VarChar(150)
+  department  String   @db.VarChar(120)
+  location    String   @db.VarChar(160)
+  summary     String   @default("") @db.VarChar(500)
+  description String   @default("") @db.VarChar(20000)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  job JobOpening @relation(fields: [jobId], references: [id], onDelete: Cascade, map: "fk_job_opening_translations_job")
+
+  @@id([jobId, locale], map: "job_opening_translations_pkey")
+  @@unique([locale, slug], map: "uq_job_opening_translations_locale_slug")
+  @@map("job_opening_translations")
+}
+
+model JobApplication {
+  id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId                 String               @map("job_id") @db.Uuid
+  fullName              String               @map("full_name") @db.VarChar(120)
+  email                 String               @db.VarChar(254)
+  phone                 String?              @db.VarChar(32)
+  locale                String               @db.VarChar(2)
+  privacyNoticeVersion  String               @map("privacy_notice_version") @db.VarChar(64)
+  privacyAcknowledgedAt DateTime             @default(now()) @map("privacy_acknowledged_at") @db.Timestamptz(3)
+  coverLetter           String               @default("") @map("cover_letter") @db.VarChar(5000)
+  status                JobApplicationStatus @default(NEW)
+  version               Int                  @default(0)
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  job         JobOpening              @relation(fields: [jobId], references: [id], onDelete: Restrict, map: "fk_job_applications_job")
+  document    JobApplicationDocument?
+  emailOutbox EmailOutbox[]
+  notes       JobApplicationNote[]
+  events      JobApplicationEvent[]
+
+  @@index([status, createdAt, id], map: "idx_job_applications_status_created_id")
+  @@index([createdAt, id], map: "idx_job_applications_created_id")
+  @@index([jobId, status, createdAt, id], map: "idx_job_applications_job_status_created_id")
+  @@map("job_applications")
+}
+
+model JobApplicationDocument {
+  id             String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicationId  String                       @map("application_id") @db.Uuid
+  storageKey     String                       @map("storage_key") @db.VarChar(160)
+  mimeType       String                       @default("application/pdf") @map("mime_type") @db.VarChar(127)
+  sizeBytes      Int                          @map("size_bytes")
+  checksumSha256 String                       @map("checksum_sha256") @db.VarChar(64)
+  status         JobApplicationDocumentStatus @default(QUARANTINED)
+  scannedAt      DateTime?                    @map("scanned_at") @db.Timestamptz(3)
+  createdAt      DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  application JobApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict, map: "fk_job_application_documents_application")
+
+  @@unique([applicationId], map: "uq_job_application_documents_application_id")
+  @@unique([storageKey], map: "uq_job_application_documents_storage_key")
+  @@index([status, createdAt, id], map: "idx_job_application_documents_status_created_id")
+  @@map("job_application_documents")
+}
+
+model JobApplicationNote {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicationId String   @map("application_id") @db.Uuid
+  authorId      String?  @map("author_id") @db.Uuid
+  body          String   @db.VarChar(2000)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  application JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade, map: "fk_job_application_notes_application")
+  author      User?          @relation(fields: [authorId], references: [id], onDelete: SetNull, map: "fk_job_application_notes_author")
+
+  @@index([applicationId, createdAt, id], map: "idx_job_application_notes_owner_created_id")
+  @@index([authorId], map: "idx_job_application_notes_author_id")
+  @@map("job_application_notes")
+}
+
+model JobApplicationEvent {
+  id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicationId String               @map("application_id") @db.Uuid
+  actorId       String?              @map("actor_id") @db.Uuid
+  fromStatus    JobApplicationStatus @map("from_status")
+  toStatus      JobApplicationStatus @map("to_status")
+  version       Int
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  application JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade, map: "fk_job_application_events_application")
+  actor       User?          @relation(fields: [actorId], references: [id], onDelete: SetNull, map: "fk_job_application_events_actor")
+
+  @@unique([applicationId, version], map: "uq_job_application_events_owner_version")
+  @@index([actorId], map: "idx_job_application_events_actor_id")
+  @@map("job_application_events")
+}
+
+enum EmailOutboxKind {
+  CONTACT_ACKNOWLEDGMENT
+  CONTACT_ADMIN_NOTIFICATION
+  APPLICATION_ACKNOWLEDGMENT
+  APPLICATION_ADMIN_NOTIFICATION
+
+  @@map("email_outbox_kind")
+}
+
+enum EmailOutboxStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  UNCERTAIN
+  CANCELLED
+
+  @@map("email_outbox_status")
+}
+
+model EmailOutbox {
+  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  contactId     String?            @map("contact_id") @db.Uuid
+  applicationId String?            @map("application_id") @db.Uuid
+  kind          EmailOutboxKind
+  locale        String             @db.VarChar(2)
+  status        EmailOutboxStatus  @default(PENDING)
+  attemptCount  Int                @default(0) @map("attempt_count")
+  generation    Int                @default(0)
+  nextAttemptAt DateTime           @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  leaseUntil    DateTime?          @map("lease_until") @db.Timestamptz(3)
+  lastErrorCode String?            @map("last_error_code") @db.VarChar(64)
+  sentAt        DateTime?          @map("sent_at") @db.Timestamptz(3)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  contact       ContactSubmission? @relation(fields: [contactId], references: [id], onDelete: Cascade, map: "fk_email_outbox_contact")
+  application   JobApplication?    @relation(fields: [applicationId], references: [id], onDelete: Cascade, map: "fk_email_outbox_application")
+
+  @@unique([contactId, kind], map: "uq_email_outbox_contact_kind")
+  @@unique([applicationId, kind], map: "uq_email_outbox_application_kind")
+  @@index([status, nextAttemptAt, id], map: "idx_email_outbox_due")
+  @@index([status, leaseUntil], map: "idx_email_outbox_lease")
+  @@map("email_outbox")
 }

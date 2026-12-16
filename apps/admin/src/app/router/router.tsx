@@ -1,3 +1,4 @@
+import { ContactCareerPage } from "@/pages/contact-career/ContactCareerPage";
 import { BlogManagementPage } from "@/pages/blog/BlogManagementPage";
 import { CorporateContentPage } from "@/pages/corporate-content/CorporateContentPage";
 import { PagesPage } from "@/pages/pages/PagesPage";
@@ -32,6 +33,31 @@ export const router = createBrowserRouter([
     ),
     errorElement: <RouteErrorPage />,
     children: [
+      {
+        path: "contact-submissions",
+        element: (
+          <RequirePermission permissions={[permissions.contactSubmissions.read]}>
+            <ContactCareerPage kind="contact-submissions" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "job-openings",
+        element: (
+          <RequirePermission permissions={[permissions.jobOpenings.read]}>
+            <ContactCareerPage kind="job-openings" />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "job-applications",
+        element: (
+          <RequirePermission permissions={[permissions.jobApplications.read]}>
+            <ContactCareerPage kind="job-applications" />
+          </RequirePermission>
+        ),
+      },
+
       {
         path: "settings",
         element: (

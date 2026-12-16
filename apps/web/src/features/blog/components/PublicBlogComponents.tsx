@@ -12,9 +12,10 @@ export function BlogImage({
   alt: string;
   className?: string;
 }) {
-  // The backend already delivers a validated WebP. Avoid optimizer caching after unpublish.
-
+  // The backend delivers validated WebP images.
+  // Direct delivery avoids Next.js optimizer caching after unpublish.
   return (
+    // eslint-disable-next-line @next/next/no-img-element -- Preserve backend publication-aware image delivery.
     <img
       src={blogImagePath(card, id)}
       alt={alt}

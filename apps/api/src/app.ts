@@ -1,3 +1,7 @@
+import {
+  createPublicJobApplicationRouter,
+  createJobApplicationManagementRouter,
+} from "./routes/job-application.routes.js";
 import { createBlogPostRouter } from "./routes/blog-post.routes.js";
 import { createBlogAuthorRouter } from "./routes/blog-author.routes.js";
 import { createBlogCategoryRouter } from "./routes/blog-category.routes.js";
@@ -14,6 +18,9 @@ import { createClientRouter } from "./routes/client.routes.js";
 import { createPublicPageRouter } from "./routes/public-page.routes.js";
 import { createPublicSearchRouter } from "./routes/public-search.routes.js";
 import { createPublicBlogRouter } from "./routes/public-blog.routes.js";
+import { createJobOpeningRouter } from "./routes/job-opening.routes.js";
+import { createContactManagementRouter } from "./routes/contact-management.routes.js";
+import { createPublicContactRouter } from "./routes/public-contact.routes.js";
 import { createBlockRouter } from "./routes/block.routes.js";
 import { createPageRouter } from "./routes/page.routes.js";
 import { createMediaLibraryRouter } from "./routes/media-library.routes.js";
@@ -54,6 +61,24 @@ export function createApp(): Express {
     next();
   });
 
+  app.set("trust proxy", false);
+  // Contact has a smaller, JSON-only body parser and limits attempts before parsing.
+  app.use("/api/v1", createPublicContactRouter());
+  app.use("/api/v1", createPublicJobApplicationRouter());
+  app.use("/api/v1/admin/job-applications", (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+  });
+
+  app.use("/api/v1/admin/job-openings", (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+  });
+  app.use("/api/v1/admin/contact-submissions", (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+  });
+
   app.use(
     express.json({
       limit: env.BODY_LIMIT,
@@ -68,7 +93,6 @@ export function createApp(): Express {
   );
 
   app.use(cookieParser());
-  app.set("trust proxy", false);
   app.use("/api/v1/auth", createAuthRouter());
   app.use("/api/v1", createSessionManagementRouter());
   app.use("/api/v1/admin/settings", createSystemSettingRouter());
@@ -83,6 +107,9 @@ export function createApp(): Express {
   app.use("/api/v1", createPageRouter());
   app.use("/api/v1", createServiceRouter());
   app.use("/api/v1", createBlogPostRouter());
+  app.use("/api/v1", createContactManagementRouter());
+  app.use("/api/v1", createJobOpeningRouter());
+  app.use("/api/v1", createJobApplicationManagementRouter());
   app.use("/api/v1", createBlogAuthorRouter());
   app.use("/api/v1", createBlogCategoryRouter());
   app.use("/api/v1", createBlogTagRouter());

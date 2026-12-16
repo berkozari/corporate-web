@@ -105,7 +105,21 @@
     "db:smoke:ranked-search-models": "tsx scripts/verify-ranked-search-models.mjs",
     "search:smoke:ranked": "node scripts/run-page-http-smoke.mjs ranked-search",
     "blog:smoke:public-e2e": "node scripts/run-page-http-smoke.mjs public-blog-e2e",
-    "search:benchmark": "tsx scripts/verify-search-performance.mjs"
+    "search:benchmark": "tsx scripts/verify-search-performance.mjs",
+    "db:smoke:contact-career-models": "tsx scripts/verify-contact-career-models.mjs",
+    "contact:smoke:submission": "node scripts/run-page-http-smoke.mjs contact-submission",
+    "contact:smoke:abuse": "node scripts/run-page-http-smoke.mjs contact-abuse",
+    "contact:smoke:management": "node scripts/run-page-http-smoke.mjs contact-management",
+    "career:smoke:jobs": "node scripts/run-page-http-smoke.mjs job-opening",
+    "career:smoke:applications": "node scripts/run-page-http-smoke.mjs job-application",
+    "career:scan:cv": "tsx scripts/scan-career-cv.ts",
+    "email:smoke": "tsx scripts/verify-email-mailpit.ts",
+    "db:smoke:email-outbox-models": "tsx scripts/verify-email-outbox-models.mjs",
+    "email:smoke:outbox": "node scripts/run-page-http-smoke.mjs email-outbox",
+    "email:worker": "tsx src/workers/email.worker.ts",
+    "email:worker:start": "node dist/workers/email.worker.js",
+    "email:retry": "tsx scripts/retry-email-outbox.ts",
+    "contact-career:retention": "tsx scripts/run-contact-career-retention.ts"
   },
   "engines": {
     "node": ">=24 <25"
@@ -143,6 +157,7 @@
     "helmet": "8.3.0",
     "ioredis": "5.11.1",
     "jose": "6.3.0",
+    "nodemailer": "10.6.7",
     "pg": "^8.23.1",
     "pino": "10.4.0",
     "pino-http": "11.0.0",
