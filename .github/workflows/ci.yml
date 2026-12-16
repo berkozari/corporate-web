@@ -376,7 +376,13 @@ jobs:
 
       - name: Stop infrastructure
         if: always()
-        run: docker compose down
+        shell: bash
+        run: |
+          if [[ -f .env ]]; then
+            docker compose down
+          else
+            echo "[INFRA_CLEANUP] SKIPPED: Environment not initialized"
+          fi
 
   corporate-runtime:
     name: Corporate Content Runtime
@@ -416,7 +422,13 @@ jobs:
 
       - name: Stop infrastructure
         if: always()
-        run: docker compose down
+        shell: bash
+        run: |
+          if [[ -f .env ]]; then
+            docker compose down
+          else
+            echo "[INFRA_CLEANUP] SKIPPED: Environment not initialized"
+          fi
 
   blog-runtime:
     name: Blog & Search Runtime
@@ -453,7 +465,13 @@ jobs:
 
       - name: Stop infrastructure
         if: always()
-        run: docker compose down
+        shell: bash
+        run: |
+          if [[ -f .env ]]; then
+            docker compose down
+          else
+            echo "[INFRA_CLEANUP] SKIPPED: Environment not initialized"
+          fi
 
   quality-gate:
     name: CI Quality Gate
