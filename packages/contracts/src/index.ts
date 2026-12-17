@@ -1,4 +1,5 @@
 export * from "./common/api-response.js";
+export * from "./monitoring.js";
 
 export * from "./health/health.schema.js";
 
@@ -67,3 +68,7 @@ export * from "./navigation-api.js";
 export * from "./site-configuration.js";
 export * from "./legal-consent.js";
 export * from "./public-site-configuration.js";
+
+export * from "./audit-log.js";
+export * from "./analytics.js";
+export * from "./analytics-report.js";

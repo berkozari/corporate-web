@@ -1,3 +1,4 @@
+import { PageAnalytics } from "@/features/analytics/Analytics";
 import { PublicPageFrame, PublicPageTitle, PublicNotice } from "@/components/layout/public-content";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -63,6 +64,7 @@ export default async function BlogList({ params, searchParams }: Props) {
     tags.set(filters.tagId, tr ? "Seçili etiket" : "Selected tag");
   return (
     <PublicPageFrame width="wide">
+      {data && <PageAnalytics locale={lang.data} category="BLOG_LIST" />}
       <DiscoveryLanguages
         locale={lang.data}
         en={queryPath(blogPath("en"), filters)}

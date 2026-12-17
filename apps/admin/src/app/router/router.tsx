@@ -1,3 +1,6 @@
+import { MonitoringPage } from "@/pages/monitoring/MonitoringPage";
+import { AnalyticsPage } from "@/pages/analytics/AnalyticsPage";
+import { AuditLogsPage } from "@/pages/audit/AuditLogsPage";
 import { SiteConfigurationWithLegalPage } from "@/pages/site-configuration/SiteConfigurationWithLegalPage";
 import { NavigationPage } from "@/pages/navigation/NavigationPage";
 import { ContactCareerPage } from "@/pages/contact-career/ContactCareerPage";
@@ -35,6 +38,30 @@ export const router = createBrowserRouter([
     ),
     errorElement: <RouteErrorPage />,
     children: [
+      {
+        path: "monitoring",
+        element: (
+          <RequirePermission permissions={[permissions.monitoring.read]}>
+            <MonitoringPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "analytics",
+        element: (
+          <RequirePermission permissions={[permissions.analytics.read]}>
+            <AnalyticsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "audit-logs",
+        element: (
+          <RequirePermission permissions={[permissions.auditLogs.read]}>
+            <AuditLogsPage />
+          </RequirePermission>
+        ),
+      },
       {
         path: "site-configuration",
         element: (

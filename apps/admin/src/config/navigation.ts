@@ -20,6 +20,24 @@ export const adminNavigation: readonly NavigationItem[] = [
     icon: LayoutDashboard,
   },
   {
+    label: "Monitoring",
+    href: "/monitoring",
+    icon: LayoutDashboard,
+    requiredPermissions: [permissions.monitoring.read],
+  },
+  {
+    label: "Analytics",
+    href: "/analytics",
+    icon: LayoutDashboard,
+    requiredPermissions: [permissions.analytics.read],
+  },
+  {
+    label: "Audit Logs",
+    href: "/audit-logs",
+    icon: FileText,
+    requiredPermissions: [permissions.auditLogs.read],
+  },
+  {
     label: "Navigation",
     href: "/navigation",
     icon: FolderKanban,

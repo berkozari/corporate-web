@@ -1,3 +1,4 @@
+import { PageAnalytics } from "@/features/analytics/Analytics";
 import { PublicPageFrame, PublicPageTitle, PublicNotice } from "@/components/layout/public-content";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -53,6 +54,7 @@ export default async function Careers({ params, searchParams }: Props) {
   const path = `/${locale}/careers/openings`;
   return (
     <PublicPageFrame width="wide">
+      {result && <PageAnalytics locale={locale} category="CAREER_LIST" />}
       <DiscoveryLanguages
         locale={locale}
         en={queryPath("/en/careers/openings", filters)}

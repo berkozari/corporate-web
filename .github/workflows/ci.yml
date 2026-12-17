@@ -530,6 +530,19 @@ jobs:
       - name: Verify public website unit suites
         run: pnpm verify:corp-014
 
+      - name: Analytics and audit database smoke tests
+        env:
+          NODE_ENV: development
+        run: |
+          pnpm audit:smoke:models
+          pnpm analytics:smoke:models
+          pnpm analytics:smoke:report
+          pnpm analytics:smoke:retention
+          pnpm monitoring:smoke:runtime
+
+      - name: Verify CORP-015 analytics and monitoring suites
+        run: pnpm verify:corp-015
+
       - name: Build API and Public Web
         env:
           CMS_API_ORIGIN: http://127.0.0.1:4000

@@ -1,3 +1,4 @@
+import { PageAnalytics } from "@/features/analytics/Analytics";
 import { PublicPageFrame, PublicPageTitle, PublicNotice } from "@/components/layout/public-content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -25,6 +26,7 @@ export default async function Contact({ params }: { params: Promise<{ locale: st
   const config = submissionConfig("contact", locale);
   return (
     <PublicPageFrame width="reading">
+      <PageAnalytics locale={locale} category="CONTACT" />
       <DiscoveryLanguages locale={locale} en="/en/contact/form" tr="/tr/contact/form" />
       <PublicPageTitle>{tr ? "İletişim" : "Contact us"}</PublicPageTitle>
       {config ? (

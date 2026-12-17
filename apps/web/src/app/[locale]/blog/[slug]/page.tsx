@@ -1,3 +1,4 @@
+import { PageAnalytics } from "@/features/analytics/Analytics";
 import { PublicPageFrame, PublicPageTitle } from "@/components/layout/public-content";
 import type { Metadata } from "next";
 import { JsonLd } from "@/features/seo/JsonLd";
@@ -53,6 +54,7 @@ export default async function BlogDetail({ params }: Props) {
   const tr = item.locale === "tr";
   return (
     <PublicPageFrame width="reading">
+      <PageAnalytics locale={item.locale} category="BLOG_DETAIL" slug={item.slug} />
       <DiscoveryLanguages
         locale={item.locale}
         en={blogPath("en", item.alternates.en)}

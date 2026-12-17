@@ -231,7 +231,19 @@
     "verify:corp-014": "pnpm public-web:test:shell && pnpm public-web:test:content && pnpm public-web:test:seo && pnpm public-web:test:performance",
     "public-web:verify:http": "node scripts/verify-public-seo-http.mjs",
     "public-web:test:performance": "node --test scripts/inspect-public-performance.test.mjs",
-    "public-web:inspect:performance": "node scripts/inspect-public-performance.mjs"
+    "public-web:inspect:performance": "node scripts/inspect-public-performance.mjs",
+    "audit:smoke:models": "pnpm --filter @corporate-web/api exec tsx scripts/verify-audit-models.mjs",
+    "verify:corp-015:a": "pnpm build:contracts && pnpm --filter @corporate-web/api db:generate && pnpm --filter @corporate-web/contracts exec vitest run tests/unit/audit-log.test.ts && pnpm --filter @corporate-web/api exec vitest run tests/integration/audit-log.test.ts tests/unit/permissions.test.ts && pnpm --filter @corporate-web/admin exec vitest run tests/unit/navigation.test.ts tests/unit/permissions.test.ts tests/integration/audit-logs-ui.test.tsx",
+    "verify:corp-015:b": "pnpm build:contracts && pnpm --filter @corporate-web/api db:generate && pnpm --filter @corporate-web/contracts exec vitest run tests/unit/analytics.test.ts && pnpm --filter @corporate-web/api exec vitest run tests/integration/public-analytics.test.ts && pnpm --filter @corporate-web/web exec vitest run tests/unit/analytics-client.test.ts",
+    "analytics:smoke:models": "pnpm --filter @corporate-web/api exec tsx scripts/verify-analytics-models.mjs",
+    "analytics:smoke:report": "pnpm --filter @corporate-web/api exec tsx scripts/verify-analytics-report.mjs",
+    "verify:corp-015:c": "pnpm build:contracts && pnpm --filter @corporate-web/api db:generate && pnpm --filter @corporate-web/contracts exec vitest run tests/unit/analytics-report.test.ts && pnpm --filter @corporate-web/api exec vitest run tests/unit/analytics-report.test.ts tests/integration/analytics-report.test.ts && pnpm --filter @corporate-web/admin exec vitest run tests/unit/navigation.test.ts tests/unit/permissions.test.ts tests/integration/analytics-report-ui.test.tsx",
+    "verify:corp-015:d": "pnpm --filter @corporate-web/api exec vitest run tests/unit/monitoring.test.ts tests/integration/monitoring.test.ts && pnpm --filter @corporate-web/admin exec vitest run tests/integration/monitoring-ui.test.tsx tests/unit/navigation.test.ts tests/unit/permissions.test.ts",
+    "analytics:retention": "pnpm --filter @corporate-web/api exec tsx scripts/run-analytics-retention.ts",
+    "analytics:smoke:retention": "pnpm --filter @corporate-web/api exec tsx scripts/verify-analytics-retention.ts",
+    "verify:corp-015:e": "pnpm --filter @corporate-web/api exec vitest run tests/unit/analytics-retention-policy.test.ts",
+    "verify:corp-015": "pnpm verify:corp-015:a && pnpm verify:corp-015:b && pnpm verify:corp-015:c && pnpm verify:corp-015:d && pnpm verify:corp-015:e",
+    "monitoring:smoke:runtime": "pnpm --filter @corporate-web/api exec tsx scripts/verify-monitoring-runtime.ts"
   },
   "engines": {
     "node": ">=24 <25",

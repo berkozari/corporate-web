@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
+import { recordAnalytics, useAnalyticsLegal } from "@/features/analytics/Analytics";
 import {
   CAREER_CV_MAX_BYTES,
   publicContactSubmissionSchema,
@@ -75,11 +76,14 @@ export function SubmissionForm({
   locale,
   config,
   jobId,
+  analyticsSlug,
 }: {
   locale: "en" | "tr";
   config: SubmissionConfig;
   jobId?: string;
+  analyticsSlug?: string;
 }) {
+  const legal = useAnalyticsLegal();
   const t = labels[locale];
   const invalidMessage = jobId ? t.invalidApplication : t.invalid;
   const [busy, setBusy] = useState(false);
@@ -159,6 +163,15 @@ export function SubmissionForm({
           jobId ? jobApplicationAcceptedSchema : contactSubmissionResponseSchema
         ).safeParse(await response.json());
         if (!parsed.success) throw new Error("Unexpected response");
+        if (jobId && analyticsSlug)
+          recordAnalytics(legal, {
+            kind: "JOB_APPLICATION_SUBMITTED",
+            locale,
+            pageCategory: "CAREER_DETAIL",
+            slug: analyticsSlug,
+          });
+        else if (!jobId)
+          recordAnalytics(legal, { kind: "CONTACT_SUBMITTED", locale, pageCategory: "CONTACT" });
         form.reset();
         setAccepted(true);
         setMessage(t.success);

@@ -54,6 +54,11 @@ export const envSchema = z.object({
     .optional(),
 
   SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().max(60_000).default(10_000),
+  MONITORING_SYSTEM_QUEUE_PREFIX: z
+    .string()
+    .regex(/^[a-zA-Z0-9_-]+$/)
+    .max(100)
+    .default("corporate-web"),
 
   ...emailOutboxFlagsSchema.shape,
   ...databaseEnvSchema.shape,

@@ -1,4 +1,7 @@
 export const permissions = {
+  analytics: { read: "analytics:read" },
+  monitoring: { read: "monitoring:read" },
+  auditLogs: { read: "audit-logs:read" },
   navigation: { read: "navigation:read", create: "navigation:create", update: "navigation:update" },
   contactSubmissions: {
     read: "contact-submissions:read",

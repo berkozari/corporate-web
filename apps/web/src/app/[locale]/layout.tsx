@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { routing } from "../../i18n/routing";
+import { AnalyticsProvider } from "@/features/analytics/Analytics";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" });
 
@@ -63,21 +64,23 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     >
       <body className="site-shell antialiased">
         <NextIntlClientProvider>
-          <SiteHeader
-            locale={lang}
-            settings={settings}
-            header={site?.menus.HEADER ?? []}
-            utility={site?.menus.UTILITY ?? []}
-          />
-          <div id="site-content" tabIndex={-1} className="site-content">
-            {children}
-          </div>
-          <SiteFooter
-            locale={lang}
-            settings={settings}
-            entries={site?.menus.FOOTER ?? []}
-            legal={site?.legal}
-          />
+          <AnalyticsProvider legal={site?.legal ?? null}>
+            <SiteHeader
+              locale={lang}
+              settings={settings}
+              header={site?.menus.HEADER ?? []}
+              utility={site?.menus.UTILITY ?? []}
+            />
+            <div id="site-content" tabIndex={-1} className="site-content">
+              {children}
+            </div>
+            <SiteFooter
+              locale={lang}
+              settings={settings}
+              entries={site?.menus.FOOTER ?? []}
+              legal={site?.legal}
+            />
+          </AnalyticsProvider>
         </NextIntlClientProvider>
       </body>
     </html>

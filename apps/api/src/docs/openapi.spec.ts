@@ -1,3 +1,7 @@
+import { monitoringPaths } from "./monitoring.openapi.js";
+import { analyticsReportPaths } from "./analytics-report.openapi.js";
+import { analyticsPaths } from "./analytics.openapi.js";
+import { auditLogPaths } from "./audit-log.openapi.js";
 import { publicSitePaths } from "./public-site.openapi.js";
 import { siteConfigurationPaths } from "./site-configuration.openapi.js";
 import { jobApplicationPaths } from "./job-application.openapi.js";
@@ -71,8 +75,13 @@ export const openApiDocument = {
       description: "Current API origin",
     },
   ],
-
   tags: [
+    { name: "Monitoring", description: "Administrator-only operational snapshots" },
+    {
+      name: "Analytics",
+      description: "Optional telemetry and administrator-only aggregated reports",
+    },
+    { name: "Audit Logs", description: "Administrator-only administrative mutation evidence" },
     { name: "Public Site", description: "Published localized website configuration and branding" },
     { name: "Site Configuration", description: "Managed administrator-only website configuration" },
     { name: "Navigation", description: "Administrator-only menu management" },
@@ -107,6 +116,10 @@ export const openApiDocument = {
   ],
 
   paths: {
+    ...auditLogPaths,
+    ...analyticsPaths,
+    ...analyticsReportPaths,
+    ...monitoringPaths,
     ...authPaths,
     ...systemSettingPaths,
     ...mediaPaths,

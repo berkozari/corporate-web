@@ -72,6 +72,9 @@ export const PERMISSIONS = [
   "settings:create",
   "settings:update",
   "settings:delete",
+  "audit-logs:read",
+  "analytics:read",
+  "monitoring:read",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -152,6 +155,9 @@ const grants: Readonly<Record<AuthorizationRole, readonly Permission[]>> = {
     "settings:create",
     "settings:update",
     "settings:delete",
+    "audit-logs:read",
+    "analytics:read",
+    "monitoring:read",
   ],
   EDITOR: [],
   AUTHOR: [],
