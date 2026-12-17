@@ -4,6 +4,16 @@
   "private": true,
   "description": "Full-stack corporate website and headless CMS.",
   "scripts": {
+    "test:coverage:gate": "node scripts/coverage-gate.mjs",
+    "test:e2e:summary": "node scripts/browser-result-summary.mjs",
+    "verify:corp-017:e": "pnpm test:regression:scripts && pnpm test:coverage && pnpm test:coverage:gate && pnpm test:e2e:list",
+    "test:e2e:list": "playwright test --config=playwright.config.mjs --list --reporter=list",
+    "test:e2e": "pnpm --filter @corporate-web/api exec tsx scripts/run-browser-e2e.mjs",
+    "verify:corp-017:d": "node --test scripts/browser-e2e-env.test.mjs && node --check apps/api/scripts/run-browser-e2e.mjs && pnpm test:e2e:list",
+    "verify:corp-017:c": "pnpm build:contracts && pnpm --filter @corporate-web/admin exec vitest run tests/integration/block-translation-manager.test.tsx tests/integration/media-library-ui.test.tsx tests/integration/publishing-workspace.test.tsx && pnpm --filter @corporate-web/web exec vitest run tests/unit/analytics-proxy.test.ts tests/unit/draft-preview-proxy.test.ts tests/integration/public-discovery-routes.test.tsx tests/integration/draft-preview-panel.test.tsx",
+    "verify:corp-017:b": "pnpm build:contracts && pnpm --filter @corporate-web/api db:generate && pnpm --filter @corporate-web/api exec vitest run tests/unit/publication-attempt.test.ts tests/unit/publication-execution.test.ts && pnpm --filter @corporate-web/worker test",
+    "worker:smoke:reliability": "pnpm build:contracts && pnpm --filter @corporate-web/worker exec tsx tests/runtime/verify-system-worker.ts",
+    "test:runtime:corp-017:b": "pnpm worker:smoke:reliability && pnpm db:env:verify && pnpm storage:smoke && pnpm media:smoke:queue && pnpm smoke:auth-hardening && pnpm monitoring:smoke:cache && pnpm pages:smoke:revision-recovery && pnpm email:smoke:outbox",
     "contact-career:test:ui": "pnpm --filter @corporate-web/admin exec vitest run tests/integration/contact-career-ui.test.tsx tests/unit/navigation.test.ts && pnpm --filter @corporate-web/web exec vitest run tests/integration/public-submission-form.test.tsx",
     "dev": "pnpm build:contracts && pnpm -r --parallel --stream --if-present run dev",
     "dev:web": "pnpm --filter @corporate-web/web dev",
@@ -254,7 +264,12 @@
     "api:benchmark:local": "node scripts/benchmark-local-api.mjs",
     "frontend:verify:lighthouse": "node scripts/check-lighthouse-budget.mjs",
     "verify:corp-016:e": "node --test scripts/benchmark-local-api.test.mjs scripts/check-lighthouse-budget.test.mjs scripts/inspect-frontend-build.test.mjs scripts/inspect-public-performance.test.mjs",
-    "verify:corp-016": "pnpm verify:corp-016:a && pnpm verify:corp-016:b && pnpm verify:corp-016:c && pnpm verify:corp-016:d && pnpm verify:corp-016:e"
+    "verify:corp-016": "pnpm verify:corp-016:a && pnpm verify:corp-016:b && pnpm verify:corp-016:c && pnpm verify:corp-016:d && pnpm verify:corp-016:e",
+    "test:inventory": "node scripts/test-quality.mjs inventory",
+    "test:regression:scripts": "node --test scripts/*.test.mjs apps/web/tests/i18n/page-metadata.test.mjs packages/contracts/tests/publishing-workflow.test.mjs",
+    "test:coverage": "pnpm build:contracts && pnpm --filter @corporate-web/contracts test:coverage && pnpm --filter @corporate-web/api test:coverage && pnpm --filter @corporate-web/worker test:coverage && pnpm --filter @corporate-web/admin test:coverage && pnpm --filter @corporate-web/web test:coverage && pnpm test:coverage:summary",
+    "test:coverage:summary": "node scripts/test-quality.mjs coverage",
+    "verify:corp-017:a": "pnpm test:regression:scripts && pnpm build:contracts && pnpm --filter @corporate-web/api db:generate && pnpm --filter @corporate-web/api exec vitest run tests/unit/analytics-retention-service.test.ts tests/unit/analytics-retention-policy.test.ts tests/integration/public-analytics.test.ts"
   },
   "engines": {
     "node": ">=24 <25",
@@ -262,6 +277,8 @@
   },
   "packageManager": "pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32",
   "devDependencies": {
+    "axe-core": "4.14.1",
+    "@playwright/test": "1.66.0",
     "@corporate-web/eslint-config": "workspace:*",
     "@redocly/cli": "^2.86.0",
     "eslint": "catalog:backend",

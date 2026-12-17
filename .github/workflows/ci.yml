@@ -103,7 +103,7 @@ jobs:
 
     runs-on: ubuntu-24.04
 
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -114,8 +114,35 @@ jobs:
       - name: Setup workspace
         uses: ./.github/actions/setup-workspace
 
-      - name: Run workspace tests
-        run: pnpm test
+      - name: Run workspace tests with coverage
+        run: pnpm test:coverage
+
+      - name: Enforce workspace coverage floors
+        shell: bash
+        run: |
+          mkdir -p .ci-logs
+          node scripts/test-quality.mjs coverage > .ci-logs/corp-017-coverage.json
+          node scripts/coverage-gate.mjs | tee .ci-logs/corp-017-coverage-gate.json
+
+      - name: Run separate Node regression suites
+        run: |
+          pnpm --filter @corporate-web/web test:i18n
+          pnpm test:regression:scripts
+
+      - name: Upload coverage summaries
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage-summary-${{ github.sha }}
+          path: |
+            .ci-logs/corp-017-coverage*.json
+            apps/api/coverage/coverage-summary.json
+            apps/admin/coverage/coverage-summary.json
+            apps/web/coverage/coverage-summary.json
+            apps/worker/coverage/coverage-summary.json
+            packages/contracts/coverage/coverage-summary.json
+          if-no-files-found: warn
+          retention-days: 7
 
     env:
       DATABASE_URL: postgresql://test_user:test_password@127.0.0.1:5435/corporate_web_test
@@ -632,6 +659,84 @@ jobs:
             echo "[INFRA_CLEANUP] SKIPPED: Environment not initialized"
           fi
 
+  browser-e2e:
+    name: Browser E2E & Accessibility
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 35
+
+    env:
+      POSTGRES_DB: corporate_web_test
+      DATABASE_URL: postgresql://corporate_web:local_postgres_password@127.0.0.1:5435/corporate_web_test?schema=public
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Prepare disposable environment
+        shell: bash
+        run: |
+          cp .env.example .env
+          cp apps/api/.env.example apps/api/.env
+          node scripts/prepare-auth-env.mjs
+          cp apps/worker/.env.example apps/worker/.env
+          mkdir -p .ci-logs
+
+      - name: Start isolated infrastructure
+        run: pnpm infra:up
+
+      - name: Migrate and seed dedicated test database
+        run: |
+          pnpm db:migrate:deploy
+          pnpm db:seed
+          pnpm db:migrate:status
+
+      - name: Build browser applications
+        run: |
+          pnpm build:contracts
+          pnpm db:generate
+          pnpm --filter @corporate-web/admin build
+          pnpm --filter @corporate-web/web build
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check system worker runtime
+        env:
+          CORP_017_RUNTIME_CONFIRMED: "true"
+        run: pnpm worker:smoke:reliability
+
+      - name: Run guarded browser suite
+        env:
+          CORP_017_BROWSER_CONFIRMED: "true"
+        run: pnpm test:e2e
+
+      - name: Verify browser aggregate result
+        run: node scripts/browser-result-summary.mjs > .ci-logs/corp-017-browser-summary.json
+
+      - name: Upload browser summary only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-summary-${{ github.sha }}
+          path: .ci-logs/corp-017-browser-summary.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Stop disposable infrastructure
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f .env ]]; then
+            docker compose down --volumes
+          fi
+
   quality-gate:
     name: CI Quality Gate
 
@@ -649,6 +754,7 @@ jobs:
       - corporate-runtime
       - blog-runtime
       - navigation-site-runtime
+      - browser-e2e
 
     steps:
       - name: Evaluate CI results
@@ -661,6 +767,7 @@ jobs:
           CORPORATE_RESULT: ${{ needs.corporate-runtime.result }}
           BLOG_RESULT: ${{ needs.blog-runtime.result }}
           SITE_RESULT: ${{ needs.navigation-site-runtime.result }}
+          BROWSER_RESULT: ${{ needs.browser-e2e.result }}
         run: |
           echo "Static validation: $STATIC_RESULT"
           echo "Application tests: $TEST_RESULT"
@@ -669,6 +776,7 @@ jobs:
           echo "Corporate content runtime: $CORPORATE_RESULT"
           echo "Blog and search runtime: $BLOG_RESULT"
           echo "Navigation and site runtime: $SITE_RESULT"
+          echo "Browser E2E and accessibility: $BROWSER_RESULT"
 
           if [[ "$STATIC_RESULT" != "success" ||
                 "$TEST_RESULT" != "success" ||
@@ -676,7 +784,8 @@ jobs:
                 "$RUNTIME_RESULT" != "success" ||
                 "$CORPORATE_RESULT" != "success" ||
                 "$BLOG_RESULT" != "success" ||
-                "$SITE_RESULT" != "success" ]]; then
+                "$SITE_RESULT" != "success" ||
+                "$BROWSER_RESULT" != "success" ]]; then
             echo "[CI_QUALITY_GATE] FAIL"
             exit 1
           fi
