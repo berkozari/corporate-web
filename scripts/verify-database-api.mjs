@@ -8,10 +8,10 @@ let failed = 0;
 function check(condition, label) {
   if (condition) {
     passed++;
-    console.log(`[CORP_002] PASS: ${label}`);
+    console.log(`[DATABASE_API] PASS: ${label}`);
   } else {
     failed++;
-    console.error(`[CORP_002] FAIL: ${label}`);
+    console.error(`[DATABASE_API] FAIL: ${label}`);
   }
 }
 
@@ -185,10 +185,10 @@ for (const file of publicFiles) {
 
 check(git("diff", "--check").status === 0, "Git diff whitespace validation");
 
-console.log(`\n[CORP_002] ${passed}/${passed + failed} checks passed`);
+console.log(`\n[DATABASE_API] ${passed}/${passed + failed} checks passed`);
 
 if (failed > 0) {
   process.exitCode = 1;
 } else {
-  console.log("[CORP_002] PASS: Static milestone audit");
+  console.log("[DATABASE_API] PASS: Database and API architecture audit");
 }

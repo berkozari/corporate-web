@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -13,7 +13,7 @@ let passed = 0;
 function check(label, fn) {
   fn();
   passed++;
-  console.log(`[CORP_006] PASS: ${label}`);
+  console.log(`[CMS_PAGES] PASS: ${label}`);
 }
 const api = "apps/api/",
   admin = "apps/admin/",
@@ -117,18 +117,22 @@ check("OpenAPI and documentation", () => {
     "/api/v1/admin/pages/{id}/media",
   );
   for (let i = 44; i <= 52; i++)
-    assert.ok(read("docs/milestones/CORP-006.md").includes(String(i).padStart(4, "0")));
+    assert.ok(
+      readdirSync(join(root, "docs/adr")).some((name) =>
+        name.startsWith(String(i).padStart(4, "0") + "-"),
+      ),
+    );
 });
 check("Regression and CI wiring", () => {
   contains(
     ".github/workflows/ci.yml",
-    "pnpm verify:corp-006",
+    "pnpm verify:cms-pages",
     "pnpm pages:verify",
     "pnpm pages:test:smoke-env",
   );
   const scripts = JSON.parse(read("package.json")).scripts;
   assert.equal(scripts["pages:verify"], "node scripts/pages-regression.mjs");
-  assert.equal(scripts["verify:corp-006"], "node scripts/verify-corp-006.mjs");
+  assert.equal(scripts["verify:cms-pages"], "node scripts/verify-cms-pages.mjs");
   has("scripts/page-smoke-env.test.mjs");
 });
-console.log(`[CORP_006] PASS: ${passed}/8 static groups (not a runtime or security proof)`);
+console.log(`[CMS_PAGES] PASS: ${passed}/8 static groups (not a runtime or security proof)`);

@@ -1,4 +1,4 @@
-/* CORP-014.B: content presentation, using the global semantic tokens. */
+/* Content presentation using the global semantic tokens. */
 @layer components {
   .site-page {
     display: grid;

@@ -4,7 +4,7 @@ export const browserPorts = Object.freeze({ api: 4000, admin: 4197, web: 3197 })
 const loopback = (url) => ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
 
 export function createBrowserEnv(source) {
-  if (source.CORP_017_BROWSER_CONFIRMED !== "true")
+  if (source.BROWSER_E2E_CONFIRMED !== "true")
     throw new Error("Explicit browser test confirmation required");
   if (source.NODE_ENV && !["development", "test"].includes(source.NODE_ENV))
     throw new Error("Non-production environment required");

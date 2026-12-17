@@ -9,7 +9,7 @@ let passed = 0;
 function check(label, fn) {
   fn();
   passed++;
-  console.log(`[CORP_003_AUDIT] PASS: ${label}`);
+  console.log(`[AUTHENTICATION_AUDIT] PASS: ${label}`);
 }
 try {
   for (const file of [
@@ -72,8 +72,8 @@ try {
       assert.ok(ci.includes(`pnpm ${command}`));
     });
   check("Audit registered in root and CI", () => {
-    assert.ok(pkg.scripts["verify:corp-003"]?.includes("verify-corp-003.mjs"));
-    assert.ok(ci.includes("pnpm verify:corp-003"));
+    assert.ok(pkg.scripts["verify:authentication"]?.includes("verify-authentication.mjs"));
+    assert.ok(ci.includes("pnpm verify:authentication"));
   });
   const spec = JSON.parse(read("apps/api/docs/openapi/openapi.json"));
   for (const [path, methods] of Object.entries({
@@ -104,13 +104,13 @@ try {
       .filter((file) => /(?:^|\/)\.env(?:\.|$)/.test(file) && !/\.example$/.test(file));
     assert.equal(tracked.length, 0);
   });
-  check("Milestone documentation exists", () =>
-    assert.ok(existsSync(join(root, "docs/milestones/CORP-003.md"))),
+  check("Authentication documentation exists", () =>
+    assert.ok(existsSync(join(root, "docs/security/authentication.md"))),
   );
-  console.log(`[CORP_003_AUDIT] ${passed}/${passed} checks passed`);
+  console.log(`[AUTHENTICATION_AUDIT] ${passed}/${passed} checks passed`);
 } catch (error) {
   console.error(
-    `[CORP_003_AUDIT] FAIL after ${passed} checks: ${error instanceof Error ? error.message : "Unknown error"}`,
+    `[AUTHENTICATION_AUDIT] FAIL after ${passed} checks: ${error instanceof Error ? error.message : "Unknown error"}`,
   );
   process.exitCode = 1;
 }

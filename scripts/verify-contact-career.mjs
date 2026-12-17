@@ -58,7 +58,7 @@ let completed = 0;
 function check(label, verify) {
   verify();
   completed += 1;
-  console.log(`[CORP-012] PASS: ${label}`);
+  console.log(`[CONTACT_CAREER] PASS: ${label}`);
 }
 
 try {
@@ -122,9 +122,9 @@ try {
     assert.ok(source.includes('"career:smoke:retention"'));
   });
 
-  console.log(`[CORP-012] PASS: ${completed}/8 checks`);
+  console.log(`[CONTACT_CAREER] PASS: ${completed}/8 checks`);
 } catch (error) {
-  console.error("[CORP-012] FAIL:", error instanceof Error ? error.message : "Unknown error");
+  console.error("[CONTACT_CAREER] FAIL:", error instanceof Error ? error.message : "Unknown error");
 
   process.exitCode = 1;
 }

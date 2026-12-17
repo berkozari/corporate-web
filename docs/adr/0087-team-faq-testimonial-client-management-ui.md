@@ -2,7 +2,7 @@
 
 ## Context
 
-CORP-010.6 introduced a session-scoped corporate content library, editor and relation picker. Four remaining admin-only modules already have REST and shared Zod contracts (CORP-010.4–010.5).
+Corporate content editor introduced a session-scoped corporate content library, editor and relation picker. Four remaining admin-only modules already have REST and shared Zod contracts (team management and FAQ, testimonial and client management).
 
 ## Decision
 
@@ -10,4 +10,4 @@ Extend the existing module configuration, not the API or database. Team member n
 
 ## Verification
 
-Run corporate:test:references-ui and corporate:test:portfolio-ui, full Admin typecheck/lint/test/build, verify:corp-004, existing corporate API smoke tests and final publishing/localization regression. Manually exercise all four routes, role denial, localized CRUD, photo/logo selection/replacement/removal, client filter/detach, linked client deletion conflict, dirty navigation, and cleanup. Use disposable records only.
+Run corporate:test:references-ui and corporate:test:portfolio-ui, full Admin typecheck/lint/test/build, verify:admin, existing corporate API smoke tests and final publishing/localization regression. Manually exercise all four routes, role denial, localized CRUD, photo/logo selection/replacement/removal, client filter/detach, linked client deletion conflict, dirty navigation, and cleanup. Use disposable records only.

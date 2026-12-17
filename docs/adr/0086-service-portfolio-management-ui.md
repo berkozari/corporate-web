@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted for CORP-010.6, subject to local acceptance.
+Accepted, subject to local acceptance.
 
 ## Context
 
-CORP-010.2–010.5 added admin-only corporate content APIs. Services, projects and case studies share editorial fields, localized content and cover media. The existing Admin app uses session-scoped TanStack Query keys, authenticated requests, route guards, and a READY/IMAGE MediaPicker.
+Service management and FAQ, testimonial and client management added admin-only corporate content APIs. Services, projects and case studies share editorial fields, localized content and cover media. The existing Admin app uses session-scoped TanStack Query keys, authenticated requests, route guards, and a READY/IMAGE MediaPicker.
 
 ## Decision
 
@@ -19,4 +19,4 @@ CORP-010.2–010.5 added admin-only corporate content APIs. Services, projects a
 
 ## Verification
 
-Run `pnpm corporate:test:portfolio-ui`, the complete Admin test suite, Admin typecheck/lint/build, existing API smoke tests and the publishing/localization regressions. Manually verify all three lists and editors, translation CRUD, media replacement/removal, relation choice and detach, duplicate case-study conflict, referenced-project deletion conflict, navigation guards, and role/session changes. Client creation UI belongs to CORP-010.7; until then use a disposable Client fixture through the existing admin API or an existing test client. Use only disposable records for deletion tests. Browser acceptance remains manual, not an automated browser E2E claim.
+Run `pnpm corporate:test:portfolio-ui`, the complete Admin test suite, Admin typecheck/lint/build, existing API smoke tests and the publishing/localization regressions. Manually verify all three lists and editors, translation CRUD, media replacement/removal, relation choice and detach, duplicate case-study conflict, referenced-project deletion conflict, navigation guards, and role/session changes. Client creation UI belongs to reference content editor; until then use a disposable Client fixture through the existing admin API or an existing test client. Use only disposable records for deletion tests. Browser acceptance remains manual, not an automated browser E2E claim.

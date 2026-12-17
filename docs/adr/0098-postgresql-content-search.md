@@ -1,6 +1,6 @@
 # ADR 0098 — PostgreSQL content search foundation
 
-Status: Accepted (CORP-011.7; local database verification pending)
+Status: Accepted; local database verification pending)
 
 ## Context and decision
 
@@ -16,7 +16,7 @@ Discovery should follow the existing publication boundary, not the mutable blog 
 
 ## Indexing scope and limitations
 
-Six GIN expression indexes cover pages, blocks and blog revisions for EN/TR. Weighted vectors are available for later ranking, but this task does not implement ranking, public routes, snippets, counts, type filters or pagination. The internal function returns at most 50 candidates through the repository (SQL hard ceiling 100), ordered deterministically by kind and ID. Invalid candidates are discarded after lookup; a full window may contain fewer than 50 valid matches. Page matching is per page title/body or per individual block; a multiword query split across different fragments need not match. Relevance, full result windows and performance plans will be revisited in CORP-011.8 and .10. No substring, accent-insensitive or typo-tolerant search is promised. Fixed dictionaries and expression implementations are versioned with migrations; changes to dictionary or vector function semantics require rebuilding dependent indexes.
+Six GIN expression indexes cover pages, blocks and blog revisions for EN/TR. Weighted vectors are available for later ranking, but this task does not implement ranking, public routes, snippets, counts, type filters or pagination. The internal function returns at most 50 candidates through the repository (SQL hard ceiling 100), ordered deterministically by kind and ID. Invalid candidates are discarded after lookup; a full window may contain fewer than 50 valid matches. Page matching is per page title/body or per individual block; a multiword query split across different fragments need not match. Relevance, full result windows and performance plans will be revisited in ranked search API and .10. No substring, accent-insensitive or typo-tolerant search is promised. Fixed dictionaries and expression implementations are versioned with migrations; changes to dictionary or vector function semantics require rebuilding dependent indexes.
 
 Index creation in this development migration uses ordinary transactional CREATE INDEX (not CONCURRENTLY), which may block writers. Schedule production deployment appropriately and benchmark index costs in .10. Do not edit an applied migration.
 

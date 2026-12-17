@@ -1,6 +1,6 @@
 # ADR 0055 — Page block repository and service
 
-Status: Accepted for CORP-007.3.
+Status: Accepted.
 
 Use the shared registry to validate input and persisted content at the service boundary. The repository interface separates domain orchestration from Prisma. Reads are scoped to the parent page; list reads use a repeatable-read snapshot. These internal admin reads include disabled blocks and drafts.
 

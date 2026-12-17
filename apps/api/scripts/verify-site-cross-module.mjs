@@ -14,7 +14,7 @@ const keys = ["site.configuration", "site.legalConsent"];
 let checks = 0;
 function pass(label) {
   checks += 1;
-  console.log(`[CORP_013_CROSS] PASS: ${label}`);
+  console.log(`[SITE_CONFIGURATION_CROSS] PASS: ${label}`);
 }
 try {
   assert.equal(process.env.CI, "true");
@@ -47,18 +47,12 @@ try {
       for (const [id, slug, title, trSlug, trTitle] of [
         [
           privacy,
-          "corp-013-fixture-privacy",
+          "site-fixture-privacy",
           "Fixture privacy",
-          "corp-013-fixture-gizlilik",
+          "site-fixture-gizlilik",
           "Deneme gizlilik",
         ],
-        [
-          cookie,
-          "corp-013-fixture-cookie",
-          "Fixture cookie",
-          "corp-013-fixture-cerez",
-          "Deneme çerez",
-        ],
+        [cookie, "site-fixture-cookie", "Fixture cookie", "site-fixture-cerez", "Deneme çerez"],
       ]) {
         await tx.page.create({
           data: { id, slug, title, body: "Synthetic CI content", status: "DRAFT" },
@@ -77,7 +71,7 @@ try {
         expectedVersion: 0,
         configuration: {
           general: {
-            siteName: { en: "CORP-013 fixture EN", tr: "CORP-013 fixture TR" },
+            siteName: { en: "Site fixture EN", tr: "Site fixture TR" },
             description: { en: "Synthetic site", tr: "Sentetik site" },
           },
           branding: {
@@ -174,15 +168,15 @@ try {
       );
       assert.equal(
         en.menus.HEADER.find((item) => item.id === child).href,
-        "/en/corp-013-fixture-privacy",
+        "/en/site-fixture-privacy",
       );
       assert.equal(
         tr.menus.HEADER.find((item) => item.id === child).href,
-        "/tr/corp-013-fixture-gizlilik",
+        "/tr/site-fixture-gizlilik",
       );
       pass("published nested navigation and strict locale projection");
-      assert.equal(en.settings.siteName, "CORP-013 fixture EN");
-      assert.equal(tr.settings.siteName, "CORP-013 fixture TR");
+      assert.equal(en.settings.siteName, "Site fixture EN");
+      assert.equal(tr.settings.siteName, "Site fixture TR");
       assert.deepEqual(en.settings.branding, {
         theme: "dark",
         primaryColor: "#2563EB",
@@ -254,7 +248,7 @@ try {
     { isolationLevel: "ReadCommitted", timeout: 30000 },
   );
   console.log(
-    `[CORP_013_CROSS] PASS: ${checks}/8 checks; disposable CI fixtures ready for HTTP E2E`,
+    `[SITE_CONFIGURATION_CROSS] PASS: ${checks}/8 checks; disposable CI fixtures ready for HTTP E2E`,
   );
 } finally {
   await disconnectDatabase();

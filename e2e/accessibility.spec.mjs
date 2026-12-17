@@ -19,7 +19,7 @@ const rules = [
 ];
 
 test("public EN/TR and login accessibility smoke", async ({ page, context }) => {
-  if (!/^[a-f0-9-]{36}$/.test(process.env.CORP017_BROWSER_RUN ?? ""))
+  if (!/^[a-f0-9-]{36}$/.test(process.env.BROWSER_E2E_RUN ?? ""))
     throw new Error("Use the guarded pnpm test:e2e runner");
   await context.route("**/*", (route) =>
     [admin, web].includes(new URL(route.request().url()).origin) ? route.continue() : route.abort(),

@@ -11,7 +11,7 @@ const ci = read(".github/workflows/ci.yml");
 let passed = 0;
 function verify(label, fn) {
   fn();
-  console.log(`[CORP_011] PASS ${++passed}: ${label}`);
+  console.log(`[BLOG_SEARCH] PASS ${++passed}: ${label}`);
 }
 verify("Regression commands and ordering", () => {
   assert.equal(new Set(stages).size, 26);
@@ -19,7 +19,7 @@ verify("Regression commands and ordering", () => {
   assert.equal(stages.at(-1), "blog:e2e");
   assert.ok(stages.indexOf("db:migrate:diff") < stages.indexOf("search:benchmark"));
   assert.ok(stages.indexOf("storage:init") < stages.indexOf("blog:e2e"));
-  for (const command of [...stages, "blog:verify", "blog:test:regression", "verify:corp-011"]) {
+  for (const command of [...stages, "blog:verify", "blog:test:regression", "verify:blog-search"]) {
     assert.equal(typeof root.scripts[command], "string", command);
   }
 });
@@ -109,7 +109,7 @@ verify("HTTP registry and production E2E", () => {
   assert.ok(root.scripts["blog:e2e"].includes("web build"));
 });
 verify("CI gate and documentation", () => {
-  for (const command of ["verify:corp-011", "blog:test:regression", "blog:verify"]) {
+  for (const command of ["verify:blog-search", "blog:test:regression", "blog:verify"]) {
     assert.match(ci, new RegExp(`^\\s*run:\\s*pnpm ${command}\\s*$`, "m"));
   }
   assert.match(ci, /^ {2}blog-runtime:/m);
@@ -120,7 +120,7 @@ verify("CI gate and documentation", () => {
       gate.includes('"$BLOG_RESULT" != "success"'),
   );
   has("docs/adr/0101-blog-search-verification.md");
-  has("docs/milestones/CORP-011.md");
-  assert.ok(read("README.md").includes("docs/milestones/CORP-011.md"));
+  has("docs/system-architecture.md");
+  assert.ok(read("README.md").includes("docs/system-architecture.md"));
 });
-console.log(`[CORP_011] ${passed}/7 static checks passed (inventory only)`);
+console.log(`[BLOG_SEARCH] ${passed}/7 static checks passed (inventory only)`);

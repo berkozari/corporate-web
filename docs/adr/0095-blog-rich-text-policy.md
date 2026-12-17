@@ -1,6 +1,6 @@
 # ADR 0095 — Blog rich text policy
 
-Status: Accepted for CORP-011.4
+Status: Accepted
 
 ## Decision
 
@@ -10,7 +10,7 @@ Allowed blocks: paragraph, heading (2 or 3), blockquote, bulletList, orderedList
 
 Maximum UTF-8 JSON size 200,000 bytes, node depth 12 (top-level block depth 1), 2,000 nodes, 500 children per container. Existing HTTP request depth and size guards remain. The database constraint remains envelope-level; database writers outside the API must not bypass application validation.
 
-Public `BlogRichText` validates the document before rendering. It uses fixed React elements and text children, not HTML injection, arbitrary element names, or attributes from the document. Invalid persisted content returns no output. This component does not establish any public blog route or publication authorization. Publication must separately validate all localized content and media in CORP-011.6. Public routes are CORP-011.9.
+Public `BlogRichText` validates the document before rendering. It uses fixed React elements and text children, not HTML injection, arbitrary element names, or attributes from the document. Invalid persisted content returns no output. This component does not establish any public blog route or publication authorization. Publication must separately validate all localized content and media in blog publication. Public routes are public blog and discovery.
 
 ## Compatibility
 

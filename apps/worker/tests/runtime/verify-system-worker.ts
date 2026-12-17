@@ -11,7 +11,7 @@ import {
 
 async function main() {
   assert.equal(
-    process.env.CORP_017_RUNTIME_CONFIRMED,
+    process.env.WORKER_RUNTIME_CONFIRMED,
     "true",
     "Use an isolated local Redis instance",
   );
@@ -20,7 +20,7 @@ async function main() {
   assert.ok(["localhost", "127.0.0.1", "::1"].includes(host), "Local Redis required");
   assert.equal(process.env.REDIS_PORT ?? "6382", "6382");
   process.env.NODE_ENV = "test";
-  process.env.QUEUE_PREFIX = `corp017-${randomUUID()}`;
+  process.env.QUEUE_PREFIX = `system-worker-smoke-${randomUUID()}`;
   const { env } = await import("../../src/config/env.js");
   const { createProducerConnection, createQueueEventsConnection } =
     await import("../../src/config/redis.js");
@@ -63,12 +63,12 @@ async function main() {
     const valid = await queue.add(SYSTEM_HEALTH_JOB_NAME, payload, options);
     const result = systemHealthResultSchema.parse(await valid.waitUntilFinished(events, 10000));
     assert.equal(result.correlationId, correlationId);
-    console.log("[CORP017_SYSTEM_WORKER] PASS: validated job completion");
+    console.log("[SYSTEM_WORKER_RUNTIME] PASS: validated job completion");
     const duplicate = await queue.add(SYSTEM_HEALTH_JOB_NAME, payload, options);
     assert.equal(duplicate.id, valid.id);
     assert.equal(await duplicate.getState(), "completed");
     assert.equal(await queue.getCompletedCount(), 1);
-    console.log("[CORP017_SYSTEM_WORKER] PASS: retained job ID deduplication");
+    console.log("[SYSTEM_WORKER_RUNTIME] PASS: retained job ID deduplication");
     for (const [name, data] of [
       [SYSTEM_HEALTH_JOB_NAME, {}],
       ["unsupported-fixture", payload],
@@ -81,7 +81,7 @@ async function main() {
       assert.equal(await stored.getState(), "failed");
       assert.equal(stored.attemptsMade, 1);
     }
-    console.log("[CORP017_SYSTEM_WORKER] PASS: permanent errors do not retry");
+    console.log("[SYSTEM_WORKER_RUNTIME] PASS: permanent errors do not retry");
     const nextId = randomUUID();
     const next = await queue.add(
       SYSTEM_HEALTH_JOB_NAME,
@@ -93,7 +93,7 @@ async function main() {
       nextId,
     );
     assert.equal(runError, undefined);
-    console.log("[CORP017_SYSTEM_WORKER] PASS: worker continues after failed jobs");
+    console.log("[SYSTEM_WORKER_RUNTIME] PASS: worker continues after failed jobs");
   } finally {
     try {
       await runtime.close();
@@ -110,16 +110,16 @@ async function main() {
   if (cleanupFailed) {
     throw new Error("Fixture cleanup failed");
   }
-  console.log("[CORP017_SYSTEM_WORKER] PASS: 4/4 runtime checks; isolated queue cleaned");
+  console.log("[SYSTEM_WORKER_RUNTIME] PASS: 4/4 runtime checks; isolated queue cleaned");
 }
 
 const timeout = setTimeout(() => {
-  console.error("[CORP017_SYSTEM_WORKER] FAIL: timeout; inspect isolated fixture prefix");
+  console.error("[SYSTEM_WORKER_RUNTIME] FAIL: timeout; inspect isolated fixture prefix");
   process.exit(1);
 }, 60000);
 void main()
   .catch((error: unknown) => {
-    console.error("[CORP017_SYSTEM_WORKER] FAIL", {
+    console.error("[SYSTEM_WORKER_RUNTIME] FAIL", {
       errorName: error instanceof Error ? error.name : "UnknownError",
     });
     process.exitCode = 1;

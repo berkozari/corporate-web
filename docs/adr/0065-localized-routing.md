@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for CORP-008.4.
+Accepted.
 
 ## Decision
 

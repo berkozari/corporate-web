@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 let passed = 0;
 
@@ -20,7 +20,7 @@ function contains(path, ...tokens) {
 function check(label, action) {
   action();
   passed++;
-  console.log(`[CORP_008] PASS: ${label}`);
+  console.log(`[LOCALIZATION] PASS: ${label}`);
 }
 
 const contracts = "packages/contracts/src/";
@@ -149,22 +149,22 @@ check("Documentation and regression commands", () => {
     "localization:test:metadata",
     "localization:e2e",
     "localization:verify",
-    "verify:corp-008",
+    "verify:localization",
   ]) {
     assert.ok(scripts[name], `Missing script: ${name}`);
   }
 
   has("scripts/localization-regression.mjs");
 
-  const milestone = "docs/milestones/CORP-008.md";
+  const decisions = readdirSync("docs/adr");
 
   for (let adr = 62; adr <= 70; adr++) {
-    contains(milestone, String(adr).padStart(4, "0"));
+    assert.ok(decisions.some((name) => name.startsWith(String(adr).padStart(4, "0") + "-")));
   }
 });
 
 check("CI integration", () => {
-  contains(".github/workflows/ci.yml", "pnpm verify:corp-008", "pnpm localization:verify");
+  contains(".github/workflows/ci.yml", "pnpm verify:localization", "pnpm localization:verify");
 });
 
-console.log(`[CORP_008] PASS: ${passed}/10 static groups (not a runtime or security proof)`);
+console.log(`[LOCALIZATION] PASS: ${passed}/10 static groups (not a runtime or security proof)`);

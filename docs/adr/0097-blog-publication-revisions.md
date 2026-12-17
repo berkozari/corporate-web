@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for CORP-011.6; local runtime acceptance required.
+Accepted; local runtime acceptance required.
 
 ## Decision
 
@@ -12,7 +12,7 @@ The SHA-256 token hashes a canonical serialization of the normalized, public-fac
 
 Lifecycle: implicit DRAFT -> IN_REVIEW -> APPROVED -> PUBLISHED; IN_REVIEW/APPROVED -> WITHDRAWN (then new submission). A PUBLISHED revision remains historical after replacement/unpublish. Actor IDs are audit values (not foreign keys), state/version and publication/retirement timestamps record transitions; ADMIN-only permissions match existing policy and allow self-approval. No scheduling, preview tokens, restoration or automatic expiry/purge in this task.
 
-BlogPublishedLocale is a live projection containing two rows per published post, both pointing to the same revision. Locale/slug is globally unique within the blog namespace. Both rows are replaced or removed together in the service transaction. A collision rolls back the entire operation. Consumers must only read the projection joined to the matching PUBLISHED, non-retired revision, validate the snapshot, and use the requested locale. Editorial data is never a public read source. Public blog/search routes and media byte delivery for blog posts remain later tasks (CORP-011.7–.9).
+BlogPublishedLocale is a live projection containing two rows per published post, both pointing to the same revision. Locale/slug is globally unique within the blog namespace. Both rows are replaced or removed together in the service transaction. A collision rolls back the entire operation. Consumers must only read the projection joined to the matching PUBLISHED, non-retired revision, validate the snapshot, and use the requested locale. Editorial data is never a public read source. Public blog/search routes and media byte delivery for blog posts remain later tasks (PostgreSQL search–.9).
 
 Every captured image is pinned with an independent revision media owner key inside the submission transaction. Pins survive editorial detach, withdrawal, republish and unpublish; this intentionally retains history at the cost of storage. Posts with any revision cannot be hard-deleted through the management API. Dedicated retention/restore tooling is out of scope; do not manually delete revision rows/pins in production. Database constraints cover ownership, locale, slug, working-slot and basic state/metadata integrity. Application transactions enforce cross-row bilingual completeness and permitted transitions; direct SQL writes bypass those application rules and are not a supported workflow.
 

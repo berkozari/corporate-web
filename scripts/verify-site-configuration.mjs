@@ -44,13 +44,13 @@ for (const key of [
   "site-public:test:web",
   "site:verify:http",
   "site:fixture:ci",
-  "verify:corp-013",
+  "verify:site-configuration",
 ])
   assert.equal(typeof scripts[key], "string", `Missing script: ${key}`);
 const workflow = fs.readFileSync(".github/workflows/ci.yml", "utf8");
 for (const marker of [
   "navigation-site-runtime:",
-  "pnpm verify:corp-013",
+  "pnpm verify:site-configuration",
   "pnpm db:smoke:navigation-models",
   "pnpm navigation:smoke:repository",
   "pnpm site-config:smoke:repository",
@@ -61,4 +61,6 @@ for (const marker of [
   '"$SITE_RESULT" != "success"',
 ])
   assert.ok(workflow.includes(marker), `Missing CI marker: ${marker}`);
-console.log(`[CORP_013_INVENTORY] PASS: ${required.length} required files, scripts and CI wiring`);
+console.log(
+  `[SITE_CONFIGURATION_INVENTORY] PASS: ${required.length} required files, scripts and CI wiring`,
+);

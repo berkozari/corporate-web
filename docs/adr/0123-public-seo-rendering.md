@@ -12,4 +12,4 @@ Robots discovery requires explicit SITE_INDEXING_ENABLED=true. This is crawler g
 
 ## Verification
 
-Run pnpm public-web:test:seo, regenerate OpenAPI, run workspace verify and real API/Web acceptance. Check canonical, hreflang, safe JSON-LD, sitemap XML, robots and publication/unpublication, language isolation, missing page and upstream failure. Run CORP-013 HTTP regression. Test only on local synthetic content. Production SEO audit and CI closure remain CORP-014.10.
+Run pnpm public-web:test:seo, regenerate OpenAPI, run workspace verify and real API/Web acceptance. Check canonical, hreflang, safe JSON-LD, sitemap XML, robots and publication/unpublication, language isolation, missing page and upstream failure. Run navigation and site configuration HTTP regression. Test only on local synthetic content. Production SEO audit and CI closure remain public website performance.

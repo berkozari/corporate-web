@@ -1,3 +1,1 @@
-printf '24\n' > .nvmrc
-
-printf '24\n' > .node-version
+24

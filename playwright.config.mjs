@@ -10,8 +10,8 @@ export default defineConfig({
   timeout: 180_000,
   globalTimeout: 420_000,
   expect: { timeout: 15_000 },
-  reporter: [["list"], ["json", { outputFile: "test-results/corp-017-browser.json" }]],
-  outputDir: "test-results/corp-017-browser-artifacts",
+  reporter: [["list"], ["json", { outputFile: "test-results/browser-e2e.json" }]],
+  outputDir: "test-results/browser-e2e-artifacts",
   use: {
     ...devices["Desktop Chrome"],
     browserName: "chromium",

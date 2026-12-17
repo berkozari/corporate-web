@@ -9,7 +9,7 @@ let passed = 0;
 function check(label, fn) {
   fn();
   passed++;
-  console.log(`[CORP_005] PASS: ${label}`);
+  console.log(`[MEDIA] PASS: ${label}`);
 }
 const scripts = JSON.parse(read("package.json")).scripts;
 check("Unified development workers and independent commands", () => {
@@ -92,11 +92,11 @@ check("Seven documented media operations", () => {
 });
 check("CI includes static and runtime verification", () => {
   const ci = read(".github/workflows/ci.yml");
-  for (const name of ["pnpm verify:corp-005", "pnpm media:verify"])
+  for (const name of ["pnpm verify:media", "pnpm media:verify"])
     assert.equal(
       ci.split("\n").filter((line) => [name, `run: ${name}`].includes(line.trim())).length,
       1,
       name,
     );
 });
-console.log(`[CORP_005] PASS: ${passed}/${passed} static check groups (not a security proof)`);
+console.log(`[MEDIA] PASS: ${passed}/${passed} static check groups (not a security proof)`);

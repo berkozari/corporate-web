@@ -17,7 +17,7 @@ assert.ok(
     ["/corporate_web", "/corporate_web_test"].includes(url.pathname),
   "Local development database only",
 );
-const schema = `corp011_perf_${randomUUID().replaceAll("-", "")}`;
+const schema = `search_performance_${randomUUID().replaceAll("-", "")}`;
 const client = new Client({ connectionString: env.DATABASE_URL, connectionTimeoutMillis: 5000 });
 const sql = (text, params = []) => client.query(text, params);
 const size = 1500;

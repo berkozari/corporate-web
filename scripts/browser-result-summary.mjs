@@ -29,7 +29,7 @@ export function summarizeBrowser(report) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const report = JSON.parse(
-      readFileSync(new URL("../test-results/corp-017-browser.json", import.meta.url), "utf8"),
+      readFileSync(new URL("../test-results/browser-e2e.json", import.meta.url), "utf8"),
     );
     const result = summarizeBrowser(report);
     console.log(JSON.stringify(result, null, 2));

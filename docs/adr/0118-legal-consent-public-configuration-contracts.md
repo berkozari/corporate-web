@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for implementation in CORP-013.8–013.9. Runtime integration pending.
+Accepted for implementation. Runtime integration pending.
 
 ## Decision
 

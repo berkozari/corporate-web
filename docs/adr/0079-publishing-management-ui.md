@@ -1,6 +1,6 @@
 # ADR 0079: Publishing workspace and cache policy
 
-Accepted for CORP-009.9.
+Accepted.
 
 - Keep the current public read projection and uncached public fetches; no Redis content cache, Next.js tag cache or revalidation webhook is introduced. Verify existing public API and web cache policy and test publish/unpublish via the existing regression suite and browser. This avoids a second consistency protocol for a cache that does not exist.
 - Open an explicit publishing workspace from a saved, clean page editor. Keep legacy editor compatibility for existing pages. For managed pages, use the revision workspace exclusively; the existing backend guards remain authoritative. Legacy writes can cause source drift; the workspace does not bypass that conflict.

@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-CORP-013 needs localized menus, nested menu items and managed public site configuration. The existing SystemSetting, Page, PageTranslation, MediaAsset and MediaReference models already provide foundational capabilities.
+Navigation and site configuration needs localized menus, nested menu items and managed public site configuration. The existing SystemSetting, Page, PageTranslation, MediaAsset and MediaReference models already provide foundational capabilities.
 
 ## Decision
 

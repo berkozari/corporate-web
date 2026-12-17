@@ -1,4 +1,4 @@
-# CORP-016.4 — Infrastructure security and abuse protection
+# Infrastructure security and abuse protection
 
 ## Source findings and changes
 
@@ -11,7 +11,7 @@
 
 Keep TRUSTED_PROXY_IPS empty during normal local development. Only configure it after confirming the API is reachable solely through an isolated reverse proxy, and that the proxy overwrites X-Forwarded-For with the actual socket client address (or a separately verified edge address), and overwrites X-Forwarded-Proto and X-Forwarded-Host. Never trust a public ingress, shared local process or a client-supplied header. The application trusts only the nearest forwarded hop; multi-hop or container addressing needs explicit deployment verification. The Next.js server-side public API proxy still intentionally does not relay visitor IPs; its requests share source-IP limits. Do not enable trust merely to avoid rate-limit errors.
 
-Admin is a Vite SPA; production headers, TLS/HSTS and body/time limits for its serving host must be configured and tested at the actual ingress in CORP-018. Do not use the Vite dev server as production ingress. API Helmet and per-route body limits remain in place; no global rate-limit policy or changes to existing quota thresholds are introduced. Production CORS_ORIGINS must be explicit HTTPS origins. Public web baseline does not set HSTS globally; terminate HTTPS and configure HSTS at the production edge after verification.
+Admin is a Vite SPA; production headers, TLS/HSTS and body/time limits for its serving host must be configured and tested at the actual ingress in production infrastructure. Do not use the Vite dev server as production ingress. API Helmet and per-route body limits remain in place; no global rate-limit policy or changes to existing quota thresholds are introduced. Production CORS_ORIGINS must be explicit HTTPS origins. Public web baseline does not set HSTS globally; terminate HTTPS and configure HSTS at the production edge after verification.
 
 ## Rate limiting
 
@@ -19,4 +19,4 @@ Existing Redis fixed-window Lua counters atomically update account, IP and route
 
 ## Validation
 
-Run `pnpm verify:corp-016:b`, `pnpm smoke:auth-hardening`, full workspace verification and browser checks on local services. Inspect actual public production response headers, login/refresh, admin access, public media, locale routing, forms and preview; verify CSP does not interfere with rendering. Reverse proxy integration, TLS, full script CSP and production topology remain unverified until deployment.
+Run `pnpm verify:infrastructure-security`, `pnpm smoke:auth-hardening`, full workspace verification and browser checks on local services. Inspect actual public production response headers, login/refresh, admin access, public media, locale routing, forms and preview; verify CSP does not interfere with rendering. Reverse proxy integration, TLS, full script CSP and production topology remain unverified until deployment.

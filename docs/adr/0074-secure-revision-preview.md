@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for CORP-009.4.
+Accepted.
 
 ## Decision
 

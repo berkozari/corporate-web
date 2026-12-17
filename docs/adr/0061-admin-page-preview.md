@@ -1,7 +1,6 @@
 # ADR 0061 — Admin page preview
 
 - Status: Accepted
-- Scope: CORP-007.9
 
 ## Decision
 

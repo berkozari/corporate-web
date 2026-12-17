@@ -11,7 +11,7 @@ Accepted
 - Create explicitly defaults to DRAFT and records both actor IDs. Update and delete use a DRAFT predicate in the write itself; published records cannot be changed through these operations. A zero-row write is classified by a follow-up lookup (classification can race, but the write remains guarded).
 - The unique database index is authoritative; P2002 on page creation/update is mapped to PAGE_SLUG_CONFLICT. Other unexpected failures propagate to the existing safe error boundary. No blind automatic write retries.
 - List supports literal case-insensitive title/slug search, optional status and bounded pagination. Count and rows share a RepeatableRead snapshot; ID is the deterministic tie-breaker. List omits body. Separate page requests can still see concurrent edits.
-- This task allows hard deletion only of drafts, before page/media references exist. CORP-006.7 must integrate reference detachment into the same transaction before page deletion is exposed with references. Concurrent edits remain last-write-wins; optimistic version checks and revisions are deferred.
+- This task allows hard deletion only of drafts, before page/media references exist. page media reference integration must integrate reference detachment into the same transaction before page deletion is exposed with references. Concurrent edits remain last-write-wins; optimistic version checks and revisions are deferred.
 - getBySlug is an internal lookup that may return drafts. Never expose it directly to a public route. Publishing, route reservations, SEO, permissions and HTTP contracts are deferred to subsequent tasks. Plain text must be escaped when rendered.
 
 ## Verification

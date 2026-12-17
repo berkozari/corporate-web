@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for CORP-009.1; runtime cutover deferred.
+Accepted; runtime cutover deferred.
 
 ## Decision
 

@@ -1,6 +1,6 @@
 # ADR 0103 — Public contact submission
 
-Status: Accepted for CORP-012.2.
+Status: Accepted.
 
 ## Decision
 

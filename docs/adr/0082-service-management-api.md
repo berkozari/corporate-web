@@ -1,10 +1,10 @@
 # ADR 0082 — Service management API
 
-Status: Accepted for implementation (CORP-010.2)
+Status: Accepted for implementation
 
 ## Context
 
-CORP-010.1 introduced Service and ServiceTranslation. English is authoritative in Service; Turkish is a separate row. These are editorial records, not published snapshots.
+Corporate content foundation introduced Service and ServiceTranslation. English is authoritative in Service; Turkish is a separate row. These are editorial records, not published snapshots.
 
 ## Decision
 
@@ -14,7 +14,7 @@ CORP-010.1 introduced Service and ServiceTranslation. English is authoritative i
 - Parent row locks serialize service updates, translation/media mutations and deletion. Locale-scoped unique indexes arbitrate slug conflicts (409 SERVICE_SLUG_CONFLICT). Writes remain last-write-wins; no optimistic version field is introduced. Translation replacement is idempotent in content, not timestamp.
 - Media owner key `corporate:service:<canonical-uuid>:cover` uses existing MediaReference and attach/detach helpers. Require READY IMAGE, lock service then media assets in ascending UUID order; verify new asset before detaching old one. Delete service and detach cover in one transaction; translation cascade removes translations. Generic media references are application-managed, not foreign keys to Service. Do not bypass repository deletion with direct SQL/Prisma writes in application code.
 - No public route, publication, or PageRevision integration in this step. `isVisible` and `isFeatured` are editorial preferences only. Later integration must preserve published snapshots, handle referenced service deletion, and pin published media independently. This is not a publishing or audit-history mechanism.
-- Existing schema and dependencies remain unchanged. API spec is regenerated from source after install. Full milestone CI integration is planned for CORP-010.10.
+- Existing schema and dependencies remain unchanged. API spec is regenerated from source after install. Full milestone CI integration is planned for corporate regression checks.
 
 ## Verification
 

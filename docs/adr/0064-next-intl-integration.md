@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for CORP-008.3.
+Accepted.
 
 ## Decision
 
@@ -29,7 +29,7 @@ This task preserves the existing public routes.
 
 Locale-prefixed routes, locale negotiation, redirects,
 navigation helpers and language switching will be
-implemented in CORP-008.4.
+implemented in localized routing.
 
 ## Consequences
 
