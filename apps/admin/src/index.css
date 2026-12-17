@@ -129,7 +129,7 @@
   }
 }
 
-/* CORP-016.D: keep keyboard focus visible beneath the sticky Admin header. */
+/* Keep keyboard focus visible beneath the sticky Admin header. */
 html {
   scroll-padding-block-start: 5rem;
   scroll-padding-block-end: 1rem;

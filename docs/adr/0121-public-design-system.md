@@ -4,7 +4,7 @@ Status: Proposed; local and browser acceptance pending.
 
 ## Context
 
-CORP-013 introduced a locale-aware public configuration API, publication-guarded menus, branding, company information, legal links and cookie preferences. CORP-014.1–014.2 improves their presentation without changing the public contracts, authorization, storage, or cache strategy.
+Navigation and site configuration introduced a locale-aware public configuration API, publication-guarded menus, branding, company information, legal links and cookie preferences. the responsive design foundation and public site shell improve their presentation without changing the public contracts, authorization, storage, or cache strategy.
 
 ## Decision
 
@@ -13,7 +13,7 @@ CORP-013 introduced a locale-aware public configuration API, publication-guarded
 - Use one server-rendered header/footer tree. Small-screen header links stack; groups use native details/summary disclosures, not ARIA menu roles or duplicated mobile links. Linked parents retain their own link and descendants. No JS-driven mobile drawer.
 - Preserve all three configured navigation locations, resolver ordering, internal and external link behavior, existing locale switcher (including its route-specific limitations), legal labels and consent component. Keep the consent key based on the policy version.
 - Provide a keyboard skip link with a focusable content wrapper (not an additional main landmark). Use a flex shell with a footer at the bottom of short pages.
-- Apply the new content primitives first to the home page; remaining route-specific templates are handled in CORP-014.3–014.6. Keep metadata and dynamic no-store behavior unchanged until the SEO/rendering package.
+- Apply the new content primitives first to the home page; remaining route-specific templates are handled in public page presentation and public route presentation. Keep metadata and dynamic no-store behavior unchanged until the SEO/rendering package.
 
 ## Validation
 

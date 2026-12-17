@@ -112,7 +112,7 @@ appropriate.
 
 Example:
 
-    feat(corp-001): establish project foundation
+    feat: establish project foundation
 
 ## Quality Gates
 

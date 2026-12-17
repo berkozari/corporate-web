@@ -9,7 +9,7 @@ const api = JSON.parse(read("apps/api/package.json"));
 const ci = read(".github/workflows/ci.yml");
 const verify = (label, fn) => {
   fn();
-  console.log(`[CORP_010] PASS: ${label}`);
+  console.log(`[CORPORATE_CONTENT] PASS: ${label}`);
 };
 const modules = [
   ["services", "service", "Service"],
@@ -30,7 +30,7 @@ verify("Regression inventory and command ordering", () => {
     ...stages,
     "corporate:verify",
     "corporate:test:regression",
-    "verify:corp-010",
+    "verify:corporate-content",
   ])
     assert.equal(typeof root.scripts[name], "string", name);
 });
@@ -101,7 +101,7 @@ verify("Admin and publication integration inventory", () => {
   assert.ok(read("apps/api/src/docs/revision.openapi.ts").includes("/import-corporate"));
 });
 verify("Required CI checks including corporate runtime quality gate", () => {
-  for (const name of ["verify:corp-010", "corporate:test:regression", "corporate:verify"])
+  for (const name of ["verify:corporate-content", "corporate:test:regression", "corporate:verify"])
     assert.match(ci, new RegExp(`^\\s*run:\\s*pnpm ${name}\\s*$`, "m"));
   assert.match(ci, /^ {2}corporate-runtime:/m);
   const gate = ci.split(/^ {2}quality-gate:/m)[1];
@@ -110,12 +110,12 @@ verify("Required CI checks including corporate runtime quality gate", () => {
   assert.ok(gate.includes("needs.corporate-runtime.result"));
   assert.ok(gate.includes('"$CORPORATE_RESULT" != "success"'));
 });
-verify("Documentation and closure boundaries", () => {
+verify("Architecture documentation", () => {
   for (const name of [
-    "docs/milestones/CORP-010.md",
+    "docs/system-architecture.md",
     "docs/adr/0090-corporate-content-verification.md",
   ])
     assert.ok(existsSync(path(name)), name);
-  assert.ok(read("README.md").includes("docs/milestones/CORP-010.md"));
+  assert.ok(read("README.md").includes("docs/system-architecture.md"));
 });
-console.log("[CORP_010] 7/7 static checks passed (inventory only)");
+console.log("[CORPORATE_CONTENT] 7/7 static checks passed (inventory only)");

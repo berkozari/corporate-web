@@ -1,0 +1,230 @@
+name: corporate-web-production
+
+x-build: &build
+  context: .
+  dockerfile: deploy/Dockerfile
+  args:
+    NODE_IMAGE: ${NODE_IMAGE:?required}
+    NGINX_IMAGE: ${NGINX_IMAGE:?required}
+
+x-api-env: &api-env
+  NODE_ENV: production
+  HOST: 0.0.0.0
+  PORT: "4000"
+  LOG_LEVEL: info
+  CORS_ORIGINS: https://${ADMIN_HOST:?required},https://${PUBLIC_HOST:?required}
+  TRUSTED_PROXY_IPS: 172.30.18.10
+  DATABASE_URL: postgresql://corporate_web:${POSTGRES_PASSWORD:?required}@postgres:5432/corporate_web
+  REDIS_URL: redis://:${REDIS_PASSWORD:?required}@redis:6379/0
+  AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?required}
+  AUTH_CSRF_SECRET: ${AUTH_CSRF_SECRET:?required}
+  S3_ENDPOINT: ${S3_ENDPOINT:?required}
+  S3_REGION: ${S3_REGION:?required}
+  S3_BUCKET: ${S3_BUCKET:?required}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?required}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?required}
+  S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:?required}
+  EMAIL_MODE: disabled
+  EMAIL_OUTBOX_ENABLED: "false"
+  EMAIL_ACKNOWLEDGMENTS_ENABLED: "false"
+  CONTACT_CAREER_RETENTION_ENABLED: "false"
+  CONTACT_CAREER_RETENTION_DRY_RUN: "true"
+
+x-api-service: &api-service
+  build:
+    <<: *build
+    target: api
+  environment: *api-env
+  init: true
+  restart: unless-stopped
+  stop_grace_period: 40s
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  networks: [data, egress]
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?required}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: corporate_web
+      POSTGRES_USER: corporate_web
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: ${REDIS_IMAGE:?required}
+    restart: unless-stopped
+    user: redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        printf 'requirepass %s\nappendonly yes\nappendfsync everysec\nmaxmemory-policy noeviction\ndir /data\n' "$$REDIS_PASSWORD" > /tmp/redis.conf
+        exec redis-server /tmp/redis.conf
+    volumes:
+      - redis-data:/data
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    profiles: [ops]
+    build:
+      <<: *build
+      target: migrate
+    environment: *api-env
+    networks: [data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  api:
+    <<: *api-service
+    networks: [data, edge]
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          'fetch("http://127.0.0.1:4000/api/v1/health/ready",{signal:AbortSignal.timeout(3000)}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))',
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+  media-worker:
+    <<: *api-service
+    command: [node, dist/workers/media.worker.js]
+  publication-worker:
+    <<: *api-service
+    command: [node, dist/workers/publication.worker.js]
+    networks: [data]
+  worker:
+    build:
+      <<: *build
+      target: worker
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: info
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_DB: "0"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+      QUEUE_PREFIX: corporate-web
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 40s
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [data]
+    depends_on:
+      redis:
+        condition: service_healthy
+  admin:
+    build:
+      <<: *build
+      target: admin
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [edge]
+    healthcheck:
+      test: [CMD-SHELL, "wget -q -O /dev/null http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+  web:
+    build:
+      <<: *build
+      target: web
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      CMS_API_ORIGIN: http://api:4000
+      SITE_ORIGIN: https://${PUBLIC_HOST:?required}
+      SITE_INDEXING_ENABLED: "false"
+      PUBLIC_SUBMISSIONS_ENABLED: "false"
+    init: true
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [edge]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          'fetch("http://127.0.0.1:3000/en",{signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))',
+        ]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 20s
+  proxy:
+    build:
+      <<: *build
+      target: edge
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?required}
+      ADMIN_HOST: ${ADMIN_HOST:?required}
+      NGINX_ENVSUBST_FILTER: "^(PUBLIC_HOST|ADMIN_HOST)$$"
+    restart: unless-stopped
+    ports:
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - type: bind
+        source: ./secrets/production/tls
+        target: /etc/nginx/tls
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      edge:
+        ipv4_address: 172.30.18.10
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
+    security_opt: [no-new-privileges:true]
+
+networks:
+  data:
+    internal: true
+  egress:
+    driver: bridge
+  edge:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.18.0/24
+
+volumes:
+  postgres-data:
+  redis-data:

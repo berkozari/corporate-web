@@ -1,4 +1,4 @@
-# Analytics and audit retention (CORP-015 E)
+# Analytics and audit retention
 
 This is a manually invoked local maintenance tool. It does not enable a scheduler, public endpoint, admin delete action or production purge. Default periods are engineering proposals, not legal requirements: 90 elapsed UTC days for analytics events and 365 for audit logs. Confirm organizational policy, applicable obligations, legal holds, backup retention and deletion requirements before any production use. The same tool never removes contact submissions, job applications, publication events, uploaded documents, queue jobs or logs. Audit identifiers can be personal data. Revocation of analytics consent stops future collection; historical retention is independent. No visitor identifier is available to target a person’s analytics rows.
 
@@ -27,4 +27,4 @@ Analytics reports count retained event data only. Old days can appear as zero af
 
 ## Verification
 
-`pnpm analytics:smoke:retention` creates UUID-scoped fixtures inside a rollback-only transaction, checks dry-run, strict cutoffs, oldest-first batch selection, repeated runs, retained boundary rows and rollback. It does not run the maintenance CLI or delete existing data. `pnpm verify:corp-015:e` runs policy tests; `pnpm verify:corp-015` runs A–E targeted suites. CI extends the existing isolated Navigation & Site Runtime job with the database smokes, read-only real monitoring dependency smoke (`pnpm monitoring:smoke:runtime`) and targeted suites; the existing Quality Gate already requires that job.
+`pnpm analytics:smoke:retention` creates UUID-scoped fixtures inside a rollback-only transaction, checks dry-run, strict cutoffs, oldest-first batch selection, repeated runs, retained boundary rows and rollback. It does not run the maintenance CLI or delete existing data. `pnpm verify:analytics-retention` runs policy tests; `pnpm verify:analytics-monitoring` runs A–E targeted suites. CI extends the existing isolated Navigation & Site Runtime job with the database smokes, read-only real monitoring dependency smoke (`pnpm monitoring:smoke:runtime`) and targeted suites; the existing Quality Gate already requires that job.

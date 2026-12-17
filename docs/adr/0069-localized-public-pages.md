@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for CORP-008.8.
+Accepted.
 
 ## Decision
 
@@ -34,4 +34,4 @@ Internal media storage keys and private preview URLs are not exposed.
 Old slugs do not redirect automatically.
 Revision history and persistent redirect records are deferred.
 
-Publication-time translation completeness is handled in CORP-008.9.
+Publication-time translation completeness is handled in localized publication validation.

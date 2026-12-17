@@ -75,7 +75,7 @@ for (const locale of ["en", "tr"]) {
       "Create both managed settings in Admin before this check",
     );
   if (fixture) {
-    assert.equal(state.settings.siteName, `CORP-013 fixture ${locale.toUpperCase()}`);
+    assert.equal(state.settings.siteName, `Site fixture ${locale.toUpperCase()}`);
     assert.equal(state.menus.HEADER.length, locale === "en" ? 3 : 2);
     assert.equal(state.legal.links.length, 2);
   }

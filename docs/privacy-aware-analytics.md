@@ -1,4 +1,4 @@
-# CORP-015 B — Privacy-aware analytics
+# Privacy-aware analytics
 
 Analytics is optional and separate from administrative audit and operational submission records. Current published localized privacy and cookie policies plus enabled analytics and a valid non-expired consent record are required. No new visitor identifiers, session IDs, tracking cookies, IPs, raw referrers, search terms, query strings, contact details, CVs or submission IDs are persisted in analytics_events. Existing infrastructure security rate limits use short-lived HMAC-derived keys; proxy traffic shares an IP bucket. Policy records sent to the ingestion endpoint are not stored. This is not proof of legal compliance; review policy text, processing and retention before enabling production collection.
 
@@ -10,4 +10,4 @@ The Next route only forwards typed JSON and the consent record, not browser head
 
 ## Validation
 
-Run migration deploy, generate, status, diff; regenerate OpenAPI. Run `pnpm verify:corp-015:b` and full `pnpm verify`. Check with published localized privacy and cookie notices and analytics enabled in site legal settings: no events before choice or after rejection, one home event after consent, CMS/blog/career views, preview/404/search excluded, revocation stops subsequent requests, a valid contact/job submission yields one optional conversion signal. Check Network and DB fields; no personal data or raw URL is stored. Disable analytics afterwards if using a temporary local configuration. Test on the local database only.
+Run migration deploy, generate, status, diff; regenerate OpenAPI. Run `pnpm verify:analytics-ingestion` and full `pnpm verify`. Check with published localized privacy and cookie notices and analytics enabled in site legal settings: no events before choice or after rejection, one home event after consent, CMS/blog/career views, preview/404/search excluded, revocation stops subsequent requests, a valid contact/job submission yields one optional conversion signal. Check Network and DB fields; no personal data or raw URL is stored. Disable analytics afterwards if using a temporary local configuration. Test on the local database only.

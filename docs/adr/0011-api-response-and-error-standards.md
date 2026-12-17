@@ -74,8 +74,8 @@ Retain existing application and runtime regression tests.
 ## Future Considerations
 
 Introduce field-level validation details and pagination
-contracts in CORP-002.7.
+contracts in shared API contracts.
 
-Document endpoint responses through OpenAPI in CORP-002.8.
+Document endpoint responses through OpenAPI in OpenAPI documentation.
 
-Review logging and request correlation in CORP-002.9.
+Review logging and request correlation in request logging and correlation.

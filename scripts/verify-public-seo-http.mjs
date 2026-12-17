@@ -177,8 +177,8 @@ await request(api, "/api/v1/public/page-sitemap?unexpected=1", 400);
 pass("unexpected sitemap query rejected");
 if (fixture) {
   for (const [en, tr] of [
-    ["corp-013-fixture-privacy", "corp-013-fixture-gizlilik"],
-    ["corp-013-fixture-cookie", "corp-013-fixture-cerez"],
+    ["site-fixture-privacy", "site-fixture-gizlilik"],
+    ["site-fixture-cookie", "site-fixture-cerez"],
   ]) {
     assert.deepEqual(
       entries.get(`${canonical}/en/${en}`),

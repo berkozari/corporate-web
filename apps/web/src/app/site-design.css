@@ -1,4 +1,4 @@
-/* CORP-014.A — Public presentation only. Semantic colors come from CORP-013. */
+/* Public presentation using managed site configuration and semantic colors. */
 @layer base {
   :root {
     --site-container: 76rem;

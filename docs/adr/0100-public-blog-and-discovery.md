@@ -10,4 +10,4 @@ Next server-rendered /:locale/blog and /:locale/blog/:slug use no-store HTTP; /:
 
 ## Verification
 
-Contract tests, production Next HTTP E2E with actual private WebP bytes, and publication/search regression. E2E requires local storage initialized and free port 3111. Run full milestone regression in CORP-011.10. No automatic production deployment.
+Contract tests, production Next HTTP E2E with actual private WebP bytes, and publication/search regression. E2E requires local storage initialized and free port 3111. Run full milestone regression in blog regression checks. No automatic production deployment.

@@ -7,7 +7,7 @@
 - Acknowledgment recipients are validated single addresses; staff destinations come only from server configuration. Do not expose arbitrary mail sending endpoints.
 - Email is disabled by default. Local Mailpit mode accepts only a loopback SMTP host, is forbidden in production, and does not use SMTP credentials. Production SMTP mode requires either STARTTLS or implicit TLS and verifies the certificate; file and URL access and SMTP debug logging are disabled. TLS to SMTP does not guarantee end-to-end encryption.
 - SMTP accepted responses are not proof of final delivery. Stable Message-ID helps correlation, not exactly-once delivery. Delivery errors are sanitized and ambiguous outcomes are not automatically retried by this transport layer.
-- Public submission services intentionally do not send email in this task. CORP-012.8 will introduce durable transactional outbox records, recipient resolution, dispatch, retry and delivery tracking. The transport accepts an internal notification command, never a public request body.
+- Public submission services intentionally do not send email in this task. contact and career will introduce durable transactional outbox records, recipient resolution, dispatch, retry and delivery tracking. The transport accepts an internal notification command, never a public request body.
 - Mailpit smoke uses synthetic example.invalid addresses and a unique sender per execution. It checks actual SMTP acceptance, EN/TR content and attachments through the local Mailpit HTTP API. Cleanup is scoped to exact matching fixture IDs. No database mutations, no real SMTP configuration, no global mailbox deletion.
 
 ## Configuration

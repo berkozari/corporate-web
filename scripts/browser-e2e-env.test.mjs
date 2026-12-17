@@ -3,14 +3,14 @@ import test from "node:test";
 import { createBrowserEnv } from "../apps/api/scripts/browser-e2e-env.mjs";
 
 const base = {
-  CORP_017_BROWSER_CONFIRMED: "true",
+  BROWSER_E2E_CONFIRMED: "true",
   DATABASE_URL: "postgresql://test:test@127.0.0.1:5435/corporate_web_test?schema=public",
   REDIS_URL: "redis://127.0.0.1:6382/15",
   S3_ENDPOINT: "http://127.0.0.1:9004",
 };
 
 test("requires explicit confirmation and rejects production", () => {
-  for (const change of [{ CORP_017_BROWSER_CONFIRMED: "false" }, { NODE_ENV: "production" }]) {
+  for (const change of [{ BROWSER_E2E_CONFIRMED: "false" }, { NODE_ENV: "production" }]) {
     assert.throws(() => createBrowserEnv({ ...base, ...change }));
   }
 });

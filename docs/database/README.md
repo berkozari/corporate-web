@@ -19,11 +19,9 @@
 Generated client files are not committed to version
 control.
 
-## Current Schema Models
+## Current schema
 
-| Model         | Table           | Description                     |
-| ------------- | --------------- | ------------------------------- |
-| SystemSetting | system_settings | Structured system configuration |
+The schema has 55 Prisma models and 27 SQL migrations. See the [database ERD and model inventory](erd.md) for domains, physical table names and declared foreign keys.
 
 ## SystemSetting
 
@@ -106,8 +104,3 @@ indexes.
 - ADR-0007: Database Access Strategy.
 - ADR-0008: Database Modeling Standards.
 - ADR-0009: Migration and Seed Strategy.
-
-## Architecture Decisions
-
-- ADR-0007: Database Access Strategy.
-- ADR-0008: Database Modeling Standards.

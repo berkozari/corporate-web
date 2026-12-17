@@ -16,7 +16,7 @@ assert.ok(
     ["/corporate_web", "/corporate_web_test"].includes(url.pathname),
   "Local database only",
 );
-const schema = `corp011_search_${randomUUID().replaceAll("-", "")}`;
+const schema = `blog_search_${randomUUID().replaceAll("-", "")}`;
 const client = new Client({ connectionString: env.DATABASE_URL });
 let created = false;
 let passed = 0;

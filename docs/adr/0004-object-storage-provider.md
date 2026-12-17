@@ -99,7 +99,7 @@ health, S3 gateway connectivity and rejection of
 unauthenticated requests.
 
 Authenticated upload, download, presigned URL and
-object lifecycle operations are deferred to CORP-005.
+object lifecycle operations are deferred to media management.
 
 ## Future Considerations
 

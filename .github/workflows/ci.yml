@@ -57,43 +57,43 @@ jobs:
         run: pnpm docs:check
 
       - name: Verify admin foundation
-        run: pnpm verify:corp-004
+        run: pnpm verify:admin
 
       - name: Verify media foundation
-        run: pnpm verify:corp-005
+        run: pnpm verify:media
 
       - name: Verify CMS foundation
-        run: pnpm verify:corp-006
+        run: pnpm verify:cms-pages
 
       - name: Verify localization architecture
-        run: pnpm verify:corp-008
+        run: pnpm verify:localization
 
       - name: Verify publishing workflow inventory
-        run: pnpm verify:corp-009
+        run: pnpm verify:publishing
 
       - name: Test publishing regression runner
         run: pnpm publishing:test:regression
 
       - name: Verify corporate content inventory
-        run: pnpm verify:corp-010
+        run: pnpm verify:corporate-content
 
       - name: Test corporate regression runner
         run: pnpm corporate:test:regression
 
       - name: Verify blog and search inventory
-        run: pnpm verify:corp-011
+        run: pnpm verify:blog-search
 
       - name: Test blog regression runner
         run: pnpm blog:test:regression
 
       - name: Verify contact and career inventory
-        run: pnpm verify:corp-012
+        run: pnpm verify:contact-career
 
       - name: Test contact and career regression runner
         run: pnpm contact-career:test:regression
 
       - name: Verify navigation and site configuration inventory
-        run: pnpm verify:corp-013
+        run: pnpm verify:site-configuration
 
       - name: Test CMS smoke isolation
         run: pnpm pages:test:smoke-env
@@ -121,8 +121,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p .ci-logs
-          node scripts/test-quality.mjs coverage > .ci-logs/corp-017-coverage.json
-          node scripts/coverage-gate.mjs | tee .ci-logs/corp-017-coverage-gate.json
+          node scripts/test-quality.mjs coverage > .ci-logs/workspace-coverage.json
+          node scripts/coverage-gate.mjs | tee .ci-logs/workspace-coverage-gate.json
 
       - name: Run separate Node regression suites
         run: |
@@ -135,7 +135,7 @@ jobs:
         with:
           name: coverage-summary-${{ github.sha }}
           path: |
-            .ci-logs/corp-017-coverage*.json
+            .ci-logs/workspace-coverage*.json
             apps/api/coverage/coverage-summary.json
             apps/admin/coverage/coverage-summary.json
             apps/web/coverage/coverage-summary.json
@@ -289,7 +289,7 @@ jobs:
           pnpm smoke:auth-hardening
           pnpm db:smoke:auth-lifecycle
           pnpm db:smoke:bootstrap-race
-          pnpm verify:corp-003
+          pnpm verify:authentication
           pnpm media:verify
           pnpm pages:verify
           pnpm localization:verify
@@ -555,7 +555,7 @@ jobs:
         run: pnpm site:fixture:ci
 
       - name: Verify public website unit suites
-        run: pnpm verify:corp-014
+        run: pnpm verify:public-web
 
       - name: Analytics and audit database smoke tests
         env:
@@ -567,11 +567,11 @@ jobs:
           pnpm analytics:smoke:retention
           pnpm monitoring:smoke:runtime
 
-      - name: Verify CORP-015 analytics and monitoring suites
-        run: pnpm verify:corp-015
+      - name: Verify analytics and monitoring suites
+        run: pnpm verify:analytics-monitoring
 
-      - name: Verify CORP-016 security and performance suites
-        run: pnpm verify:corp-016
+      - name: Verify security and performance suites
+        run: pnpm verify:security-performance
 
       - name: Verify distributed queue cache runtime
         env:
@@ -638,7 +638,7 @@ jobs:
           pnpm site:verify:http
           SITE_SMOKE_WEB_ORIGIN=http://127.0.0.1:3000 SITE_SMOKE_API_ORIGIN=http://127.0.0.1:4000 pnpm public-web:verify:http
           LOCAL_BENCHMARK_CONFIRMED=true BENCHMARK_SAMPLES=6 BENCHMARK_CONCURRENCY=2 \
-            node scripts/benchmark-local-api.mjs > .ci-logs/corp-016-api-benchmark.json
+            node scripts/benchmark-local-api.mjs > .ci-logs/api-benchmark.json
 
       - name: Upload site runtime diagnostics
         if: always()
@@ -709,23 +709,23 @@ jobs:
 
       - name: Check system worker runtime
         env:
-          CORP_017_RUNTIME_CONFIRMED: "true"
+          WORKER_RUNTIME_CONFIRMED: "true"
         run: pnpm worker:smoke:reliability
 
       - name: Run guarded browser suite
         env:
-          CORP_017_BROWSER_CONFIRMED: "true"
+          BROWSER_E2E_CONFIRMED: "true"
         run: pnpm test:e2e
 
       - name: Verify browser aggregate result
-        run: node scripts/browser-result-summary.mjs > .ci-logs/corp-017-browser-summary.json
+        run: node scripts/browser-result-summary.mjs > .ci-logs/browser-e2e-summary.json
 
       - name: Upload browser summary only
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: browser-summary-${{ github.sha }}
-          path: .ci-logs/corp-017-browser-summary.json
+          path: .ci-logs/browser-e2e-summary.json
           if-no-files-found: warn
           retention-days: 7
 
@@ -736,6 +736,49 @@ jobs:
           if [[ -f .env ]]; then
             docker compose down --volumes
           fi
+
+  production-images:
+    name: Production Container Images
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Verify artifact logic
+        run: node --test scripts/production-image-artifacts.test.mjs
+
+      - name: Build and probe fixture production images
+        run: node scripts/production-image-artifacts.mjs build --ci
+
+      - name: Verify image manifest checksums
+        run: node scripts/production-image-artifacts.mjs verify --ci
+
+      - name: Verify isolated database recovery
+        env:
+          DATABASE_RECOVERY_CONFIRMED: "true"
+        run: node scripts/production-operations.mjs fixture-recovery
+
+      - name: Upload production image metadata
+        uses: actions/upload-artifact@v6
+        with:
+          name: production-image-metadata-${{ github.sha }}
+          path: |
+            .ci-logs/production-images/manifest.json
+            .ci-logs/production-images/SHA256SUMS
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
 
   quality-gate:
     name: CI Quality Gate
@@ -755,6 +798,7 @@ jobs:
       - blog-runtime
       - navigation-site-runtime
       - browser-e2e
+      - production-images
 
     steps:
       - name: Evaluate CI results
@@ -768,6 +812,7 @@ jobs:
           BLOG_RESULT: ${{ needs.blog-runtime.result }}
           SITE_RESULT: ${{ needs.navigation-site-runtime.result }}
           BROWSER_RESULT: ${{ needs.browser-e2e.result }}
+          IMAGES_RESULT: ${{ needs.production-images.result }}
         run: |
           echo "Static validation: $STATIC_RESULT"
           echo "Application tests: $TEST_RESULT"
@@ -777,6 +822,7 @@ jobs:
           echo "Blog and search runtime: $BLOG_RESULT"
           echo "Navigation and site runtime: $SITE_RESULT"
           echo "Browser E2E and accessibility: $BROWSER_RESULT"
+          echo "Production container images: $IMAGES_RESULT"
 
           if [[ "$STATIC_RESULT" != "success" ||
                 "$TEST_RESULT" != "success" ||
@@ -785,7 +831,8 @@ jobs:
                 "$CORPORATE_RESULT" != "success" ||
                 "$BLOG_RESULT" != "success" ||
                 "$SITE_RESULT" != "success" ||
-                "$BROWSER_RESULT" != "success" ]]; then
+                "$BROWSER_RESULT" != "success" ||
+                "$IMAGES_RESULT" != "success" ]]; then
             echo "[CI_QUALITY_GATE] FAIL"
             exit 1
           fi

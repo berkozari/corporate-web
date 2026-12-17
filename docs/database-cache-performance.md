@@ -1,12 +1,12 @@
-# CORP-016.5–016.6 — Database and distributed cache performance
+# Database and distributed cache performance
 
-## Source audit and scope
+## Query architecture
 
-Analytics ingestion formerly resolved the full public site (site configuration, legal policy, navigation, menu pages, logo and favicon). It only consumes legal policy. Resolve legal settings and published legal pages in a dedicated repeatable-read transaction instead. Both paths reuse the same page projection and policy identity, with no persistent consent cache. Legal page publication, unpublication, translations and policy version changes are still checked against the database. Tests compare full and narrow projections inside rollback-only fixtures. Analytics still validates event content separately; this change does not make collection atomic with publication or consent updates.
+Analytics ingestion consumes legal policy rather than the full public site configuration. It resolves legal settings and published legal pages in a dedicated repeatable-read transaction. Both paths reuse the same page projection and policy identity, with no persistent consent cache. Legal page publication, unpublication, translations and policy version changes are still checked against the database. Tests compare full and narrow projections inside rollback-only fixtures. Analytics still validates event content separately; this change does not make collection atomic with publication or consent updates.
 
-Analytics reporting used an optional OR predicate on locale. Generate a parameterized equality predicate only when a locale is requested; no string-built SQL, and the same UTC range, grouping and limits are preserved. PostgreSQL may already simplify the old query; no performance gain is claimed before measurement.
+Analytics reporting generates a parameterized equality predicate only when a locale is requested; no string-built SQL, and the same UTC range, grouping and limits are preserved. PostgreSQL may already simplify the old query; no performance gain is claimed before measurement.
 
-Existing indexes cover time, event kind/time, category/content/time, audit time/actor and permissions, and search vector indexes from CORP-011. Do not add or remove indexes without representative EXPLAIN evidence. Contact and job application counts already have created-time indexes; locale-specific index candidates should be evaluated on representative volume. The source review does not establish the absence of N+1 queries throughout the project. Existing public page repository batches blocks and translations; the full site resolver batches referenced pages. Other route-specific query counts and broader load testing remain open.
+Existing indexes cover time, event kind/time, category/content/time, audit time/actor and permissions, and search vector indexes from blog and search. Do not add or remove indexes without representative EXPLAIN evidence. Contact and job application counts already have created-time indexes; locale-specific index candidates should be evaluated on representative volume. The source review does not establish the absence of N+1 queries throughout the project. Existing public page repository batches blocks and translations; the full site resolver batches referenced pages. Other route-specific query counts and broader load testing remain open.
 
 ## Read-only query plans
 
@@ -24,4 +24,4 @@ Do not cache public CMS/blog/career bodies, preview tokens, public media authori
 
 ## Validation
 
-Run `pnpm verify:corp-016:c`, `pnpm analytics:smoke:report`, `SITE_PUBLIC_INTEGRATION_CONFIRMED=true pnpm site-public:smoke:repository` on isolated local fixtures, `pnpm monitoring:smoke:cache`, `pnpm monitoring:smoke:runtime` and the query-plan inspection. The Redis smoke uses two clients and unique synthetic keys with TTL/explicit cleanup. No schema migration or dependency added. Production-like latency, cache hit ratio and full load tests remain for Paket E. Installer validation is not a runtime or semantic TypeScript test.
+Run `pnpm verify:database-cache`, `pnpm analytics:smoke:report`, `SITE_PUBLIC_INTEGRATION_CONFIRMED=true pnpm site-public:smoke:repository` on isolated local fixtures, `pnpm monitoring:smoke:cache`, `pnpm monitoring:smoke:runtime` and the query-plan inspection. The Redis smoke uses two clients and unique synthetic keys with TTL/explicit cleanup. No schema migration or dependency added. Measure production-like latency and cache hit rates using representative data.

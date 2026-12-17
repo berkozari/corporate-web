@@ -1,7 +1,6 @@
 # ADR 0060 — Admin block configuration forms
 
 - Status: Accepted
-- Scope: CORP-007.8
 
 ## Context
 

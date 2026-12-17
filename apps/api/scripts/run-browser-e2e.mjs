@@ -118,8 +118,8 @@ async function main() {
     if (rows[0]?.name !== "corporate_web_test" || rows[0]?.schema !== "public")
       throw new Error("Unexpected database identity");
     const hash = await hashPassword(password);
-    const adminEmail = `corp017-${run}-admin@example.invalid`;
-    const authorEmail = `corp017-${run}-author@example.invalid`;
+    const adminEmail = `browser-e2e-${run}-admin@example.invalid`;
+    const authorEmail = `browser-e2e-${run}-author@example.invalid`;
     for (const [email, role] of [
       [adminEmail, "ADMIN"],
       [authorEmail, "AUTHOR"],
@@ -167,10 +167,10 @@ async function main() {
       root,
       {
         ...cleanEnv,
-        CORP017_BROWSER_RUN: run,
-        CORP017_BROWSER_PASSWORD: password,
-        CORP017_BROWSER_ADMIN_EMAIL: adminEmail,
-        CORP017_BROWSER_AUTHOR_EMAIL: authorEmail,
+        BROWSER_E2E_RUN: run,
+        BROWSER_E2E_PASSWORD: password,
+        BROWSER_E2E_ADMIN_EMAIL: adminEmail,
+        BROWSER_E2E_AUTHOR_EMAIL: authorEmail,
       },
       "inherit",
     );
@@ -189,7 +189,7 @@ async function main() {
         if (ids.length) {
           // Only pages created by this run's random users and slug prefix.
           const pages = await prisma.page.findMany({
-            where: { createdById: { in: ids }, slug: { startsWith: `corp017-${run}` } },
+            where: { createdById: { in: ids }, slug: { startsWith: `browser-e2e-${run}` } },
             select: { id: true },
           });
           for (const { id } of pages) {
@@ -210,13 +210,13 @@ async function main() {
       }
     }
   }
-  console.log("[CORP017_BROWSER] PASS: browser suite and fixture cleanup");
+  console.log("[BROWSER_E2E] PASS: browser suite and fixture cleanup");
 }
 
 try {
   await main();
 } catch (error) {
-  console.error("[CORP017_BROWSER] FAIL", {
+  console.error("[BROWSER_E2E] FAIL", {
     stage,
     errorName: error instanceof Error ? error.name : "UnknownError",
   });

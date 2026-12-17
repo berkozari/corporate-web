@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-CORP-012 introduces public contact submissions, abuse
+Contact and career introduces public contact submissions, abuse
 protection, career openings, private job applications,
 administrative management screens, transactional email
 delivery and controlled data retention.
@@ -32,7 +32,7 @@ runtime verification and explicit privacy safeguards.
 ### Structural verification
 
 ```bash
-pnpm verify:corp-012
+pnpm verify:contact-career
 ```
 
 ### Regression runner tests
@@ -104,7 +104,7 @@ before enabling production data deletion.
 
 ## CI Integration
 
-Static Validation includes CORP-012 structural checks
+Static Validation includes contact and career structural checks
 and regression runner unit tests.
 
 Application Tests executes workspace test suites,

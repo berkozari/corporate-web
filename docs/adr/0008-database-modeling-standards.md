@@ -115,7 +115,7 @@ Avoid unmanaged schema modifications through db push
 in shared and production environments.
 
 Migration creation and seed infrastructure will be
-introduced in CORP-002.4.
+introduced in database modeling.
 
 ## Consequences
 

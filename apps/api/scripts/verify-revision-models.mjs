@@ -16,7 +16,7 @@ assert.ok(
     ["/corporate_web", "/corporate_web_test"].includes(url.pathname),
   "Local database only (port 5435)",
 );
-const schema = `corp009_smoke_${randomUUID().replaceAll("-", "")}`;
+const schema = `revision_smoke_${randomUUID().replaceAll("-", "")}`;
 const client = new Client({ connectionString: env.DATABASE_URL });
 let created = false;
 let passed = 0;

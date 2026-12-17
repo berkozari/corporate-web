@@ -1,4 +1,4 @@
-# System monitoring (CORP-015.9)
+# System monitoring
 
 Administrator-only GET `/api/v1/admin/monitoring`, Admin `/monitoring`. Read-only, private no-store response; no job data, raw exceptions, IPs, credentials or personal fields. Existing readiness checks remain unchanged. A Redis-independent per-process global limiter permits 120 authenticated requests/minute; 10-second shared single-flight snapshot cache and bounded probes limit dependency load. The endpoint still requires successful session authentication; it is not an external uptime monitor. If authentication or API fails, the UI shows an error, not fabricated healthy metrics.
 

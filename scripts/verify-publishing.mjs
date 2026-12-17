@@ -7,14 +7,14 @@ const root = JSON.parse(read("package.json"));
 const api = JSON.parse(read("apps/api/package.json"));
 const verify = (label, fn) => {
   fn();
-  console.log(`[CORP_009] PASS: ${label}`);
+  console.log(`[PUBLISHING] PASS: ${label}`);
 };
 verify("Regression inventory", () => {
   assert.equal(new Set(stages).size, 22);
   for (const name of [
     ...stages,
     "publishing:verify",
-    "verify:corp-009",
+    "verify:publishing",
     "publishing:test:regression",
   ])
     assert.ok(root.scripts[name], name);
@@ -56,15 +56,15 @@ verify("Worker and admin entrypoints", () => {
 });
 verify("CI integration", () => {
   const ci = read(".github/workflows/ci.yml");
-  for (const name of ["verify:corp-009", "publishing:test:regression", "publishing:verify"])
+  for (const name of ["verify:publishing", "publishing:test:regression", "publishing:verify"])
     assert.match(ci, new RegExp(`^\\s*(?:run:\\s*)?pnpm ${name}\\s*$`, "m"));
 });
 verify("Documentation and E2E", () => {
   for (const file of [
-    "docs/milestones/CORP-009.md",
+    "docs/system-architecture.md",
     "docs/adr/0080-publishing-workflow-verification.md",
     "apps/api/scripts/verify-page-publishing-e2e.ts",
   ])
     assert.ok(existsSync(path(file)), file);
 });
-console.log("[CORP_009] 6/6 static checks passed (not runtime or security proof)");
+console.log("[PUBLISHING] 6/6 static checks passed (not runtime or security proof)");

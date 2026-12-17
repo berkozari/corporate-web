@@ -1,59 +1,63 @@
-## Architecture
+# Corporate Web
 
-The project uses a pnpm workspace-based monorepo
-and a modular monolith backend architecture.
+A bilingual corporate website and headless content management system built as a TypeScript monorepo. The public website renders published content; the administration panel manages the editorial workflow and site operations.
 
-| Workspace                  | Responsibility              |
-| -------------------------- | --------------------------- |
-| apps/web                   | Public website              |
-| apps/admin                 | Administration panel        |
-| apps/api                   | REST API and business logic |
-| apps/worker                | Background job processing   |
-| packages/contracts         | Shared API contracts        |
-| packages/typescript-config | TypeScript configuration    |
-| packages/eslint-config     | ESLint configuration        |
+## Features
 
-## Requirements
+- English and Turkish content, localized navigation, SEO metadata and sitemap.
+- Dynamic page builder, translations, draft previews, review and approval, scheduled publishing and revision recovery.
+- Media library with signed uploads, asynchronous image processing and reference-aware deletion.
+- Services, projects, case studies, teams, FAQs, testimonials, clients, blog and ranked search.
+- Contact and career workflows, private application documents and email outbox.
+- Role-based authorization, session management, audit logging, consent-aware analytics and operational monitoring.
 
-- Node.js 24
-- pnpm 10
-- Git
-- Docker
-- Docker Compose v2
+## Technology stack
 
-## Workspace Setup
+| Application           | Technologies                                         |
+| --------------------- | ---------------------------------------------------- |
+| Public website        | Next.js, React, next-intl                            |
+| Administration        | React, Vite, TanStack Query, Tailwind CSS, shadcn/ui |
+| REST API              | Express, TypeScript, Prisma, PostgreSQL              |
+| Background processing | Redis, BullMQ                                        |
+| Shared contracts      | Zod, TypeScript                                      |
+| Infrastructure        | Docker Compose, Nginx, S3-compatible storage         |
 
-Install workspace dependencies:
+## Project structure
 
-    pnpm install
+```text
+apps/
+  web/       Public website
+  admin/     Administration panel
+  api/       REST API and domain workers
+  worker/    System background jobs
+packages/    Shared contracts and tooling
+deploy/      Production container configuration
+docs/        Architecture and operational guides
+scripts/     Development and operational utilities
+```
 
-Application-specific development instructions
-will be added as the infrastructure is completed.
+## Getting started
 
-## Localization
+Requires Node.js 24, pnpm 10.34.9 and Docker Compose v2. Follow the [local development guide](docs/local-development.md) to configure the environment, initialize PostgreSQL and storage, and create the first administrator securely.
 
-The public website supports English and Turkish content,
-localized URLs, SEO metadata and multilingual publication
-validation.
+| Service           | Local address                   |
+| ----------------- | ------------------------------- |
+| Public website    | http://localhost:3000/en        |
+| Administration    | http://localhost:5173/login     |
+| REST API          | http://127.0.0.1:4000/api/v1    |
+| API documentation | http://127.0.0.1:4000/api-docs/ |
+| Mailpit           | http://127.0.0.1:8025           |
 
-See [CORP-008 — Localization & Internationalization](docs/milestones/CORP-008.md)
-for architecture decisions and verification commands.
+## Documentation
 
-## Corporate content management
+- [System architecture](docs/system-architecture.md)
+- [Database and ERD](docs/database/README.md) · [ERD](docs/database/erd.md)
+- [REST API](docs/api/openapi-guide.md)
+- [Architecture decisions](docs/architecture-decisions.md)
+- [Local development](docs/local-development.md)
+- [Production infrastructure](docs/production-infrastructure.md)
+- [Container images](docs/production-image-artifacts.md)
+- [Operations and recovery](docs/production-operations.md)
+- [Demo walkthrough](docs/portfolio-demo.md)
 
-The Admin Panel manages services, portfolio projects, case studies, team members,
-FAQs, testimonials and clients. Visible records can be imported as independent
-bilingual snapshots into the existing Page Revision workflow. Public pages do
-not read draft corporate tables directly.
-
-See [CORP-010 — Corporate Content Modules](docs/milestones/CORP-010.md) for
-architecture, local verification, CI and current media-rendering boundaries.
-
-## Blog and content discovery
-
-Manage bilingual blog posts, authors, categories and tags in the Admin Panel.
-Published revision snapshots power public blog pages, related articles and
-PostgreSQL full-text search. Run `pnpm blog:verify` for the local runtime suite.
-
-See [CORP-011 — Blog & Content Discovery](docs/milestones/CORP-011.md) for
-verification, performance diagnostics and architectural boundaries.
+The production configuration targets a single-host deployment with HTTPS and private storage. Live hosting requires separately provisioned infrastructure and operational acceptance.

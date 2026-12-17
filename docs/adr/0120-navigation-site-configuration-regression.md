@@ -1,7 +1,6 @@
 # ADR 0120: Navigation and site configuration regression boundary
 
-- Status: Accepted for CORP-013; final CI evidence pending
-- Scope: CORP-013.10
+- Status: Accepted; final CI evidence pending
 
 ## Context
 

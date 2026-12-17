@@ -31,4 +31,4 @@ Use Webpack for Next.js development and production builds.
 
 ## Review
 
-Reevaluate Turbopack compatibility during CORP-016 — Security & Performance.
+Reevaluate Turbopack compatibility during security and performance — Security & Performance.

@@ -1,6 +1,6 @@
 # ADR 0105 — Private contact management
 
-Status: Accepted for CORP-012.4 (runtime verification pending).
+Status: Accepted (runtime verification pending).
 
 The public intake remains unchanged. Six bearer-authenticated ADMIN-only operations expose minimized paginated summaries, detail, status changes, notes and events. Separate permissions protect read, transition and note creation. Lists filter by status and locale; no free-text/PII search in URLs. Default limit 20, max 50, max page 1000; stable createdAt/id or event version ordering. Counts and items share a RepeatableRead snapshot; offset pages can shift between requests. Only authorized detail contains email, phone, message and acknowledgment metadata. No public read endpoint. All contact management responses use private/no-store (authentication may strengthen to no-store). Dedicated Redis read/write user and IP budgets fail closed.
 

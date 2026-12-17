@@ -8,7 +8,7 @@ Use the existing PostgreSQL expression indexes and ranked candidate function. Ad
 fail-closed regression runner, an isolated SQL performance diagnostic and a required
 CI runtime job. No migration, dependency or production application change is needed.
 
-The performance diagnostic replays the migrations through CORP-011.8 in a randomly
+The performance diagnostic replays the migrations through ranked search API in a randomly
 named schema on the approved local development database. It generates 1,500 CMS
 pages with translated blocks and 1,500 synthetic blog revisions with both locale
 projections. Only this schema is removed in cleanup. No existing content is edited.

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for CORP-008.1.
+Accepted.
 
 ## Context
 
@@ -36,7 +36,7 @@ accepted at validation boundaries.
 
 Detailed routing fallback, content fallback and
 publication readiness policies will be implemented
-in subsequent CORP-008 tasks.
+in subsequent localization tasks.
 
 Missing translations must not be treated as completed
 translations.

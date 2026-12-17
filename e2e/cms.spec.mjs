@@ -3,10 +3,10 @@ import { test, expect } from "@playwright/test";
 
 const admin = "http://127.0.0.1:4197";
 const web = "http://127.0.0.1:3197";
-const run = process.env.CORP017_BROWSER_RUN;
-const password = process.env.CORP017_BROWSER_PASSWORD;
-const adminEmail = process.env.CORP017_BROWSER_ADMIN_EMAIL;
-const authorEmail = process.env.CORP017_BROWSER_AUTHOR_EMAIL;
+const run = process.env.BROWSER_E2E_RUN;
+const password = process.env.BROWSER_E2E_PASSWORD;
+const adminEmail = process.env.BROWSER_E2E_ADMIN_EMAIL;
+const authorEmail = process.env.BROWSER_E2E_AUTHOR_EMAIL;
 
 // List mode does not run hooks. Never execute this suite against arbitrary URLs.
 test.beforeEach(async ({ context }) => {
@@ -65,7 +65,7 @@ test("CMS revision with bilingual block, approval, publication and unpublishing"
   page,
   browser,
 }) => {
-  const slug = `corp017-${run}`;
+  const slug = `browser-e2e-${run}`;
   const trSlug = `${slug}-tr`;
   const enTitle = `Browser EN ${run}`;
   const trTitle = `Browser TR ${run}`;

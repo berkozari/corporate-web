@@ -50,8 +50,7 @@ Directories are introduced when required by an implemented feature.
 
 TanStack Query owns server state.
 
-Authentication and necessary shared client state will be introduced
-through Zustand during CORP-004.
+Zustand manages authentication and shared client state.
 
 Component-local state remains in React components.
 
@@ -64,8 +63,7 @@ Component-local state remains in React components.
 - Frontend authorization is a user experience concern.
 - The API remains the authoritative security boundary.
 
-Authentication integration and protected routes are introduced in
-subsequent CORP-004 tasks.
+Protected routes use the authentication and permission state; the API remains authoritative.
 
 ## Error Handling
 

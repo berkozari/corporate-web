@@ -1,7 +1,6 @@
 # ADR 0059 — Admin block ordering
 
 - Status: Accepted
-- Scope: CORP-007.7
 
 ## Context
 

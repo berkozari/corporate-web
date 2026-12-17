@@ -37,7 +37,7 @@ The final delivery of a token cannot be atomic with a database commit.
 
 Existing access tokens are cryptographically valid until expiration; session
 revocation must be enforced by database-backed authentication middleware in
-CORP-003.7 and CORP-003.8. Cleanup must preserve consumed token history for
+session management and session revocation. Cleanup must preserve consumed token history for
 the lifetime of the session. Key rotation and production deployment hardening
 remain future work.
 

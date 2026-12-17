@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for CORP-009.2. Public cutover and mandatory workflow enforcement are deferred to CORP-009.3.
+Accepted. Public cutover and mandatory workflow enforcement are deferred to atomic revision publication.
 
 ## Decision
 
@@ -12,7 +12,7 @@ Accepted for CORP-009.2. Public cutover and mandatory workflow enforcement are d
 - Revision media references store the intended source owner keys in the snapshot. Separate actual media pins use `page:<pageId>:revision:<revisionId>`, one per referenced asset including disabled blocks. Lock the union of old and new media IDs in sorted order using the existing helper. Require READY IMAGE assets. Change pins and snapshot in one transaction. Legacy edits cannot remove revision pins. Existing Page deletion cleanup also removes revision pins. Direct SQL deletes bypass that application cleanup; imported baseline media is still unpinned.
 - Review submission and approval validate both languages, all enabled blocks and exact existing READY media pins. Disabled blocks need no translation for readiness but any media present must be valid. Request changes requires a note. Editorial actions use the existing pages:publish permission; reads use pages:read and creation/replacement pages:update. Existing CMS permissions are retained (ADMIN only in the current role mapping); no new AUTHOR or EDITOR access or mandatory separate approver is introduced. A single administrator can approve their own revision.
 - State transition and attributed PublicationEvent are committed in the same transaction. revisionVersion records transition ordering even when timestamps coincide. Imports have a null revisionVersion. Creation attribution is on the revision record; content edits are not separate publication events. Audit history still cascades on page deletion. This is not yet an append-only compliance audit log.
-- No scheduling, preview, publication, rollback or public resolver changes are made here. Legacy publishing and editing continue to work, so editorial approval is not yet a required gate for those legacy actions. Do not expose this as a complete production workflow. CORP-009.3 must compare the source digest before activating an approved revision, validate cross-page block ID and locale slug conflicts, revalidate media and readiness, prevent legacy bypass and establish atomic live revision semantics. Admin editing UI and history display are later tasks.
+- No scheduling, preview, publication, rollback or public resolver changes are made here. Legacy publishing and editing continue to work, so editorial approval is not yet a required gate for those legacy actions. Do not expose this as a complete production workflow. atomic revision publication must compare the source digest before activating an approved revision, validate cross-page block ID and locale slug conflicts, revalidate media and readiness, prevent legacy bypass and establish atomic live revision semantics. Admin editing UI and history display are later tasks.
 
 ## Verification
 
