@@ -1,3 +1,4 @@
+import { auditCapture } from "./modules/audit/audit.module.js";
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
 import { logger } from "./lib/logger.js";
@@ -74,6 +75,7 @@ function shutdown(signal: string) {
     }
 
     try {
+      await auditCapture.drain();
       await disconnectDatabase();
 
       logger.info("Database connection closed");

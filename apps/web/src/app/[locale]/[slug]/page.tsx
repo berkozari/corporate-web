@@ -1,3 +1,4 @@
+import { PageAnalytics } from "@/features/analytics/Analytics";
 import { PublicPageFrame, PublicPageTitle } from "@/components/layout/public-content";
 import type { Metadata } from "next";
 import { JsonLd } from "@/features/seo/JsonLd";
@@ -41,6 +42,7 @@ export default async function LocalizedPage({ params }: Props) {
 
   return (
     <PublicPageFrame width="wide">
+      <PageAnalytics locale={page.locale} category="CMS_PAGE" slug={page.slug} />
       <JsonLd
         value={{
           "@context": "https://schema.org",

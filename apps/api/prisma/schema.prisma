@@ -1236,3 +1236,47 @@ model MenuItemTranslation {
   @@id([menuItemId, locale], map: "menu_item_translations_pkey")
   @@map("menu_item_translations")
 }
+
+// Administrative request evidence. Actor identifiers intentionally survive user deletion.
+model AuditLog {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requestId    String   @unique(map: "uq_audit_logs_request_id") @map("request_id") @db.Uuid
+  actorId      String   @map("actor_id") @db.Uuid
+  actorRole    UserRole @map("actor_role")
+  permissions  String[]
+  method       String   @db.VarChar(6)
+  routePattern String?  @map("route_pattern") @db.VarChar(200)
+  resourceId   String?  @map("resource_id") @db.Uuid
+  statusCode   Int      @map("status_code")
+  occurredAt   DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  @@index([occurredAt, id], map: "idx_audit_logs_time_id")
+  @@index([actorId, occurredAt, id], map: "idx_audit_logs_actor_time_id")
+  @@index([permissions], type: Gin, map: "idx_audit_logs_permissions")
+  @@map("audit_logs")
+}
+
+enum AnalyticsEventKind {
+  PAGE_VIEW
+  CONTACT_SUBMITTED
+  JOB_APPLICATION_SUBMITTED
+
+  @@map("analytics_event_kind")
+}
+
+// Collection and consent enforcement are implemented in Paket B, not in this foundation.
+model AnalyticsEvent {
+  id         String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind       AnalyticsEventKind
+  locale     String             @db.VarChar(2)
+  contentId  String?            @map("content_id") @db.Uuid
+  occurredAt DateTime           @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  pageCategory String? @map("page_category") @db.VarChar(20)
+  referrer     String? @db.VarChar(8)
+
+  @@index([pageCategory, contentId, occurredAt], map: "idx_analytics_events_content_time")
+  @@index([occurredAt], map: "idx_analytics_events_time")
+  @@index([kind, occurredAt], map: "idx_analytics_events_kind_time")
+  @@map("analytics_events")
+}

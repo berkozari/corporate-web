@@ -1,3 +1,9 @@
+import { createPublicAnalyticsRouter } from "./routes/public-analytics.routes.js";
+import { auditCapture } from "./modules/audit/audit.module.js";
+import { createMonitoringRouter } from "./routes/monitoring.routes.js";
+import { processMetrics } from "./modules/monitoring/process-metrics.js";
+import { createAnalyticsReportRouter } from "./routes/analytics-report.routes.js";
+import { createAuditLogRouter } from "./routes/audit-log.routes.js";
 import { createPublicSiteRouter } from "./routes/public-site.routes.js";
 import { createSiteLegalConsentRouter } from "./routes/site-legal-consent.routes.js";
 import { createSiteConfigurationRouter } from "./routes/site-configuration.routes.js";
@@ -56,6 +62,8 @@ export function createApp(): Express {
   app.disable("x-powered-by");
 
   app.use(requestLoggerMiddleware);
+  app.use(processMetrics.middleware);
+  app.use("/api/v1/admin", auditCapture.middleware);
 
   app.use(helmet());
 
@@ -67,6 +75,7 @@ export function createApp(): Express {
 
   app.set("trust proxy", false);
   // Contact has a smaller, JSON-only body parser and limits attempts before parsing.
+  app.use("/api/v1", createPublicAnalyticsRouter());
   app.use("/api/v1", createPublicContactRouter());
   app.use("/api/v1", createPublicJobApplicationRouter());
   app.use("/api/v1/admin/job-applications", (_req, res, next) => {
@@ -133,6 +142,9 @@ export function createApp(): Express {
   app.use("/api/v1", createPublicPageRouter());
   app.use("/api/v1", createPublicSearchRouter());
   app.use("/api/v1", createPublicBlogRouter());
+  app.use("/api/v1", createAuditLogRouter());
+  app.use("/api/v1", createAnalyticsReportRouter());
+  app.use("/api/v1", createMonitoringRouter());
   app.use(notFoundMiddleware);
 
   app.use(errorMiddleware);

@@ -1,3 +1,4 @@
+import { PageAnalytics } from "@/features/analytics/Analytics";
 import { PublicPageFrame, PublicPageTitle, PublicNotice } from "@/components/layout/public-content";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -39,6 +40,7 @@ export default async function CareerDetail({ params }: Props) {
     config = submissionConfig("career", lang.data);
   return (
     <PublicPageFrame width="reading">
+      <PageAnalytics locale={lang.data} category="CAREER_DETAIL" slug={job.slug} />
       <DiscoveryLanguages
         locale={lang.data}
         en={path("en", tr ? job.alternateSlug : job.slug)}
@@ -72,7 +74,13 @@ export default async function CareerDetail({ params }: Props) {
       <h2 className="site-heading">{tr ? "Başvur" : "Apply"}</h2>
       {config ? (
         <div className="site-form-panel">
-          <SubmissionForm key={job.id} locale={lang.data} config={config} jobId={job.id} />
+          <SubmissionForm
+            key={job.id}
+            locale={lang.data}
+            config={config}
+            jobId={job.id}
+            analyticsSlug={job.slug}
+          />
         </div>
       ) : (
         <PublicNotice tone="neutral">

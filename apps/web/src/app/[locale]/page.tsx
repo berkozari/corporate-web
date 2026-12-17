@@ -1,3 +1,4 @@
+import { PageAnalytics } from "@/features/analytics/Analytics";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getPublicSite } from "../../features/site-configuration/services/public-site.api";
 import { homeMetadata, seoUrl } from "../../features/seo/seo";
@@ -17,6 +18,7 @@ export default async function Home() {
   const site = await getPublicSite(await getLocale());
   return (
     <main className="site-container site-home space-y-6">
+      {site && <PageAnalytics locale={site.locale} category="HOME" />}
       <JsonLd
         value={{
           "@context": "https://schema.org",

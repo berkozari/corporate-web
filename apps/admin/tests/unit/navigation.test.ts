@@ -6,6 +6,9 @@ describe("Admin navigation", () => {
   it("shows all available routes for ADMIN", () => {
     expect(getVisibleNavigation("ADMIN").map((item) => item.href)).toEqual([
       "/",
+      "/monitoring",
+      "/analytics",
+      "/audit-logs",
       "/navigation",
       "/site-configuration",
       "/settings",
@@ -39,6 +42,9 @@ describe("Admin navigation", () => {
 
   it.each([
     ["/", "Dashboard"],
+    ["/monitoring/", "Monitoring"],
+    ["/analytics/", "Analytics"],
+    ["/audit-logs/", "Audit Logs"],
     ["/navigation/", "Navigation"],
     ["/site-configuration/", "Site Configuration"],
     ["/settings/", "Settings"],

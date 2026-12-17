@@ -317,3 +317,25 @@ export function consumeJobApplicationManagementRequests(
     download || write ? [60, 30] : [600, 300],
   );
 }
+
+// Proxy traffic shares a source-IP bucket; the separate global ceiling bounds writes.
+export function consumePublicAnalyticsRequests(ip: string): Promise<number> {
+  return consume(
+    [key("analytics-ip", normalizeRateLimitIp(ip)), key("analytics-global", "all")],
+    [600, 3000],
+  );
+}
+
+export function consumeAnalyticsReportRequests(ip: string, userId: string): Promise<number> {
+  return consume(
+    [key("analytics-report-ip", normalizeRateLimitIp(ip)), key("analytics-report-user", userId)],
+    [180, 60],
+  );
+}
+
+export function consumeAuditLogRequests(ip: string, userId: string): Promise<number> {
+  return consume(
+    [key("audit-logs-ip", normalizeRateLimitIp(ip)), key("audit-logs-user", userId)],
+    [300, 120],
+  );
+}
