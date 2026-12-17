@@ -15,7 +15,8 @@
     "test:unit": "vitest run tests/unit",
     "test:watch": "vitest",
     "clean": "rm -rf dist coverage",
-    "smoke:enqueue": "tsx src/queues/smoke.ts"
+    "smoke:enqueue": "tsx src/queues/smoke.ts",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@corporate-web/contracts": "workspace:*",
@@ -29,6 +30,7 @@
     "@corporate-web/eslint-config": "workspace:*",
     "@corporate-web/typescript-config": "workspace:*",
     "@types/node": "catalog:backend",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "catalog:backend",
     "tsx": "4.23.15",
     "typescript": "catalog:backend",

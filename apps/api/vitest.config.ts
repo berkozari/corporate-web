@@ -26,7 +26,9 @@ export default defineConfig({
 
       include: ["src/**/*.ts"],
 
-      exclude: ["src/index.ts", "src/types/**", "src/constants/**"],
+      exclude: ["src/generated/**", "src/**/*.d.ts"],
+
+      reportsDirectory: "coverage",
     },
   },
 });

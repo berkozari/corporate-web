@@ -15,7 +15,7 @@
     "test:watch": "vitest",
     "test:unit": "pnpm db:generate && vitest run tests/unit",
     "test:integration": "pnpm db:generate && vitest run tests/integration",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "pnpm db:generate && vitest run --coverage",
     "clean": "rm -rf dist coverage",
     "db:generate": "prisma generate --config prisma7.config.ts",
     "db:validate": "prisma validate --config prisma7.config.ts",

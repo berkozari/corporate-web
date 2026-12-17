@@ -22,12 +22,14 @@
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:watch": "vitest",
-    "clean": "rm -rf dist coverage"
+    "clean": "rm -rf dist coverage",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@corporate-web/eslint-config": "workspace:*",
     "@corporate-web/typescript-config": "workspace:*",
     "@types/node": "catalog:backend",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "catalog:backend",
     "typescript": "catalog:backend",
     "vitest": "5.1.2"
