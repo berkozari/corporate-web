@@ -1,6 +1,7 @@
 import { emailOutboxFlagsSchema } from "../modules/email/email-outbox-policy.js";
 import { redisEnvSchema } from "./redis.schema.js";
 import { z } from "zod";
+import { canonicalProxyIp } from "./trusted-proxy.js";
 import { authEnvSchema } from "./auth.schema.js";
 import { databaseEnvSchema } from "./database.schema.js";
 
@@ -33,6 +34,13 @@ export const envSchema = z.object({
         .filter(Boolean),
     )
     .pipe(z.array(httpOriginSchema).min(1)),
+
+  // Empty by default. Only the immediate, explicitly trusted reverse proxy is accepted.
+  TRUSTED_PROXY_IPS: z
+    .string()
+    .default("")
+    .transform((value) => (value.trim() ? value.split(",").map((ip) => ip.trim()) : []))
+    .pipe(z.array(z.string().refine((ip) => canonicalProxyIp(ip) !== null)).max(16)),
 
   BODY_LIMIT: z
     .string()

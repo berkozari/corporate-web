@@ -81,6 +81,23 @@ async function main() {
   );
   check("Independent network remains usable");
 
+  // Independent connections contend on the same synthetic account bucket.
+  const parallelEmail = `verification-${randomUUID()}@example.invalid`;
+  const parallelPrefix = freshPrefix();
+  const limiterA = createLoginAttemptLimiter(env.REDIS_URL);
+  const limiterB = createLoginAttemptLimiter(env.REDIS_URL);
+  const parallel = await Promise.all(
+    Array.from({ length: 12 }, (_, i) =>
+      (i % 2 === 0 ? limiterA : limiterB)(
+        `${parallelPrefix}::${(i + 1).toString(16)}`,
+        parallelEmail,
+      ),
+    ),
+  );
+  assert.equal(parallel.filter((wait) => wait === 0).length, 10);
+  assert.equal(parallel.filter((wait) => wait > 0 && wait <= 900).length, 2);
+  check("Concurrent independent Redis clients enforce one account quota");
+
   // A private TCP endpoint accepts and closes connections without Redis.
   // No shared Redis service is stopped or modified.
   const unavailable = createServer((socket) => socket.destroy());
@@ -113,7 +130,7 @@ async function main() {
       encoding: "utf8",
       timeout: 20000,
       maxBuffer: 2 * 1024 * 1024,
-      env: { ...process.env, NODE_ENV: "production", LOG_LEVEL: "info" },
+      env: { ...process.env, NODE_ENV: "production", LOG_LEVEL: "info", TRUSTED_PROXY_IPS: "" },
     },
   );
   assert.equal(child.status, 0, "Logging subprocess failed");
@@ -143,8 +160,8 @@ async function main() {
     assert.ok(!output.includes(value), `Sensitive ${name} marker appeared in logs`);
     check(`Sensitive ${name} marker excluded`);
   }
-  assert.equal(passed, 10);
-  console.log(`[AUTH_HARDENING] ${passed}/10 checks passed`);
+  assert.equal(passed, 11);
+  console.log(`[AUTH_HARDENING] ${passed}/11 checks passed`);
 }
 const operation = process.argv.includes("--log-child") ? logChild : main;
 operation().catch((error: unknown) => {

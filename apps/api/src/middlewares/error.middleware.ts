@@ -95,6 +95,50 @@ export const errorMiddleware: ErrorRequestHandler = (error: unknown, _request, r
     return;
   }
 
+  if (
+    error instanceof Error &&
+    "type" in error &&
+    (error.type === "encoding.unsupported" || error.type === "charset.unsupported")
+  ) {
+    response.status(415).json({
+      success: false,
+      error: {
+        code: "UNSUPPORTED_MEDIA_TYPE",
+        message: "Unsupported request encoding or charset",
+        requestId,
+      },
+    });
+    return;
+  }
+
+  if (
+    error instanceof Error &&
+    "type" in error &&
+    (error.type === "request.aborted" || error.type === "request.size.invalid")
+  ) {
+    response.status(400).json({
+      success: false,
+      error: {
+        code: "BAD_REQUEST",
+        message: "Invalid request body",
+        requestId,
+      },
+    });
+    return;
+  }
+
+  if (error instanceof URIError && "status" in error && error.status === 400) {
+    response.status(400).json({
+      success: false,
+      error: {
+        code: "BAD_REQUEST",
+        message: "Invalid request path",
+        requestId,
+      },
+    });
+    return;
+  }
+
   logger.error(
     {
       requestId,

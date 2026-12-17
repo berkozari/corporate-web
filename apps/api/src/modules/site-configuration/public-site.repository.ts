@@ -63,6 +63,66 @@ async function verifiedBranding(
   });
   return row?.mediaAssetId ?? null;
 }
+async function readPublishedSitePages(tx: Prisma.TransactionClient, ids: Set<string>) {
+  if (ids.size === 0) return [];
+  // Reuse the same materialized published read model and validation as the public page endpoint.
+  return tx.page.findMany({
+    where: { id: { in: [...ids] }, status: "PUBLISHED", publishedAt: { not: null } },
+    include: {
+      ...publicPageInclude,
+      revisions: {
+        where: { state: "PUBLISHED" },
+        orderBy: [{ publishedAt: "desc" }, { number: "desc" }],
+        take: 1,
+        select: { id: true },
+      },
+    },
+  });
+}
+function projectSitePageState(
+  pages: Awaited<ReturnType<typeof readPublishedSitePages>>,
+  legal: Awaited<ReturnType<typeof readSiteLegalConsent>>,
+  locale: SiteLocale,
+) {
+  const paths = new Map<string, string>();
+  const policyPages = new Map<string, unknown>();
+  const legalIds = new Set(
+    Object.values(legal.configuration?.pages ?? {}).flatMap((id) => (id ? [id.toLowerCase()] : [])),
+  );
+  for (const page of pages) {
+    const isLegal = legalIds.has(page.id);
+    const en = isLegal || locale === "en" ? resolvePublicVariant(page, "en") : null;
+    const tr = isLegal || locale === "tr" ? resolvePublicVariant(page, "tr") : null;
+    const variant = locale === "en" ? en : tr;
+    if (variant) paths.set(page.id, `/${locale}/${variant.slug}`);
+    if (isLegal) policyPages.set(page.id, [page.revisions[0]?.id ?? null, en, tr]);
+  }
+  const policy = policyIdentity(
+    legal.version,
+    siteLegalPageKindSchema.options.map((kind) => {
+      const id = legal.configuration?.pages[kind]?.toLowerCase() ?? null;
+      return [kind, id, id ? (policyPages.get(id) ?? null) : null];
+    }),
+  );
+  return { paths, legal: projectPublicSiteLegal(legal, locale, paths, policy) };
+}
+// Consent is always resolved from an authoritative database snapshot. Navigation and branding
+// are unrelated to the policy and must not be loaded for analytics ingestion.
+export async function resolvePublicLegalInTransaction(
+  tx: Prisma.TransactionClient,
+  locale: SiteLocale,
+) {
+  const legal = await readSiteLegalConsent(tx);
+  const ids = new Set<string>();
+  for (const id of Object.values(legal.configuration?.pages ?? {}))
+    if (id) ids.add(id.toLowerCase());
+  return projectSitePageState(await readPublishedSitePages(tx, ids), legal, locale).legal;
+}
+export function resolvePublicLegal(db: PrismaClient, locale: SiteLocale) {
+  return db.$transaction((tx) => resolvePublicLegalInTransaction(tx, locale), {
+    isolationLevel: "RepeatableRead",
+  });
+}
 export async function resolvePublicSiteInTransaction(
   tx: Prisma.TransactionClient,
   locale: SiteLocale,
@@ -97,40 +157,10 @@ export async function resolvePublicSiteInTransaction(
       for (const item of menu.items) if (item.pageId) ids.add(item.pageId);
   for (const id of Object.values(legal.configuration?.pages ?? {}))
     if (id) ids.add(id.toLowerCase());
-  const paths = new Map<string, string>();
-  const policyPages = new Map<string, unknown>();
-  const legalIds = new Set(
-    Object.values(legal.configuration?.pages ?? {}).flatMap((id) => (id ? [id.toLowerCase()] : [])),
-  );
-  // Reuse the same materialized published read model and validation as the public page endpoint.
-  const pages = await tx.page.findMany({
-    where: { id: { in: [...ids] }, status: "PUBLISHED", publishedAt: { not: null } },
-    include: {
-      ...publicPageInclude,
-      revisions: {
-        where: { state: "PUBLISHED" },
-        orderBy: [{ publishedAt: "desc" }, { number: "desc" }],
-        take: 1,
-        select: { id: true },
-      },
-    },
-  });
-  for (const page of pages) {
-    const variant = resolvePublicVariant(page, locale);
-    if (variant) paths.set(page.id, `/${locale}/${variant.slug}`);
-    if (legalIds.has(page.id))
-      policyPages.set(page.id, [
-        page.revisions[0]?.id ?? null,
-        resolvePublicVariant(page, "en"),
-        resolvePublicVariant(page, "tr"),
-      ]);
-  }
-  const policy = policyIdentity(
-    legal.version,
-    siteLegalPageKindSchema.options.map((kind) => {
-      const id = legal.configuration?.pages[kind]?.toLowerCase() ?? null;
-      return [kind, id, id ? (policyPages.get(id) ?? null) : null];
-    }),
+  const { paths, legal: publicLegal } = projectSitePageState(
+    await readPublishedSitePages(tx, ids),
+    legal,
+    locale,
   );
   const logo = await verifiedBranding(tx, "logo", site.configuration?.branding.logoMediaId);
   const favicon = await verifiedBranding(
@@ -178,7 +208,7 @@ export async function resolvePublicSiteInTransaction(
       locale,
       settings,
       menus: result,
-      legal: projectPublicSiteLegal(legal, locale, paths, policy),
+      legal: publicLegal,
     },
   }).data;
 }

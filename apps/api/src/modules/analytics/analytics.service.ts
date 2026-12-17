@@ -8,7 +8,7 @@ import type { PrismaClient } from "../../generated/prisma/client.js";
 import { publicPageInclude, resolvePublicVariant } from "../localization/public-page.repository.js";
 import { PublicBlogRepository } from "../blog/public-blog.repository.js";
 import { JobOpeningRepository } from "../career/job-opening.repository.js";
-import { resolvePublicSite } from "../site-configuration/public-site.repository.js";
+import { resolvePublicLegal } from "../site-configuration/public-site.repository.js";
 import { AppError } from "../../utils/app-error.js";
 
 export interface AnalyticsDependencies {
@@ -35,7 +35,7 @@ export async function collectAnalytics(
 }
 export function analyticsDependencies(db: PrismaClient): AnalyticsDependencies {
   return {
-    legal: async (locale) => (await resolvePublicSite(db, locale)).legal,
+    legal: (locale) => resolvePublicLegal(db, locale),
     async content(event) {
       const { locale, slug, pageCategory } = event;
       if (!slug) return null;

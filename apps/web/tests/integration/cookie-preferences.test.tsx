@@ -33,6 +33,23 @@ describe("Cookie preferences", () => {
     expect((screen.getByLabelText("Analytics") as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText("Marketing") as HTMLInputElement).checked).toBe(false);
   });
+  it("restores keyboard focus after save, open and cancel", () => {
+    render(<CookiePreferences legal={policy} locale="en" />);
+    fireEvent.click(screen.getByRole("button", { name: "Reject optional" }));
+    const trigger = screen.getByRole("button", { name: "Cookie preferences" });
+    expect(document.activeElement).toBe(trigger);
+    fireEvent.click(trigger);
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: "Cookie preferences" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cookie preferences" }));
+    expect(screen.queryByRole("heading", { name: "Cookie preferences" })).toBeNull();
+  });
+  it("does not steal focus when preferences first render", () => {
+    render(<CookiePreferences legal={policy} locale="en" />);
+    expect(document.activeElement).toBe(document.body);
+  });
   it("requires a fresh decision after policy identity changes", () => {
     const { rerender } = render(
       <CookiePreferences key={policy.policyVersion} legal={policy} locale="en" />,

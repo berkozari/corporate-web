@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { recordAnalytics, useAnalyticsLegal } from "@/features/analytics/Analytics";
 import {
   CAREER_CV_MAX_BYTES,
@@ -91,6 +91,12 @@ export function SubmissionForm({
   const [blocked, setBlocked] = useState(false);
   const [message, setMessage] = useState("");
   const lock = useRef(false);
+  const resultRef = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    if (!busy && (accepted || blocked)) {
+      resultRef.current?.focus();
+    }
+  }, [accepted, blocked, busy, message]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (lock.current || blocked || accepted) return;
@@ -212,12 +218,12 @@ export function SubmissionForm({
   }
   if (accepted)
     return (
-      <p role="status" className="rounded border p-4">
+      <p ref={resultRef} tabIndex={-1} role="status" className="rounded border p-4">
         {t.success}
       </p>
     );
   return (
-    <form method="post" className="max-w-2xl space-y-4" onSubmit={submit}>
+    <form method="post" aria-busy={busy} className="max-w-2xl space-y-4" onSubmit={submit}>
       <fieldset className="space-y-3" disabled={busy || blocked}>
         <label className="flex flex-col gap-1">
           {t.name}
@@ -316,7 +322,7 @@ export function SubmissionForm({
         </button>
       </fieldset>
       {message && (
-        <p role="alert" className="rounded border p-3">
+        <p ref={resultRef} tabIndex={-1} role="alert" className="rounded border p-3">
           {message}
         </p>
       )}

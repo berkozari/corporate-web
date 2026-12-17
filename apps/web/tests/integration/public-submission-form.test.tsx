@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { submissionConfig } from "@/features/contact-career/services/submission-config";
@@ -56,7 +56,11 @@ describe("Public submission form", () => {
     render(<SubmissionForm locale="en" config={config} />);
     fillContact();
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await screen.findByText("Your submission has been received.");
+    const status = await screen.findByRole("status");
+    expect(status.textContent).toBe("Your submission has been received.");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(status);
+    });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, options] = fetchMock.mock.calls[0] ?? [];
     expect(String(url)).toBe(`${config.origin}/api/v1/public/contact`);
@@ -85,7 +89,11 @@ describe("Public submission form", () => {
     render(<SubmissionForm locale="en" config={config} />);
     fillContact();
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await screen.findByText(/could not be confirmed/);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/could not be confirmed/);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(alert);
+    });
     expect(
       screen.getByRole<HTMLButtonElement>("button", { name: "Send" }).closest("fieldset")?.disabled,
     ).toBe(true);

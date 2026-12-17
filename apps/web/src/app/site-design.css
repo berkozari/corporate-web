@@ -223,6 +223,23 @@
     min-height: 44px;
   }
 
+  .site-consent-trigger,
+  .site-consent-preferences button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .site-consent-preferences label {
+    min-height: 24px;
+    align-items: center;
+  }
+
+  .site-consent-preferences h2:focus,
+  .site-form-panel p[tabindex="-1"]:focus {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+
   .site-consent-area {
     margin-block-start: 1.5rem;
     padding-block-start: 1.5rem;

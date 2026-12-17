@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import {
   createSiteConsentRecord,
@@ -87,9 +87,21 @@ export function CookiePreferences({
   const [draft, setDraft] = useState<SiteOptionalConsent | null>(null);
   const [error, setError] = useState(false);
   const t = labels[locale];
+  const visible = resolved.requiresChoice || draft !== null;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const pendingFocus = useRef<"heading" | "trigger" | null>(null);
+  useEffect(() => {
+    if (pendingFocus.current === "heading" && visible) {
+      pendingFocus.current = null;
+      headingRef.current?.focus();
+    } else if (pendingFocus.current === "trigger" && !visible) {
+      pendingFocus.current = null;
+      triggerRef.current?.focus();
+    }
+  }, [visible]);
   // Draft previews do not write visitor consent or show a consent banner.
   if (path?.includes("/preview/draft")) return null;
-  const visible = resolved.requiresChoice || draft !== null;
   const selection = draft ?? resolved.categories;
   function save(requested: SiteOptionalConsent) {
     setError(false);
@@ -104,6 +116,7 @@ export function CookiePreferences({
       const value = encodeURIComponent(JSON.stringify(record));
       document.cookie = `${key}=${value}; Path=/; Max-Age=${SITE_CONSENT_MAX_AGE_MS / 1000}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
       if (snapshot() !== value) throw new Error("Cookie unavailable");
+      pendingFocus.current = "trigger";
       setNow(decidedAt);
       setDraft(null);
       window.dispatchEvent(new Event(eventName));
@@ -114,15 +127,26 @@ export function CookiePreferences({
   return (
     <div className="mx-auto max-w-5xl px-6 py-3">
       {!visible ? (
-        <button type="button" className="underline" onClick={() => setDraft(resolved.categories)}>
+        <button
+          ref={triggerRef}
+          type="button"
+          className="site-consent-trigger underline"
+          onClick={() => {
+            setError(false);
+            pendingFocus.current = "heading";
+            setDraft(resolved.categories);
+          }}
+        >
           {t.open}
         </button>
       ) : (
         <section
           aria-label={t.title}
-          className="space-y-3 rounded-md border bg-background p-4 text-foreground"
+          className="site-consent-preferences space-y-3 rounded-md border bg-background p-4 text-foreground"
         >
-          <h2 className="font-semibold">{t.title}</h2>
+          <h2 ref={headingRef} tabIndex={-1} className="font-semibold">
+            {t.title}
+          </h2>
           <label className="flex gap-2">
             <input type="checkbox" checked disabled />
             {t.necessary}
@@ -157,7 +181,14 @@ export function CookiePreferences({
               {t.save}
             </button>
             {!resolved.requiresChoice && (
-              <button type="button" onClick={() => setDraft(null)}>
+              <button
+                type="button"
+                onClick={() => {
+                  setError(false);
+                  pendingFocus.current = "trigger";
+                  setDraft(null);
+                }}
+              >
                 {t.close}
               </button>
             )}
