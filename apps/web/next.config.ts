@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { publicSecurityHeaders } from "./src/security/response-headers";
 
 const workspaceRoot = path.resolve(__dirname, "../..");
 
@@ -8,6 +9,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   output: "standalone",
+
+  async headers() {
+    return [{ source: "/:path*", headers: publicSecurityHeaders }];
+  },
 
   turbopack: {
     root: workspaceRoot,

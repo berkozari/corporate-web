@@ -6,7 +6,7 @@ import {
   type AnalyticsReport,
   type AnalyticsReportQuery,
 } from "@corporate-web/contracts";
-import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 export type GroupRow = {
   day: string;
   kind: string;
@@ -81,19 +81,29 @@ export function assembleAnalyticsReport(
     })),
   });
 }
+// Keep the benchmark and runtime SQL identical apart from the optional locale predicate.
+export function analyticsReportStatements(query: AnalyticsReportQuery, legacyPredicate = false) {
+  const { start, end } = reportBounds(query);
+  const locale = query.locale ?? null;
+  const localeFilter = legacyPredicate
+    ? Prisma.sql`AND (${locale}::text IS NULL OR locale = ${locale}::text)`
+    : locale === null
+      ? Prisma.empty
+      : Prisma.sql`AND locale = ${locale}::text`;
+  return {
+    groups: Prisma.sql`SELECT to_char(occurred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day, kind::text AS kind, locale, page_category AS category, referrer, count(*) AS n FROM analytics_events WHERE occurred_at >= ${start}::timestamptz AND occurred_at < ${end}::timestamptz AND page_category IS NOT NULL ${localeFilter} GROUP BY 1,2,3,4,5 ORDER BY 1`,
+    top: Prisma.sql`SELECT page_category AS category, content_id AS "contentId", count(*) AS n FROM analytics_events WHERE occurred_at >= ${start}::timestamptz AND occurred_at < ${end}::timestamptz AND kind = 'PAGE_VIEW' AND page_category IN ('CMS_PAGE','BLOG_DETAIL','CAREER_DETAIL') AND content_id IS NOT NULL ${localeFilter} GROUP BY 1,2 ORDER BY n DESC, category ASC, "contentId" ASC LIMIT 20`,
+  };
+}
 // Read-only, bounded grouped output; no individual event or submission is returned.
 export async function readAnalyticsReport(
   tx: Prisma.TransactionClient,
   query: AnalyticsReportQuery,
 ): Promise<AnalyticsReport> {
   const { start, end } = reportBounds(query);
-  const locale = query.locale ?? null;
-  const groups = await tx.$queryRaw<
-    GroupRow[]
-  >`SELECT to_char(occurred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day, kind::text AS kind, locale, page_category AS category, referrer, count(*) AS n FROM analytics_events WHERE occurred_at >= ${start}::timestamptz AND occurred_at < ${end}::timestamptz AND page_category IS NOT NULL AND (${locale}::text IS NULL OR locale = ${locale}::text) GROUP BY 1,2,3,4,5 ORDER BY 1`;
-  const top = await tx.$queryRaw<
-    ContentRow[]
-  >`SELECT page_category AS category, content_id AS "contentId", count(*) AS n FROM analytics_events WHERE occurred_at >= ${start}::timestamptz AND occurred_at < ${end}::timestamptz AND kind = 'PAGE_VIEW' AND page_category IN ('CMS_PAGE','BLOG_DETAIL','CAREER_DETAIL') AND content_id IS NOT NULL AND (${locale}::text IS NULL OR locale = ${locale}::text) GROUP BY 1,2 ORDER BY n DESC, category ASC, "contentId" ASC LIMIT 20`;
+  const statements = analyticsReportStatements(query);
+  const groups = await tx.$queryRaw<GroupRow[]>(statements.groups);
+  const top = await tx.$queryRaw<ContentRow[]>(statements.top);
   const where = {
     createdAt: { gte: start, lt: end },
     ...(query.locale ? { locale: query.locale } : {}),

@@ -243,7 +243,18 @@
     "analytics:smoke:retention": "pnpm --filter @corporate-web/api exec tsx scripts/verify-analytics-retention.ts",
     "verify:corp-015:e": "pnpm --filter @corporate-web/api exec vitest run tests/unit/analytics-retention-policy.test.ts",
     "verify:corp-015": "pnpm verify:corp-015:a && pnpm verify:corp-015:b && pnpm verify:corp-015:c && pnpm verify:corp-015:d && pnpm verify:corp-015:e",
-    "monitoring:smoke:runtime": "pnpm --filter @corporate-web/api exec tsx scripts/verify-monitoring-runtime.ts"
+    "monitoring:smoke:runtime": "pnpm --filter @corporate-web/api exec tsx scripts/verify-monitoring-runtime.ts",
+    "verify:corp-016:a": "pnpm build:contracts && pnpm --filter @corporate-web/api db:generate && pnpm --filter @corporate-web/api exec vitest run tests/integration/security-http-logging.test.ts tests/integration/security-request-errors.test.ts tests/integration/security-admin-boundary.test.ts tests/integration/auth-hardening.test.ts tests/integration/session-management.test.ts tests/unit/session-management.service.test.ts tests/unit/permissions.test.ts tests/unit/safe-http-serializers.test.ts tests/unit/analytics-retention-policy.test.ts tests/unit/csrf.test.ts tests/unit/jwt.test.ts tests/unit/media-upload.test.ts tests/unit/revision-preview.test.ts && pnpm --filter @corporate-web/contracts exec vitest run tests/unit/blog-rich-text.test.ts tests/unit/navigation-management.test.ts tests/unit/site-configuration.test.ts && pnpm --filter @corporate-web/web exec vitest run tests/unit/seo.test.ts",
+    "verify:corp-016:b": "pnpm build:contracts && pnpm --filter @corporate-web/api db:generate && pnpm --filter @corporate-web/api exec vitest run tests/unit/env.test.ts tests/unit/trusted-proxy.test.ts tests/integration/app.test.ts tests/integration/infrastructure-security.test.ts tests/integration/auth-hardening.test.ts && pnpm --filter @corporate-web/web exec vitest run tests/unit/security-response-headers.test.ts",
+    "verify:corp-016:c": "pnpm build:contracts && pnpm --filter @corporate-web/api db:generate && pnpm --filter @corporate-web/api exec vitest run tests/unit/queue-observation-cache.test.ts tests/unit/public-legal-projection.test.ts tests/unit/monitoring.test.ts tests/integration/monitoring.test.ts tests/unit/analytics-report.test.ts tests/integration/analytics-report.test.ts tests/integration/public-analytics.test.ts tests/integration/public-site-routes.test.ts",
+    "monitoring:smoke:cache": "pnpm --filter @corporate-web/api exec tsx scripts/verify-queue-cache-runtime.ts",
+    "analytics:inspect:plans": "pnpm --filter @corporate-web/api exec tsx scripts/inspect-analytics-query-plans.ts",
+    "frontend:inspect:build": "node scripts/inspect-frontend-build.mjs",
+    "verify:corp-016:d": "pnpm build:contracts && pnpm --filter @corporate-web/web exec vitest run tests/integration/cookie-preferences.test.tsx tests/integration/public-submission-form.test.tsx tests/integration/blog-image-loading.test.tsx tests/integration/public-content.test.tsx tests/integration/site-shell.test.tsx && node --test scripts/inspect-frontend-build.test.mjs scripts/inspect-public-performance.test.mjs",
+    "api:benchmark:local": "node scripts/benchmark-local-api.mjs",
+    "frontend:verify:lighthouse": "node scripts/check-lighthouse-budget.mjs",
+    "verify:corp-016:e": "node --test scripts/benchmark-local-api.test.mjs scripts/check-lighthouse-budget.test.mjs scripts/inspect-frontend-build.test.mjs scripts/inspect-public-performance.test.mjs",
+    "verify:corp-016": "pnpm verify:corp-016:a && pnpm verify:corp-016:b && pnpm verify:corp-016:c && pnpm verify:corp-016:d && pnpm verify:corp-016:e"
   },
   "engines": {
     "node": ">=24 <25",

@@ -78,7 +78,9 @@ export default async function BlogDetail({ params }: Props) {
         />
         <PublicPageTitle>{item.title}</PublicPageTitle>
         <BlogByline card={item} />
-        {item.coverMediaId && <BlogImage card={item} id={item.coverMediaId} alt={item.title} />}
+        {item.coverMediaId && (
+          <BlogImage card={item} id={item.coverMediaId} alt={item.title} eager />
+        )}
         <p className="site-lead">{item.excerpt}</p>
         <div className="site-rich-content">
           <BlogRichText document={item.body} />

@@ -6,11 +6,15 @@ export function BlogImage({
   id,
   alt,
   className,
+  eager = false,
+  avatar = false,
 }: {
   card: PublicBlogCard;
   id: string;
   alt: string;
   className?: string;
+  eager?: boolean;
+  avatar?: boolean;
 }) {
   // The backend delivers validated WebP images.
   // Direct delivery avoids Next.js optimizer caching after unpublish.
@@ -19,7 +23,10 @@ export function BlogImage({
     <img
       src={blogImagePath(card, id)}
       alt={alt}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
+      width={avatar ? 40 : undefined}
+      height={avatar ? 40 : undefined}
       decoding="async"
       className={className ?? "h-auto w-full rounded-lg object-contain"}
     />
@@ -59,6 +66,7 @@ export function BlogByline({ card }: { card: PublicBlogCard }) {
           card={card}
           id={card.author.photoMediaId}
           alt=""
+          avatar
           className="size-10 rounded-full object-cover"
         />
       )}

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Queue } from "bullmq";
 import {
   SYSTEM_QUEUE_NAME,
@@ -11,6 +12,7 @@ import { MEDIA_QUEUE_NAME, redisConnection } from "../media/media-job.js";
 import { PUBLICATION_QUEUE } from "../publishing/publication-job.js";
 import { EMAIL_QUEUE } from "../email/email-outbox-policy.js";
 import { processMetrics } from "./process-metrics.js";
+import { cachedQueueObservations } from "./queue-observation-cache.js";
 
 // A timed-out underlying operation remains single-flight until it settles.
 // A stalled dependency cannot spawn an unbounded number of new probes.
@@ -109,6 +111,8 @@ async function inspectQueue(def: (typeof definitions)[number]): Promise<Monitori
 const queueProbes = definitions.map((def) =>
   boundedProbe(() => inspectQueue(def), unavailable(def.name)),
 );
+const queueCacheKey = `corporate-web:monitoring:queues:v1:${createHash("sha256").update(JSON.stringify(definitions)).digest("hex")}`;
+const readQueues = () => Promise.all(queueProbes.map((probe) => probe()));
 const failures = boundedProbe<MonitoringSnapshot["retainedFailures"]>(async () => {
   const [mediaFailed, emailFailed, emailUncertain, publicationBlocked] = await prisma.$transaction([
     prisma.mediaAsset.count({ where: { status: "FAILED" } }),
@@ -149,7 +153,12 @@ export const getMonitoringSnapshot = createSnapshotCache(async () => {
   const health = await checkReadiness();
   const [queues, retainedFailures] = await Promise.all([
     health.redis
-      ? Promise.all(queueProbes.map((probe) => probe()))
+      ? cachedQueueObservations(
+          env.REDIS_URL,
+          queueCacheKey,
+          readQueues,
+          definitions.map((def) => unavailable(def.name)),
+        )
       : Promise.resolve(definitions.map((def) => unavailable(def.name))),
     health.database ? failures() : Promise.resolve(null),
   ]);

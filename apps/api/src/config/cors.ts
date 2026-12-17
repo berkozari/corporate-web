@@ -5,7 +5,7 @@ import { env } from "./env.js";
 export const corsOptions: CorsOptions = {
   origin(origin, callback) {
     if (!origin) {
-      callback(null, true);
+      callback(null, false);
       return;
     }
 

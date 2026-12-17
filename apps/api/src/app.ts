@@ -44,6 +44,7 @@ import cookieParser from "cookie-parser";
 
 import { env } from "./config/env.js";
 import { corsOptions } from "./config/cors.js";
+import { createTrustProxy } from "./config/trusted-proxy.js";
 
 import { requestLoggerMiddleware } from "./middlewares/request-logger.middleware.js";
 
@@ -60,20 +61,29 @@ export function createApp(): Express {
   const app = express();
 
   app.disable("x-powered-by");
+  app.set("trust proxy", createTrustProxy(env.TRUSTED_PROXY_IPS));
 
   app.use(requestLoggerMiddleware);
   app.use(processMetrics.middleware);
+  app.use("/api/v1/admin", (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+  });
   app.use("/api/v1/admin", auditCapture.middleware);
 
   app.use(helmet());
 
+  // Also vary denied and origin-less responses; CORS middleware may skip them.
+  app.use((_req, res, next) => {
+    res.vary("Origin");
+    next();
+  });
   app.use(cors(corsOptions));
   app.use("/api/v1/auth", (_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
 
-  app.set("trust proxy", false);
   // Contact has a smaller, JSON-only body parser and limits attempts before parsing.
   app.use("/api/v1", createPublicAnalyticsRouter());
   app.use("/api/v1", createPublicContactRouter());

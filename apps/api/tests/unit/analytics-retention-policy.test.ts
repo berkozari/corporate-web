@@ -73,6 +73,21 @@ describe("analytics retention policy", () => {
       assertLocalAnalyticsRetention("postgresql://u:p@localhost:5435/corporate_web", "production"),
     ).toThrow();
   });
+  it.each(["production", "staging", "", "DEVELOPMENT"])(
+    "rejects an unsupported execution environment %s",
+    (nodeEnv) => {
+      expect(() =>
+        assertLocalAnalyticsRetention("postgresql://u:p@localhost:5435/corporate_web", nodeEnv),
+      ).toThrow("Explicit local development database required");
+    },
+  );
+
+  it("rejects malformed database URLs with a sanitized error", () => {
+    expect(() => assertLocalAnalyticsRetention("fixture-private-url", "development")).toThrow(
+      "Explicit local development database required",
+    );
+  });
+
   it("allows the explicit public schema for local databases", () => {
     expect(() =>
       assertLocalAnalyticsRetention(

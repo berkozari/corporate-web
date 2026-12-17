@@ -39,12 +39,15 @@ export function analyticsRetentionCutoff(now: Date, days: number): Date {
 }
 
 export function assertLocalAnalyticsRetention(databaseUrl: string, nodeEnv: string): void {
+  if (!URL.canParse(databaseUrl)) {
+    throw new Error("Explicit local development database required");
+  }
   const url = new URL(databaseUrl);
 
   const validQuery = url.search === "" || url.search === "?schema=public";
 
   if (
-    nodeEnv === "production" ||
+    !["development", "test"].includes(nodeEnv) ||
     !["postgresql:", "postgres:"].includes(url.protocol) ||
     !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
     url.port !== "5435" ||

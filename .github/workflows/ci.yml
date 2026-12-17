@@ -481,7 +481,7 @@ jobs:
 
     runs-on: ubuntu-24.04
 
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -543,6 +543,14 @@ jobs:
       - name: Verify CORP-015 analytics and monitoring suites
         run: pnpm verify:corp-015
 
+      - name: Verify CORP-016 security and performance suites
+        run: pnpm verify:corp-016
+
+      - name: Verify distributed queue cache runtime
+        env:
+          NODE_ENV: development
+        run: pnpm monitoring:smoke:cache
+
       - name: Build API and Public Web
         env:
           CMS_API_ORIGIN: http://127.0.0.1:4000
@@ -602,6 +610,8 @@ jobs:
           wait_http http://127.0.0.1:3000/en "$web_pid" .ci-logs/site-web.log
           pnpm site:verify:http
           SITE_SMOKE_WEB_ORIGIN=http://127.0.0.1:3000 SITE_SMOKE_API_ORIGIN=http://127.0.0.1:4000 pnpm public-web:verify:http
+          LOCAL_BENCHMARK_CONFIRMED=true BENCHMARK_SAMPLES=6 BENCHMARK_CONCURRENCY=2 \
+            node scripts/benchmark-local-api.mjs > .ci-logs/corp-016-api-benchmark.json
 
       - name: Upload site runtime diagnostics
         if: always()
